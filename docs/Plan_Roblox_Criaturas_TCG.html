@@ -280,9 +280,10 @@ kbd{background:#30285a;border-radius:5px;padding:1px 6px;font-size:12px}
 <script>
 // ---- guía paso a paso ----
 const PASOS=[
-{t:'Crear la cuenta de Roblox',min:'Hecho',hecho:true,
- pasos:['Ya la creaste. Debe tener <b>al menos 2 días</b> de antigüedad para poder publicar, así que no hay prisa con el paso 7.'],
- ok:'Puedes entrar a roblox.com con tu usuario.'},
+{t:'Crear la cuenta de Roblox',min:'3 min',
+ por:'Esta cuenta será la dueña del juego. Cuanto antes la crees, mejor: necesita al menos 2 días de antigüedad para publicar.',
+ pasos:['Entra a <a href="https://www.roblox.com/" target="_blank"><b>www.roblox.com</b></a>; el formulario de registro («Sign up») está en la página de inicio.','Pon tu <b>fecha de nacimiento real</b>, porque después la verificas con tu INE y deben coincidir.','Elige un nombre de usuario (por ejemplo, de Orion) y una contraseña segura.','Da clic en <b>Sign Up</b> y resuelve la verificación que te pida.'],
+ ok:'Entras a roblox.com con tu usuario y ves la página de inicio.'},
 {t:'Verificar tu correo',min:'2 min',
  por:'Roblox lo pide para activar la verificación en 2 pasos.',
  pasos:['En roblox.com, da clic en el <b>engrane ⚙️</b> (arriba a la derecha) → <b>Settings</b>.','Pestaña <b>Account Info</b>.','Junto a <b>Email</b>, si dice que no está verificado, da clic en <b>Verify Email</b>.','Abre el correo de Roblox y da clic en el botón para verificar.'],
@@ -330,7 +331,6 @@ const PASOS=[
  ojo:'Si Claude Desktop no aparece en Quick connect, instálalo y reinicia Studio.'},
 ];
 const KP='plan_roblox_pasos';let EP={};try{EP=JSON.parse(localStorage.getItem(KP)||'{}')}catch(e){}
-PASOS.forEach((p,i)=>{if(p.hecho&&EP[i]===undefined)EP[i]=true});
 function guardaP(){try{localStorage.setItem(KP,JSON.stringify(EP))}catch(e){}}
 function pintaP(){
  const cont=document.getElementById('pasos');let actual=PASOS.findIndex((p,i)=>!EP[i]);
