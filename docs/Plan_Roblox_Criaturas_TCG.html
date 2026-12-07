@@ -63,7 +63,31 @@ th{color:var(--or);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
 .fil button.on{background:var(--or);color:#2a1d00;border-color:var(--or)}
 a{color:var(--az)}
 .fuentes li{margin:4px 0;font-size:13px}
-@media(max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}aside h1,aside small{width:100%}}
+main{min-width:0}table{display:block;overflow-x:auto}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.pbody{padding-left:16px}.flujo .paso::after{display:none}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}aside h1,aside small{width:100%}}
+.prog{position:relative;height:26px;background:var(--card);border:1px solid var(--ln);border-radius:99px;overflow:hidden;margin:10px 0 14px}
+.prog-bar{height:100%;width:0;background:linear-gradient(90deg,var(--vd),var(--or));transition:.4s}
+.prog span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.ayuda{background:#ff7a7a14;border:1px solid #ff7a7a55;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.ayuda ol{margin:6px 0;padding-left:20px}.ayuda small{color:var(--mu)}
+.pas{background:var(--card);border:1px solid var(--ln);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.pas.hecho{border-color:#3ddc9766}.pas.hecho .pnum{background:var(--vd);color:#062}
+.pas.actual{border-color:var(--or);box-shadow:0 0 0 2px #ffd23d33}
+.phead{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.pnum{flex:none;width:34px;height:34px;border-radius:50%;background:#30285a;display:flex;align-items:center;justify-content:center;font-weight:900}
+.phead b{font-size:16px}.phead small{display:block;color:var(--mu);font-size:12px}
+.phead .chev{margin-left:auto;color:var(--mu);transition:.2s}.pas.abierto .chev{transform:rotate(90deg)}
+.pbody{display:none;padding:0 16px 16px 62px;font-size:14px}.pas.abierto .pbody{display:block}
+.pbody ol{padding-left:20px;margin:6px 0}.pbody li{margin:4px 0}
+.ok,.manda,.ojo{border-radius:10px;padding:8px 12px;margin:8px 0}
+.ok{background:#3ddc9714}.manda{background:#6cb8ff14}.ojo{background:#ffd23d14}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;font-size:13px}
+.b-hecho{background:var(--vd);color:#062}.b-atore{background:#ff7a7a;color:#300}.b-copiar{background:var(--az);color:#012}
+.atore{display:none;margin-top:10px}.atore.on{display:block}
+.atore textarea{width:100%;min-height:110px;background:#0b0818;color:var(--tx);border:1px solid var(--ln);border-radius:10px;padding:10px;font:13px/1.5 system-ui}
+.despues li{margin:6px 0}
+kbd{background:#30285a;border-radius:5px;padding:1px 6px;font-size:12px}
 </style>
 </head>
 <body>
@@ -72,10 +96,10 @@ a{color:var(--az)}
   <h1>Criaturas TCG <span>en Roblox</span></h1>
   <small>Plan para llevar el juego a Roblox · 7 de diciembre de 2026</small>
   <a href="#resumen">📌 Resumen</a>
+  <a href="#tu">✅ Guía paso a paso</a>
   <a href="#cambia">🔁 Qué cambia de la versión web</a>
   <a href="#flujo">⚙️ Cómo trabajaríamos</a>
   <a href="#reglas">📜 Reglas de Roblox hoy</a>
-  <a href="#tu">✅ Lo que necesito de ti</a>
   <a href="#decisiones">🧭 Decisiones por tomar</a>
   <a href="#sistemas">🧩 Mapa de sistemas</a>
   <a href="#gantt">📅 Calendario (Gantt)</a>
@@ -92,9 +116,31 @@ a{color:var(--az)}
     <div class="kpi"><b>~6 semanas</b><span>para una versión jugable privada (tienda, sobres, álbum, progreso)</span></div>
     <div class="kpi"><b>~13 semanas</b><span>para lanzarla abierta a todas las edades, con multijugador, Card Shows y temporadas</span></div>
     <div class="kpi"><b>≈ $15–25 USD</b><span>de gastos iniciales (Roblox Plus unos meses); el resto es tu tiempo de pruebas</span></div>
-    <div class="kpi"><b>5 cosas</b><span>que solo tú puedes hacer: cuenta, verificación con INE, 2 pasos, Plus y la llave de la API</span></div>
+    <div class="kpi"><b>10 pasos</b><span>que solo tú puedes hacer, en la guía de abajo; unos 50 minutos en total</span></div>
   </div>
   <div class="box"><b>La idea en una línea:</b> yo escribo todo el código en tu carpeta, lo convierto en el archivo del juego y lo publico en Roblox con una llave de API (igual que hoy con Vercel); tú pruebas en Roblox Studio o en el celular y me dices qué ajustar.</div>
+</section>
+
+<section id="tu">
+  <h2>✅ Guía paso a paso: lo que te toca a ti</h2>
+  <p class="sub">Haz los pasos en orden. Cada uno dice dónde dar clic, cómo saber que quedó y qué mandarme. Tu avance se guarda en este navegador.</p>
+  <div class="prog"><div class="prog-bar" id="progBar"></div><span id="progTxt">0 de 0</span></div>
+  <div class="ayuda">
+    <b>🆘 Si te atoras en cualquier paso</b>
+    <ol>
+      <li>Toca <b>«Me atoré»</b> en ese paso y escribe qué pasó. Se arma un mensaje listo.</li>
+      <li>Toca <b>«Copiar mensaje»</b> y pégalo en el chat de Claude donde trabajamos Criaturas TCG.</li>
+      <li>Agrega una <b>captura de pantalla</b> de lo que ves. Así ubico el problema a la primera.</li>
+    </ol>
+    <small>🔒 Nunca pegues en el chat tu contraseña, códigos de verificación ni la llave de la API. Te digo en qué archivo guardar la llave.</small>
+  </div>
+  <div id="pasos"></div>
+  <h3>Más adelante (te aviso cuándo)</h3>
+  <ul class="despues">
+    <li>📝 Llenar el <b>cuestionario de clasificación de contenido</b> y declarar los sobres. Lo hacemos juntos antes del lanzamiento 16+.</li>
+    <li>👥 Invitar a tus amigos como testers en <i>Publish settings → Manage Audience → Manage access → Playtest</i>.</li>
+    <li>💵 Dar de alta DevEx para cobrar los Robux. Solo cuando lleguemos a 30,000 Robux ganados.</li>
+  </ul>
 </section>
 
 <section id="cambia">
@@ -140,8 +186,8 @@ a{color:var(--az)}
   <table>
     <tr><th>Público</th><th>Qué pide al creador</th><th>Para nosotros</th></tr>
     <tr><td><b>Solo pruebas</b> (privado)</td><td>Cualquier cuenta</td><td>Sirve para probar entre tú, Emmanuel y tus amigos.</td></tr>
-    <tr><td><b>16+ y amigos de confianza</b></td><td>Cuenta con verificación de edad, en regla y de al menos 2 días</td><td>Primer lanzamiento público.</td></tr>
-    <tr><td><b>Todas las edades</b> (Roblox Kids 5–8 y Select 9–15)</td><td>Lo anterior + verificación con identificación oficial + verificación en 2 pasos + Roblox Plus con 2 meses activo <i>o</i> una cuota reembolsable por juego + pasar una evaluación</td><td>Es donde está la mayoría del público de juegos de cartas. Hay que prepararlo desde ya.</td></tr>
+    <tr><td><b>16+ y amigos de confianza</b></td><td>Cuenta en regla, de al menos 2 días, con verificación de edad y la primera pregunta del cuestionario de contenido</td><td>Primer lanzamiento público.</td></tr>
+    <tr><td><b>Todas las edades</b> (Roblox Kids 5–8 y Select 9–15)</td><td>Lo anterior + verificación con identificación oficial + verificación en 2 pasos + Roblox Plus con 2 meses seguidos activo <i>o</i> una cuota reembolsable de 1,000 Robux por juego + pasar una evaluación</td><td>Es donde está la mayoría del público de juegos de cartas. Hay que prepararlo desde ya.</td></tr>
   </table>
   <h3>La evaluación para menores de 16</h3>
   <p>El juego empieza disponible solo para mayores de 16. Para abrirlo a todos necesita <b>100 jugadas de jugadores reales y activos en un plazo de 60 días</b>, además de una revisión de seguridad. No hay fecha fija: se ve en <i>Publish Settings → Manage Audience</i>.</p>
@@ -149,22 +195,8 @@ a{color:var(--az)}
   <p>Si un sobre se compra con Robux, o con una moneda que se compró con Robux, Roblox exige <b>mostrar todas las cartas posibles y sus probabilidades exactas antes de comprar</b>. También hay que declararlo en el cuestionario de madurez, y en algunos países Roblox bloquea esas compras. Ya tenemos las probabilidades por rareza, así que es mostrarlas bien. Lo más sano es que los sobres se compren solo con el dinero que ganas jugando y monetizar con otras cosas (ver <a href="#dinero">Costos y cómo se gana</a>).</p>
 </section>
 
-<section id="tu">
-  <h2>✅ Lo que necesito de ti</h2>
-  <p class="sub">Toca cada paso para marcarlo. Está en el orden en que conviene hacerlo; lo de Plus conviene empezarlo ya por los 2 meses que pide.</p>
-  <ul class="check" id="check">
-    <li><span class="cb"></span><div><b>1. Cuenta de Roblox</b> (la tuya o una nueva para Orion)<small>Será la dueña del juego. Si quieren que Emmanuel también publique, más adelante se puede pasar a un grupo de Roblox.</small></div></li>
-    <li><span class="cb"></span><div><b>1b. Conectar GitHub a Claude</b><small>Para guardar las dos versiones en dos repositorios privados, con historial de cambios.</small></div></li>
-    <li><span class="cb"></span><div><b>2. Verificar tu edad con identificación oficial</b> (INE o pasaporte)<small>En Configuración → Información de la cuenta → «Continuar con ID». Pide el celular para tomar foto a la identificación y una selfie.</small></div></li>
-    <li><span class="cb"></span><div><b>3. Activar la verificación en 2 pasos</b><small>En Configuración → Seguridad. Obligatoria para publicar a todas las edades.</small></div></li>
-    <li><span class="cb"></span><div><b>4. Contratar Roblox Plus</b> ($4.99 USD al mes)<small>Necesita 2 meses activo para publicar a todas las edades. Si lo contratas esta semana, queda listo a inicios de febrero, justo cuando el juego estaría para la evaluación. La alternativa es una cuota reembolsable por juego.</small></div></li>
-    <li><span class="cb"></span><div><b>5. Instalar Roblox Studio</b> en tu compu (Windows)<small>Para crear el juego la primera vez y para probarlo.</small></div></li>
-    <li><span class="cb"></span><div><b>6. Crear el juego vacío y publicarlo en privado</b><small>En Studio: plantilla «Baseplate» → Archivo → Publicar en Roblox. Luego me pasas el <b>Universe ID</b> y el <b>Place ID</b> (salen en el Creator Hub). Te guío paso a paso cuando llegues aquí.</small></div></li>
-    <li><span class="cb"></span><div><b>7. Crear la llave de la API</b> (Open Cloud)<small>En el Creator Hub → API Keys, con permisos para publicar el juego y subir imágenes. La guardas en un archivo de la carpeta y yo la paso a un lugar privado, como hicimos con la de OpenAI.</small></div></li>
-    <li><span class="cb"></span><div><b>8. Probar y conseguir jugadores de prueba</b><small>Tú y tus amigos en celular y PC. Para la evaluación de todas las edades necesitamos 100 jugadas reales en 60 días.</small></div></li>
-    <li><span class="cb"></span><div><b>9. (Opcional) Claude Desktop conectado a Studio</b><small>Para que Claude pueda jugar y revisar el juego directo en Studio.</small></div></li>
-  </ul>
-</section>
+
+
 
 <section id="decisiones">
   <h2>🧭 Decisiones por tomar antes de empezar</h2>
@@ -203,7 +235,7 @@ a{color:var(--az)}
   <h3>Lo que cuesta empezar</h3>
   <table class="costos">
     <tr><td>Roblox Studio, publicar y servidores</td><td>Gratis</td></tr>
-    <tr><td>Roblox Plus (para publicar a todas las edades), al menos 2–3 meses</td><td>$4.99 USD/mes</td></tr>
+    <tr><td>Roblox Plus (para publicar a todas las edades), al menos 2–3 meses<br><small class="sub">o, en su lugar, 1,000 Robux reembolsables por juego</small></td><td>$4.99 USD/mes</td></tr>
     <tr><td>Arte nuevo con la API de imágenes (íconos, miniaturas, modelos de muebles)</td><td>≈ $5–10 USD</td></tr>
     <tr><td>Anuncios dentro de Roblox para conseguir jugadores (opcional, después del lanzamiento)</td><td>Lo que decidas</td></tr>
   </table>
@@ -246,9 +278,81 @@ a{color:var(--az)}
 </main>
 </div>
 <script>
-// checklist (se recuerda en este navegador)
-const K='plan_roblox_check';let est={};try{est=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
-document.querySelectorAll('#check li').forEach((li,i)=>{if(est[i])li.classList.add('ok');li.onclick=()=>{li.classList.toggle('ok');est[i]=li.classList.contains('ok');try{localStorage.setItem(K,JSON.stringify(est))}catch(e){}}});
+// ---- guía paso a paso ----
+const PASOS=[
+{t:'Crear la cuenta de Roblox',min:'Hecho',hecho:true,
+ pasos:['Ya la creaste. Debe tener <b>al menos 2 días</b> de antigüedad para poder publicar, así que no hay prisa con el paso 7.'],
+ ok:'Puedes entrar a roblox.com con tu usuario.'},
+{t:'Verificar tu correo',min:'2 min',
+ por:'Roblox lo pide para activar la verificación en 2 pasos.',
+ pasos:['En roblox.com, da clic en el <b>engrane ⚙️</b> (arriba a la derecha) → <b>Settings</b>.','Pestaña <b>Account Info</b>.','Junto a <b>Email</b>, si dice que no está verificado, da clic en <b>Verify Email</b>.','Abre el correo de Roblox y da clic en el botón para verificar.'],
+ ok:'En Account Info, tu correo aparece como verificado (sin aviso amarillo).'},
+{t:'Verificar tu edad con tu INE o pasaporte',min:'5 min',
+ por:'Es obligatorio para publicar a cualquier público, y con identificación oficial para llegar a todas las edades.',
+ pasos:['<b>⚙️ → Settings → Account Info</b>.','Debajo de tu fecha de nacimiento, da clic en <b>Continue with ID</b>.','Te pedirá usar la <b>cámara del celular</b>; si estás en la compu, te muestra un código QR para seguir en el celular.','Escanea tu INE de frente y de reverso (el reverso tiene código de barras), y luego tómate una selfie.'],
+ ok:'En <b>Settings → Account Info</b> aparece tu fecha de nacimiento como verificada. Puede tardar unos minutos.',
+ ojo:'Si te rechaza la INE, intenta con buena luz y sin reflejos. Si sigue fallando, usa el pasaporte.'},
+{t:'Activar la verificación en 2 pasos',min:'5 min',
+ por:'Obligatoria para publicar a todas las edades, y protege la cuenta dueña del juego.',
+ pasos:['Instala en tu celular <b>Google Authenticator</b> o <b>Microsoft Authenticator</b>.','En roblox.com: <b>⚙️ → Settings → Security</b>.','Activa el interruptor de <b>Authenticator App</b> (es la opción más segura).','Escanea el código QR con la app del celular y escribe en Roblox el código de 6 dígitos que te da.','Escribe tu contraseña cuando la pida y <b>guarda los códigos de recuperación</b> en un lugar seguro (no en el chat).'],
+ ok:'En la pestaña Security, Authenticator App aparece activado.'},
+{t:'Contratar Roblox Plus',min:'3 min',
+ por:'Para publicar a todas las edades, Roblox pide que Plus lleve 2 meses seguidos activo. Si lo contratas hoy, queda listo a inicios de febrero, cuando el juego estaría en la evaluación.',
+ pasos:['Entra a <b>roblox.com/plus</b> (o al ícono de Roblox Plus en tu cuenta).','Elige el plan base de <b>$4.99 USD al mes</b>; no hace falta el que incluye Robux.','Paga con tu tarjeta. <b>Esto lo haces tú</b>; yo nunca capturo datos de pago.'],
+ ok:'En tu perfil aparece la insignia de Plus.',
+ ojo:'<b>Alternativa:</b> en vez de Plus, pagar una cuota <b>reembolsable de 1,000 Robux</b> por juego cuando lo abramos a todas las edades (en <i>Audience → Reach</i>). Es inmediata, pero hay que comprar los Robux. Si prefieres esa opción, sáltate este paso y dime.'},
+{t:'Instalar Roblox Studio',min:'10 min',
+ por:'Es donde vas a probar el juego y donde se conecta Claude por MCP.',
+ pasos:['Entra a <b>create.roblox.com</b> y da clic en <b>Download Studio</b> (en la página o en el menú «Create»).','Abre el archivo <b>RobloxStudio.exe</b> que se descargó.','Cuando termine, da clic en <b>Launch Studio</b> e inicia sesión con tu cuenta.'],
+ ok:'Studio abre y ves la pantalla de inicio con plantillas como «Baseplate».',
+ ojo:'Pide Windows 10 o más nuevo; se recomiendan 8 GB de RAM.'},
+{t:'Crear el juego vacío y publicarlo en privado',min:'5 min',
+ por:'Roblox le da al juego su identificador. A partir de ahí yo publico encima de él desde aquí.',
+ pasos:['En Studio, abre la plantilla <b>Baseplate</b>.','Menú <b>File → Publish</b> (o «Publish to Roblox»).','Nombre: <b>Criaturas TCG</b>. Elige un género (por ejemplo <i>Simulation</i>) y escribe una descripción corta: «Abre tu tienda de cartas y colecciona criaturas».','Si te pide ícono o miniatura, puedes saltarlo o subir cualquier imagen; después ponemos las oficiales.','Da clic en <b>Save / Create</b>.'],
+ ok:'Studio confirma que se publicó. El juego queda <b>privado</b>: solo tú puedes entrar hasta que lo abramos.',
+ ojo:'Necesitas que la cuenta tenga al menos 2 días. Si Studio no te deja publicar, mándame captura del mensaje.'},
+{t:'Copiar los dos números del juego',min:'3 min',
+ por:'Son la «dirección» del juego para publicar desde aquí. No son secretos; puedes mandármelos por el chat.',
+ pasos:['Entra a <b>create.roblox.com/dashboard/creations</b>.','Pasa el mouse sobre el juego, da clic en <b>⋯</b> → <b>Copy Universe ID</b>. Ese es el primer número.','Da clic en el juego → menú izquierdo <b>Places</b> → da clic en el lugar.','Mira la dirección del navegador: <code>…/experiences/<b>11111</b>/places/<b>22222</b>/configure</code>. El número después de <b>places/</b> es el <b>Place ID</b>.'],
+ ok:'Tienes dos números largos y distintos.',
+ manda:'Mándame: <b>«Universe ID: … / Place ID: …»</b>'},
+{t:'Crear la llave de la API',min:'5 min',
+ por:'Con esta llave publico el juego y subo las imágenes sin abrir Studio, igual que hacemos con Vercel.',
+ pasos:['Entra a <b>create.roblox.com/dashboard/credentials</b> → pestaña <b>API Keys</b> → <b>Create API Key</b>.','Nombre: <b>CRIATURAS_PUBLICAR</b>.','En <b>Access Permissions</b>, abre <b>Select API System</b> y agrega estos tres:<ul><li><b>universe</b> → elige el juego Criaturas TCG → operación <b>publish</b>.</li><li><b>universe-places</b> → el mismo juego → operación <b>write</b>.</li><li><b>asset</b> (o «Assets») → operaciones <b>read</b> y <b>write</b>.</li></ul>','En <b>Security / Accepted IP Addresses</b>, agrega <code>0.0.0.0/0</code>, porque yo publico desde la nube y no tengo una IP fija.','No pongas fecha de vencimiento, o ponle 90 días si prefieres.','Da clic en <b>Save &amp; Generate key</b> y luego en <b>Copy Key to Clipboard</b>.','Pega la llave en un archivo nuevo de Bloc de notas y guárdalo como <code>Criaturas TCG\\clave_roblox.txt</code>, junto a la de OpenAI.'],
+ ok:'La llave aparece como <b>Active</b> en la lista y el archivo clave_roblox.txt existe en tu carpeta.',
+ manda:'Mándame solo: <b>«Ya guardé la llave»</b>. <b>No pegues la llave en el chat.</b>',
+ ojo:'Si algún nombre no coincide exacto (Roblox cambia sus menús seguido), mándame captura de la lista de «Select API System» y te digo cuál elegir.'},
+{t:'Conectar Claude con Roblox Studio (MCP)',min:'10 min',
+ por:'Con esto, Claude puede abrir el juego en tu Studio, jugarlo y revisar errores directamente. Así no dependes de mandarme videos.',
+ pasos:['Ten instalada la app <b>Claude Desktop</b> en la compu y ábrela con tu cuenta.','En Studio, abre el panel <b>Assistant</b>.','Da clic en <b>⋯ → Manage MCP Servers</b> y activa <b>Enable Studio as MCP server</b>.','En <b>MCP Servers</b>, abre <b>Quick connect</b> y activa <b>Claude Desktop</b>.','Cierra y vuelve a abrir <b>Studio y Claude Desktop</b>.'],
+ ok:'En <i>Manage MCP Servers</i>, junto a «Enable Studio as MCP server», se ve un <b>indicador verde</b>.',
+ manda:'Mándame: <b>«MCP conectado»</b>, con Studio abierto en el juego, y reviso si lo veo desde aquí.',
+ ojo:'Si Claude Desktop no aparece en Quick connect, instálalo y reinicia Studio.'},
+];
+const KP='plan_roblox_pasos';let EP={};try{EP=JSON.parse(localStorage.getItem(KP)||'{}')}catch(e){}
+PASOS.forEach((p,i)=>{if(p.hecho&&EP[i]===undefined)EP[i]=true});
+function guardaP(){try{localStorage.setItem(KP,JSON.stringify(EP))}catch(e){}}
+function pintaP(){
+ const cont=document.getElementById('pasos');let actual=PASOS.findIndex((p,i)=>!EP[i]);
+ cont.innerHTML=PASOS.map((p,i)=>`<div class="pas ${EP[i]?'hecho':''} ${i===actual?'actual abierto':''}" data-i="${i}">
+  <div class="phead"><span class="pnum">${EP[i]?'✓':i+1}</span><div><b>${p.t}</b><small>⏱ ${p.min}${i===actual?' · 👉 vas aquí':''}</small></div><span class="chev">▶</span></div>
+  <div class="pbody">${p.por?`<p class="sub">${p.por}</p>`:''}<ol>${p.pasos.map(s=>`<li>${s}</li>`).join('')}</ol>
+  ${p.ok?`<div class="ok">✓ <b>Sabes que quedó cuando:</b> ${p.ok}</div>`:''}${p.manda?`<div class="manda">📨 ${p.manda}</div>`:''}${p.ojo?`<div class="ojo">💡 ${p.ojo}</div>`:''}
+  <div class="btns"><button class="b-hecho">${EP[i]?'↩ Desmarcar':'✓ Ya quedó'}</button><button class="b-atore">🆘 Me atoré</button></div>
+  <div class="atore"><textarea>Hola Claude, estoy en el paso ${i+1} («${p.t}») de la guía de Roblox de Criaturas TCG.
+Me atoré en: 
+Lo que veo en pantalla: 
+(Te adjunto captura)</textarea><div class="btns"><button class="b-copiar">📋 Copiar mensaje</button></div></div></div></div>`).join('');
+ const n=PASOS.filter((p,i)=>EP[i]).length;document.getElementById('progBar').style.width=(n/PASOS.length*100)+'%';document.getElementById('progTxt').textContent=`${n} de ${PASOS.length} pasos listos`;
+ cont.querySelectorAll('.pas').forEach(el=>{const i=+el.dataset.i;
+  el.querySelector('.phead').onclick=()=>el.classList.toggle('abierto');
+  el.querySelector('.b-hecho').onclick=()=>{EP[i]=!EP[i];guardaP();pintaP()};
+  el.querySelector('.b-atore').onclick=()=>{const a=el.querySelector('.atore');a.classList.toggle('on');if(a.classList.contains('on'))a.querySelector('textarea').focus()};
+  el.querySelector('.b-copiar').onclick=async(ev)=>{const t=el.querySelector('textarea');try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand('copy')}ev.target.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>ev.target.textContent='📋 Copiar mensaje',2500)};
+ });
+}
+pintaP();
+
 // sistemas
 const S=[
 ['reusa','🃏 Las 206 cartas y sus datos','Nombres, rarezas, elementos, estadísticas y textos. Se convierten a Luau con un script.'],
