@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criaturas TCG en Roblox · Plan</title>
+<style>
+:root{--bg:#0f0b20;--card:#1b1538;--ln:#30285a;--tx:#ece8ff;--mu:#a99fd0;--or:#ffd23d;--vd:#3ddc97;--az:#6cb8ff;--rj:#ff7a7a;--mo:#b388ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+.wrap{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:#0b0818;border-right:1px solid var(--ln);padding:18px 12px}
+aside h1{font-size:17px;margin:0 0 4px}aside h1 span{color:var(--or)}
+aside small{color:var(--mu);display:block;margin-bottom:14px}
+aside a{display:block;color:var(--tx);text-decoration:none;padding:7px 10px;border-radius:9px;font-size:14px;margin:2px 0}
+aside a:hover,aside a.on{background:var(--card);color:var(--or)}
+main{padding:28px clamp(16px,4vw,48px) 80px;max-width:1150px}
+section{margin-bottom:44px;scroll-margin-top:16px}
+h2{font-size:24px;margin:0 0 12px}h3{margin:18px 0 8px;font-size:17px}
+.sub{color:var(--mu)}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:26px;color:var(--or)}.kpi span{color:var(--mu);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top;text-align:left}
+th{color:var(--or);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t-reusa{background:#3ddc9722;color:var(--vd)}.t-adapta{background:#ffd23d22;color:var(--or)}.t-nuevo{background:#6cb8ff22;color:var(--az)}.t-tu{background:#ff7a7a22;color:var(--rj)}
+.flujo{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.paso{flex:1 1 150px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;position:relative}
+.paso .ic{font-size:26px}.paso b{display:block;margin:4px 0}.paso p{margin:0;font-size:13px;color:var(--mu)}
+.paso:not(:last-child)::after{content:"➜";position:absolute;right:-12px;top:40%;color:var(--or);font-size:18px}
+.check{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:12px;padding:12px;border:1px solid var(--ln);border-radius:12px;margin-bottom:8px;background:var(--card);cursor:pointer;transition:.2s}
+.check li .cb{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--mu);display:flex;align-items:center;justify-content:center;font-weight:900}
+.check li.ok{opacity:.55}.check li.ok .cb{background:var(--vd);border-color:var(--vd);color:#062}
+.check li.ok .cb::after{content:"✓"}
+.check small{color:var(--mu);display:block}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.dec .box h3{margin-top:0}
+.opt{border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+.opt.rec{border-color:var(--vd);background:#3ddc9712}
+.opt.rec::before{content:"★ Recomendado · ";color:var(--vd);font-weight:800;font-size:12px}
+/* gantt */
+.gantt{overflow-x:auto;border:1px solid var(--ln);border-radius:14px;background:var(--card)}
+.g-grid{display:grid;grid-template-columns:230px repeat(14,minmax(46px,1fr));min-width:900px}
+.g-h{font-size:11px;color:var(--mu);padding:8px 4px;border-bottom:1px solid var(--ln);text-align:center}
+.g-h.l{text-align:left;padding-left:12px;color:var(--or);font-weight:800}
+.g-n{padding:8px 12px;font-size:13px;border-bottom:1px solid #ffffff0a;display:flex;align-items:center;gap:6px}
+.g-c{border-bottom:1px solid #ffffff0a;border-left:1px dashed #ffffff10;position:relative}
+.bar{position:absolute;top:7px;bottom:7px;border-radius:7px;font-size:11px;font-weight:800;display:flex;align-items:center;padding:0 8px;color:#120c24;white-space:nowrap;overflow:hidden;cursor:help}
+.hito{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;transform:rotate(45deg);background:var(--or);box-shadow:0 0 10px var(--or)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:10px 0}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.costos td:last-child{text-align:right;font-weight:800}
+.riesgo{border-left:4px solid var(--rj);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:8px 0}
+.riesgo b{color:var(--rj)}
+.sist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sist .box{padding:12px}.sist h4{margin:0 0 4px;font-size:15px}.sist p{margin:4px 0 0;font-size:13px;color:var(--mu)}
+.fil{display:flex;gap:6px;margin:8px 0 12px;flex-wrap:wrap}
+.fil button{background:var(--card);color:var(--tx);border:1px solid var(--ln);padding:6px 12px;border-radius:99px;cursor:pointer;font-size:13px}
+.fil button.on{background:var(--or);color:#2a1d00;border-color:var(--or)}
+a{color:var(--az)}
+.fuentes li{margin:4px 0;font-size:13px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px}aside h1,aside small{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <h1>Criaturas TCG <span>en Roblox</span></h1>
+  <small>Plan para llevar el juego a Roblox · 7 de diciembre de 2026</small>
+  <a href="#resumen">📌 Resumen</a>
+  <a href="#cambia">🔁 Qué cambia de la versión web</a>
+  <a href="#flujo">⚙️ Cómo trabajaríamos</a>
+  <a href="#reglas">📜 Reglas de Roblox hoy</a>
+  <a href="#tu">✅ Lo que necesito de ti</a>
+  <a href="#decisiones">🧭 Decisiones por tomar</a>
+  <a href="#sistemas">🧩 Mapa de sistemas</a>
+  <a href="#gantt">📅 Calendario (Gantt)</a>
+  <a href="#dinero">💰 Costos y cómo se gana</a>
+  <a href="#riesgos">⚠️ Riesgos</a>
+  <a href="#fuentes">🔗 Fuentes</a>
+</aside>
+<main>
+
+<section id="resumen">
+  <h2>📌 Resumen</h2>
+  <p>La versión web ya resolvió lo más difícil: el diseño del juego, la economía calibrada, las 206 cartas y las 45 de Navidad con su arte, y todo el texto en español. En Roblox <b>eso se reutiliza</b>; lo que hay que <b>reescribir</b> es el código (de JavaScript con Three.js a Luau, el lenguaje de Roblox), las pantallas, el guardado y la parte de servidor. A cambio, Roblox nos da gratis lo que en web no tenemos: millones de jugadores, multijugador, cuentas, pagos y celular/PC/consola.</p>
+  <div class="kpis">
+    <div class="kpi"><b>~6 semanas</b><span>para una versión jugable privada (tienda, sobres, álbum, progreso)</span></div>
+    <div class="kpi"><b>~13 semanas</b><span>para lanzarla abierta a todas las edades, con multijugador, Card Shows y temporadas</span></div>
+    <div class="kpi"><b>≈ $15–25 USD</b><span>de gastos iniciales (Roblox Plus unos meses); el resto es tu tiempo de pruebas</span></div>
+    <div class="kpi"><b>5 cosas</b><span>que solo tú puedes hacer: cuenta, verificación con INE, 2 pasos, Plus y la llave de la API</span></div>
+  </div>
+  <div class="box"><b>La idea en una línea:</b> yo escribo todo el código en tu carpeta, lo convierto en el archivo del juego y lo publico en Roblox con una llave de API (igual que hoy con Vercel); tú pruebas en Roblox Studio o en el celular y me dices qué ajustar.</div>
+</section>
+
+<section id="cambia">
+  <h2>🔁 Qué cambia de la versión web a Roblox</h2>
+  <table>
+    <tr><th>Tema</th><th>Hoy (web)</th><th>En Roblox</th><th></th></tr>
+    <tr><td><b>Lenguaje</b></td><td>JavaScript + Three.js</td><td>Luau (derivado de Lua, con tipos). Se reescribe sistema por sistema; la lógica y los números se copian tal cual.</td><td><span class="tag t-adapta">Reescribir</span></td></tr>
+    <tr><td><b>Mundo 3D</b></td><td>Cajas y planos hechos a mano en código</td><td>Piezas, modelos y materiales de Roblox. Se ve mejor con menos trabajo; los muebles se arman como modelos.</td><td><span class="tag t-adapta">Rehacer</span></td></tr>
+    <tr><td><b>Pantallas</b></td><td>HTML y CSS (teléfono, álbum, sobres)</td><td>ScreenGui de Roblox. El diseño de cada pantalla ya está probado; se rearma con los mismos flujos.</td><td><span class="tag t-adapta">Rehacer</span></td></tr>
+    <tr><td><b>Guardado</b></td><td>En el navegador (se pierde si borras datos)</td><td>DataStore de Roblox: la partida vive en la cuenta del jugador y se sigue en cualquier dispositivo. Adiós a los códigos de respaldo.</td><td><span class="tag t-nuevo">Mejora</span></td></tr>
+    <tr><td><b>Servidor</b></td><td>No hay: todo corre en el celular</td><td>Obligatorio: el dinero, las cartas y los sobres se deciden en el servidor para que nadie haga trampa. Es la parte más nueva.</td><td><span class="tag t-nuevo">Nuevo</span></td></tr>
+    <tr><td><b>Multijugador</b></td><td>No</td><td>Viene de fábrica: varias tiendas en un mismo servidor, visitar a amigos, intercambiar cartas y duelos entre jugadores reales.</td><td><span class="tag t-nuevo">Nuevo</span></td></tr>
+    <tr><td><b>Clientes NPC</b></td><td>Caminan en línea recta</td><td>PathfindingService: esquivan muebles solos (resuelve una deuda técnica que ya teníamos).</td><td><span class="tag t-nuevo">Mejora</span></td></tr>
+    <tr><td><b>Arte</b></td><td>webp en la carpeta</td><td>Se sube como imágenes a Roblox (cada una pasa moderación). Conviene agrupar cartas en «hojas» de 16 para subir menos archivos y cargar más rápido.</td><td><span class="tag t-reusa">Reusar</span></td></tr>
+    <tr><td><b>Datos y números</b></td><td>Cartas, rarezas, probabilidades, precios, misiones, logros</td><td>Se convierten a tablas de Luau con un script. Los mismos valores que ya calibramos.</td><td><span class="tag t-reusa">Reusar</span></td></tr>
+    <tr><td><b>Idioma</b></td><td>Español</td><td>Español + inglés recomendado: Roblox es global y tiene tablas de traducción. El español es nuestra ventaja en LATAM.</td><td><span class="tag t-adapta">Ampliar</span></td></tr>
+    <tr><td><b>Publicar</b></td><td>Vercel con una llave</td><td>API de publicación de Roblox con una llave; mismo estilo de trabajo que ya tenemos.</td><td><span class="tag t-reusa">Igual</span></td></tr>
+  </table>
+</section>
+
+<section id="flujo">
+  <h2>⚙️ Cómo trabajaríamos</h2>
+  <p class="sub">Roblox Studio solo corre en Windows o Mac, no en el entorno donde yo trabajo. Por eso el código vive en archivos de tu carpeta y se publica por API, sin que yo tenga que abrir Studio.</p>
+  <div class="flujo">
+    <div class="paso"><div class="ic">✍️</div><b>1. Escribo el código</b><p>En <code>Criaturas TCG\Roblox\</code>, como archivos .luau ordenados por sistema.</p></div>
+    <div class="paso"><div class="ic">🧪</div><b>2. Pruebo la lógica</b><p>Pruebas automáticas de la economía, sobres y guardado con un ejecutor de Luau fuera de Roblox.</p></div>
+    <div class="paso"><div class="ic">📦</div><b>3. Armo el archivo</b><p>Con Rojo (la herramienta estándar de Roblox para trabajar desde archivos) se genera el .rbxl del juego.</p></div>
+    <div class="paso"><div class="ic">🚀</div><b>4. Publico</b><p>Con la API de publicación de Roblox y tu llave, como hoy con Vercel.</p></div>
+    <div class="paso"><div class="ic">📱</div><b>5. Tú pruebas</b><p>En Studio o en el celular. Me mandas video o capturas, como ahora.</p></div>
+  </div>
+  <div class="box" style="margin-top:12px"><b>🗂️ Dos versiones vivas, dos repositorios:</b> la versión web y celular sigue creciendo y la de Roblox se construye aparte.
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li><code>criaturas-tcg</code>: la versión web y celular (Three.js), en <code>Criaturas TCG\Juego3D\</code>.</li>
+      <li><code>criaturas-tcg-roblox</code>: la versión de Roblox (Luau + Rojo), en <code>Criaturas TCG\Roblox\</code>.</li>
+      <li><b>Una sola fuente de cartas:</b> las cartas, rarezas, probabilidades y textos se editan en la versión web. Un script los convierte a Luau, así que una carta o temporada nueva llega a las dos versiones sin escribirla dos veces.</li>
+    </ul></div>
+  <div class="box" style="margin-top:12px"><b>Extra opcional:</b> Roblox Studio trae un servidor MCP integrado. Si instalas Claude Desktop en tu compu y lo conectas a Studio, una sesión de Claude ahí puede abrir el juego, jugarlo y revisar errores directamente. No es obligatorio, pero acelera los ajustes visuales.</div>
+</section>
+
+<section id="reglas">
+  <h2>📜 Reglas de Roblox hoy (diciembre 2026)</h2>
+  <p class="sub">Roblox endureció los requisitos este año. Lo que pide depende de qué edades queremos alcanzar:</p>
+  <table>
+    <tr><th>Público</th><th>Qué pide al creador</th><th>Para nosotros</th></tr>
+    <tr><td><b>Solo pruebas</b> (privado)</td><td>Cualquier cuenta</td><td>Sirve para probar entre tú, Emmanuel y tus amigos.</td></tr>
+    <tr><td><b>16+ y amigos de confianza</b></td><td>Cuenta con verificación de edad, en regla y de al menos 2 días</td><td>Primer lanzamiento público.</td></tr>
+    <tr><td><b>Todas las edades</b> (Roblox Kids 5–8 y Select 9–15)</td><td>Lo anterior + verificación con identificación oficial + verificación en 2 pasos + Roblox Plus con 2 meses activo <i>o</i> una cuota reembolsable por juego + pasar una evaluación</td><td>Es donde está la mayoría del público de juegos de cartas. Hay que prepararlo desde ya.</td></tr>
+  </table>
+  <h3>La evaluación para menores de 16</h3>
+  <p>El juego empieza disponible solo para mayores de 16. Para abrirlo a todos necesita <b>100 jugadas de jugadores reales y activos en un plazo de 60 días</b>, además de una revisión de seguridad. No hay fecha fija: se ve en <i>Publish Settings → Manage Audience</i>.</p>
+  <h3>Sobres pagados = «artículos aleatorios pagados»</h3>
+  <p>Si un sobre se compra con Robux, o con una moneda que se compró con Robux, Roblox exige <b>mostrar todas las cartas posibles y sus probabilidades exactas antes de comprar</b>. También hay que declararlo en el cuestionario de madurez, y en algunos países Roblox bloquea esas compras. Ya tenemos las probabilidades por rareza, así que es mostrarlas bien. Lo más sano es que los sobres se compren solo con el dinero que ganas jugando y monetizar con otras cosas (ver <a href="#dinero">Costos y cómo se gana</a>).</p>
+</section>
+
+<section id="tu">
+  <h2>✅ Lo que necesito de ti</h2>
+  <p class="sub">Toca cada paso para marcarlo. Está en el orden en que conviene hacerlo; lo de Plus conviene empezarlo ya por los 2 meses que pide.</p>
+  <ul class="check" id="check">
+    <li><span class="cb"></span><div><b>1. Cuenta de Roblox</b> (la tuya o una nueva para Orion)<small>Será la dueña del juego. Si quieren que Emmanuel también publique, más adelante se puede pasar a un grupo de Roblox.</small></div></li>
+    <li><span class="cb"></span><div><b>1b. Conectar GitHub a Claude</b><small>Para guardar las dos versiones en dos repositorios privados, con historial de cambios.</small></div></li>
+    <li><span class="cb"></span><div><b>2. Verificar tu edad con identificación oficial</b> (INE o pasaporte)<small>En Configuración → Información de la cuenta → «Continuar con ID». Pide el celular para tomar foto a la identificación y una selfie.</small></div></li>
+    <li><span class="cb"></span><div><b>3. Activar la verificación en 2 pasos</b><small>En Configuración → Seguridad. Obligatoria para publicar a todas las edades.</small></div></li>
+    <li><span class="cb"></span><div><b>4. Contratar Roblox Plus</b> ($4.99 USD al mes)<small>Necesita 2 meses activo para publicar a todas las edades. Si lo contratas esta semana, queda listo a inicios de febrero, justo cuando el juego estaría para la evaluación. La alternativa es una cuota reembolsable por juego.</small></div></li>
+    <li><span class="cb"></span><div><b>5. Instalar Roblox Studio</b> en tu compu (Windows)<small>Para crear el juego la primera vez y para probarlo.</small></div></li>
+    <li><span class="cb"></span><div><b>6. Crear el juego vacío y publicarlo en privado</b><small>En Studio: plantilla «Baseplate» → Archivo → Publicar en Roblox. Luego me pasas el <b>Universe ID</b> y el <b>Place ID</b> (salen en el Creator Hub). Te guío paso a paso cuando llegues aquí.</small></div></li>
+    <li><span class="cb"></span><div><b>7. Crear la llave de la API</b> (Open Cloud)<small>En el Creator Hub → API Keys, con permisos para publicar el juego y subir imágenes. La guardas en un archivo de la carpeta y yo la paso a un lugar privado, como hicimos con la de OpenAI.</small></div></li>
+    <li><span class="cb"></span><div><b>8. Probar y conseguir jugadores de prueba</b><small>Tú y tus amigos en celular y PC. Para la evaluación de todas las edades necesitamos 100 jugadas reales en 60 días.</small></div></li>
+    <li><span class="cb"></span><div><b>9. (Opcional) Claude Desktop conectado a Studio</b><small>Para que Claude pueda jugar y revisar el juego directo en Studio.</small></div></li>
+  </ul>
+</section>
+
+<section id="decisiones">
+  <h2>🧭 Decisiones por tomar antes de empezar</h2>
+  <div class="dec">
+    <div class="box"><h3>1. ¿Cómo es el multijugador?</h3>
+      <div class="opt rec">Varias tiendas por servidor (4–6): cada quien tiene su local en la misma calle, puede visitar a otros, intercambiar cartas y retar a duelo.</div>
+      <div class="opt">Un servidor por jugador (igual que la web), con amigos invitados.</div>
+      <p class="sub">La primera es la que funciona en los juegos tipo tienda de Roblox y aprovecha la plataforma.</p></div>
+    <div class="box"><h3>2. ¿Cómo ganamos dinero?</h3>
+      <div class="opt rec">Pases y productos: VIP (más clientes), estantes extra, empleado automático, decoraciones, más espacio en el álbum. Sobres solo con dinero del juego.</div>
+      <div class="opt">Vender sobres con Robux (obliga a mostrar probabilidades y algunos países lo bloquean).</div></div>
+    <div class="box"><h3>3. ¿Idiomas?</h3>
+      <div class="opt rec">Español e inglés desde el lanzamiento.</div>
+      <div class="opt">Solo español primero.</div></div>
+    <div class="box"><h3>4. ¿Nombre y marca en Roblox?</h3>
+      <p class="sub">El nombre del juego, el ícono y las miniaturas. Podemos generar el arte con la API de imágenes como hicimos con la Navidad.</p></div>
+  </div>
+</section>
+
+<section id="sistemas">
+  <h2>🧩 Mapa de sistemas</h2>
+  <p class="sub">Todo lo que tiene el juego web y qué pasa con cada cosa en Roblox.</p>
+  <div class="fil" id="fil"><button class="on" data-f="todos">Todos</button><button data-f="reusa">Se reusa</button><button data-f="adapta">Se adapta</button><button data-f="nuevo">Nuevo en Roblox</button></div>
+  <div class="sist" id="sist"></div>
+</section>
+
+<section id="gantt">
+  <h2>📅 Calendario</h2>
+  <p class="sub">Semanas a partir del lunes 8 de diciembre de 2026. Pasa el mouse sobre una barra para ver el detalle. Entre el 24 de diciembre y el 1 de enero las pruebas pueden ir más lentas.</p>
+  <div class="leg"><span><i style="background:var(--rj)"></i>Tú</span><span><i style="background:var(--az)"></i>Código</span><span><i style="background:var(--mo)"></i>Contenido</span><span><i style="background:var(--vd)"></i>Pruebas y lanzamiento</span><span><i style="background:var(--or);transform:rotate(45deg);width:10px;height:10px"></i>Hito</span></div>
+  <div class="gantt"><div class="g-grid" id="g"></div></div>
+</section>
+
+<section id="dinero">
+  <h2>💰 Costos y cómo se gana</h2>
+  <h3>Lo que cuesta empezar</h3>
+  <table class="costos">
+    <tr><td>Roblox Studio, publicar y servidores</td><td>Gratis</td></tr>
+    <tr><td>Roblox Plus (para publicar a todas las edades), al menos 2–3 meses</td><td>$4.99 USD/mes</td></tr>
+    <tr><td>Arte nuevo con la API de imágenes (íconos, miniaturas, modelos de muebles)</td><td>≈ $5–10 USD</td></tr>
+    <tr><td>Anuncios dentro de Roblox para conseguir jugadores (opcional, después del lanzamiento)</td><td>Lo que decidas</td></tr>
+  </table>
+  <h3>Cómo se gana</h3>
+  <table>
+    <tr><th>Fuente</th><th>Cómo funciona</th></tr>
+    <tr><td><b>Pases</b> (compra única)</td><td>VIP, estantes extra, empleado. Te quedas con el 70 % de los Robux.</td></tr>
+    <tr><td><b>Productos</b> (se compran muchas veces)</td><td>Impulsos temporales (más clientes una hora), decoraciones, ampliar el álbum. Suelen dejar más que los pases.</td></tr>
+    <tr><td><b>Suscripción del juego</b></td><td>Beneficios mensuales (por ejemplo, un sobre de regalo diario).</td></tr>
+    <tr><td><b>Pagos por Roblox Plus</b></td><td>Roblox paga bonos a los juegos que generan suscripciones a Plus.</td></tr>
+  </table>
+  <h3>Pasar Robux a dinero real (DevEx)</h3>
+  <p>Mínimo <b>30,000 Robux ganados</b>; la tasa estándar es 0.0038 USD por Robux, o sea <b>$114 USD por cada 30,000</b>. Hay que tener 13+ años, correo verificado y cuenta en el portal de pagos.</p>
+</section>
+
+<section id="riesgos">
+  <h2>⚠️ Riesgos y cómo los cubrimos</h2>
+  <div class="riesgo"><b>No puedo ver el juego en Roblox por mi cuenta.</b> Studio no corre donde trabajo. Lo cubrimos con pruebas automáticas de la lógica, tus videos y, si quieres, Claude Desktop conectado a Studio.</div>
+  <div class="riesgo"><b>Moderación de imágenes.</b> Cada imagen subida la revisa Roblox. Algunas (por ejemplo, calaveras de Día de Muertos) podrían rechazarse; se rehacen si pasa.</div>
+  <div class="riesgo"><b>La evaluación de todas las edades depende de jugadores reales.</b> Sin 100 jugadas en 60 días se queda en 16+. Hay que organizar las pruebas con amigos y, si hace falta, un poco de anuncios.</div>
+  <div class="riesgo"><b>Trampas.</b> En Roblox hay jugadores que manipulan el lado del cliente. Por eso el dinero, las cartas y los sobres se deciden en el servidor desde el primer día.</div>
+  <div class="riesgo"><b>Las reglas de Roblox cambian seguido.</b> Este año cambiaron dos veces los requisitos para publicar. Lo revisamos antes de cada lanzamiento.</div>
+</section>
+
+<section id="fuentes">
+  <h2>🔗 Fuentes</h2>
+  <ul class="fuentes">
+    <li><a href="https://create.roblox.com/docs/production/publishing/kids-and-select" target="_blank">Roblox Kids y Select: requisitos por público y evaluación</a></li>
+    <li><a href="https://devforum.roblox.com/t/new-publishing-requirements-evaluation-process-for-games/4573166" target="_blank">Nuevos requisitos de publicación y evaluación (DevForum)</a></li>
+    <li><a href="https://create.roblox.com/docs/production/publishing/account-verification" target="_blank">Verificación de cuenta</a></li>
+    <li><a href="https://devforum.roblox.com/t/introducing-roblox-plus/4567894" target="_blank">Roblox Plus</a></li>
+    <li><a href="https://create.roblox.com/docs/cloud/guides/usage-place-publishing" target="_blank">API de publicación de lugares (Open Cloud)</a></li>
+    <li><a href="https://create.roblox.com/docs/cloud/guides/usage-assets" target="_blank">API de assets (subir imágenes)</a></li>
+    <li><a href="https://create.roblox.com/docs/studio/mcp" target="_blank">Servidor MCP de Roblox Studio</a></li>
+    <li><a href="https://create.roblox.com/docs/production/monetization/paid-random-items" target="_blank">Política de artículos aleatorios pagados</a></li>
+    <li><a href="https://create.roblox.com/docs/get-started/monetization" target="_blank">Cómo ganar dinero en Roblox</a></li>
+    <li><a href="https://create.roblox.com/docs/production/monetization/developer-exchange" target="_blank">Developer Exchange (DevEx)</a></li>
+  </ul>
+</section>
+</main>
+</div>
+<script>
+// checklist (se recuerda en este navegador)
+const K='plan_roblox_check';let est={};try{est=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+document.querySelectorAll('#check li').forEach((li,i)=>{if(est[i])li.classList.add('ok');li.onclick=()=>{li.classList.toggle('ok');est[i]=li.classList.contains('ok');try{localStorage.setItem(K,JSON.stringify(est))}catch(e){}}});
+// sistemas
+const S=[
+['reusa','🃏 Las 206 cartas y sus datos','Nombres, rarezas, elementos, estadísticas y textos. Se convierten a Luau con un script.'],
+['reusa','🎨 Arte de cartas, sobres y temporada','Las imágenes se suben a Roblox; agrupadas en hojas para subir menos archivos.'],
+['reusa','📊 Economía calibrada','Precios, probabilidades de sobres, mercado, valores de sueltas y gradeo: los mismos números.'],
+['reusa','💬 Diálogos de clientes','Todas las frases en español, más su traducción al inglés.'],
+['adapta','🏪 Tienda y muebles','Estantes, mesa de sueltas, vitrina, caja registradora, letrero y contenedor como modelos de Roblox.'],
+['adapta','📦 Cajas, repartidor y surtido','La caja de verdad: cargar, abrir, acomodar sobre por sobre y reciclar.'],
+['adapta','🧍 Clientes y Toño','Con rutas que esquivan muebles (PathfindingService).'],
+['adapta','🧾 Cobrar','Escanear productos, terminal de tarjeta y cambio en efectivo.'],
+['adapta','✨ Abrir sobres','Deslizar carta por carta, explosiones por rareza, total del sobre. Pantalla de Roblox con animaciones.'],
+['adapta','📒 Álbum carpeta','Pantalla completa con páginas, huecos y filtros.'],
+['adapta','🏅 Gradeo y vitrina','Con tiempos reales del servidor.'],
+['adapta','📈 Niveles, misiones, racha y logros','Mismo diseño; la racha diaria usa la hora del servidor.'],
+['adapta','🛒 Pedidos, carrito y exclusivo del día','Igual que en la web.'],
+['adapta','⚔️ Duelos y torneos','Contra NPC como hoy… y ahora también contra jugadores reales.'],
+['adapta','🎪 Card Shows','Como un lugar aparte del juego al que te teletransportas, con las 9 sedes.'],
+['adapta','🎄 Temporadas','Navidad y las que vengan, con su sobre y sus criaturas.'],
+['nuevo','🛡️ Servidor y anti-trampas','El dinero, las cartas y los sobres se deciden en el servidor.'],
+['nuevo','💾 Guardado en la nube','DataStore: la partida sigue en cualquier dispositivo.'],
+['nuevo','👥 Calle con varias tiendas','Visitar la tienda de un amigo y ver su vitrina.'],
+['nuevo','🔄 Intercambio de cartas','Entre jugadores reales, con confirmación de ambos.'],
+['nuevo','💳 Pases y productos','VIP, estantes extra, empleado automático, decoraciones.'],
+['nuevo','🌎 Idiomas','Español e inglés con las tablas de traducción de Roblox.'],
+['nuevo','📊 Analíticas','El panel de Roblox reemplaza a PostHog: retención, sesiones e ingresos.'],
+];
+const box=document.getElementById('sist');const tagN={reusa:['t-reusa','Se reusa'],adapta:['t-adapta','Se adapta'],nuevo:['t-nuevo','Nuevo']};
+function pinta(f){box.innerHTML=S.filter(s=>f==='todos'||s[0]===f).map(s=>`<div class="box"><h4>${s[1]}</h4><span class="tag ${tagN[s[0]][0]}">${tagN[s[0]][1]}</span><p>${s[2]}</p></div>`).join('')}
+pinta('todos');document.querySelectorAll('#fil button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#fil button').forEach(x=>x.classList.remove('on'));b.classList.add('on');pinta(b.dataset.f)});
+// gantt: [nombre, inicio semana (1..14), duración en semanas, color, detalle] o hito: [nombre, semana, 0, 'hito', detalle]
+const C={tu:'var(--rj)',cod:'var(--az)',con:'var(--mo)',lan:'var(--vd)'};
+const T=[
+['👤 Cuentas, verificación y Plus',1,1,'tu','Tú: cuenta, verificación con INE, 2 pasos, Roblox Plus, Studio, juego vacío y llave de API.'],
+['⏳ Plus cumple 2 meses',1,9,'tu','El reloj de 2 meses de Plus corre solo; queda listo a inicios de febrero.'],
+['🧱 Base técnica',1,2,'cod','Proyecto Rojo, datos de cartas en Luau, servidor, guardado en la nube y publicación por API.'],
+['🏪 Tienda núcleo',2,3,'cod','Local, estantes, cajas y repartidor, clientes con rutas, cobro con escaneo, mesa de sueltas, día y noche.'],
+['🖼️ Subir arte',2,2,'con','Cartas agrupadas en hojas, sobres, muebles e íconos; revisión de la moderación.'],
+['✨ Sobres y álbum',4,2,'cod','Apertura carta por carta, álbum carpeta, gradeo y vitrina.'],
+['📈 Progreso y economía',5,2,'cod','Niveles, misiones, racha, logros, pedidos con carrito, mejoras y Toño.'],
+['◆ Versión jugable privada',7,0,'hito','Tú, Emmanuel y tus amigos ya pueden jugarla.'],
+['👥 Multijugador',7,2,'cod','Calle con varias tiendas, visitas, intercambio de cartas y duelos entre jugadores.'],
+['🎪 Card Shows y temporadas',8,2,'cod','Lugar aparte para los shows y la temporada de Navidad, o la que toque.'],
+['💳 Monetización e idiomas',10,1,'cod','Pases, productos, probabilidades visibles, cuestionario de madurez e inglés.'],
+['🧪 Prueba abierta 16+',10,2,'lan','Publicación 16+, balance con datos reales y arreglos.'],
+['◆ Lanzamiento 16+',11,0,'hito','Público para mayores de 16.'],
+['👶 Evaluación todas las edades',11,4,'lan','Hace falta llegar a 100 jugadas reales; no tiene fecha fija.'],
+['◆ Todas las edades',14,0,'hito','Estimado a inicios de marzo de 2027, si la evaluación avanza a buen ritmo.'],
+];
+const g=document.getElementById('g');const ini=new Date(2026,11,8);
+let h='<div class="g-h l">Etapa</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);h+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
+for(const [n,s,d,c,det] of T){h+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let cel='';if(w===s){if(c==='hito')cel=`<span class="hito" title="${det}" style="left:calc(50% - 8px)"></span>`;else cel=`<span class="bar" title="${det}" style="left:3px;width:calc(${Math.min(d,15-s)*100}% - 6px);background:${C[c]}">${d>1?d+' sem':''}</span>`}h+=`<div class="g-c">${cel}</div>`}}
+g.innerHTML=h;
+// menú activo
+const links=[...document.querySelectorAll('aside a')];const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('section').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
