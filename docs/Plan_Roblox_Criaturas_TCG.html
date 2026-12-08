@@ -115,7 +115,7 @@ kbd{background:#30285a;border-radius:5px;padding:1px 6px;font-size:12px}
   <div class="kpis">
     <div class="kpi"><b>~6 semanas</b><span>para una versión jugable privada (tienda, sobres, álbum, progreso)</span></div>
     <div class="kpi"><b>~13 semanas</b><span>para lanzarla abierta a todas las edades, con multijugador, Card Shows y temporadas</span></div>
-    <div class="kpi"><b>≈ $15–25 USD</b><span>de gastos iniciales (Roblox Plus unos meses); el resto es tu tiempo de pruebas</span></div>
+    <div class="kpi"><b>≈ $15–25 USD</b><span>de gastos iniciales (la cuota reembolsable y arte); el resto es tu tiempo de pruebas</span></div>
     <div class="kpi"><b>10 pasos</b><span>que solo tú puedes hacer, en la guía de abajo; unos 50 minutos en total</span></div>
   </div>
   <div class="box"><b>La idea en una línea:</b> yo escribo todo el código en tu carpeta, lo convierto en el archivo del juego y lo publico en Roblox con una llave de API (igual que hoy con Vercel); tú pruebas en Roblox Studio o en el celular y me dices qué ajustar.</div>
@@ -235,7 +235,7 @@ kbd{background:#30285a;border-radius:5px;padding:1px 6px;font-size:12px}
   <h3>Lo que cuesta empezar</h3>
   <table class="costos">
     <tr><td>Roblox Studio, publicar y servidores</td><td>Gratis</td></tr>
-    <tr><td>Roblox Plus (para publicar a todas las edades), al menos 2–3 meses<br><small class="sub">o, en su lugar, 1,000 Robux reembolsables por juego</small></td><td>$4.99 USD/mes</td></tr>
+    <tr><td>Cuota para publicar a todas las edades: 1,000 Robux, <b>reembolsable</b> (decidido en vez de Roblox Plus)</td><td>≈ $10–13 USD</td></tr>
     <tr><td>Arte nuevo con la API de imágenes (íconos, miniaturas, modelos de muebles)</td><td>≈ $5–10 USD</td></tr>
     <tr><td>Anuncios dentro de Roblox para conseguir jugadores (opcional, después del lanzamiento)</td><td>Lo que decidas</td></tr>
   </table>
@@ -297,11 +297,10 @@ const PASOS=[
  por:'Obligatoria para publicar a todas las edades, y protege la cuenta dueña del juego.',
  pasos:['Instala en tu celular <b>Google Authenticator</b> o <b>Microsoft Authenticator</b>.','En roblox.com: <b>⚙️ → Configuración → Seguridad</b>.','Activa el interruptor de la <b>aplicación de autenticación</b> (Authenticator). Es la opción más segura. Necesitas tener el correo verificado (paso 2).','Escanea el código QR con la app del celular y escribe en Roblox el código de 6 dígitos que te da.','Escribe tu contraseña cuando la pida y <b>guarda los códigos de recuperación</b> en un lugar seguro (no en el chat).'],
  ok:'En la pestaña Seguridad, la aplicación de autenticación aparece activada.'},
-{t:'Contratar Roblox Plus',min:'3 min',
- por:'Para publicar a todas las edades, Roblox pide que Plus lleve 2 meses seguidos activo. Si lo contratas hoy, queda listo a inicios de febrero, cuando el juego estaría en la evaluación.',
- pasos:['Entra a <b>roblox.com/plus</b> (o al ícono de Roblox Plus en tu cuenta).','Elige el plan base de <b>$4.99 USD al mes</b>; no hace falta el que incluye Robux.','Paga con tu tarjeta. <b>Esto lo haces tú</b>; yo nunca capturo datos de pago.'],
- ok:'En tu perfil aparece la insignia de Plus.',
- ojo:'<b>Alternativa:</b> en vez de Plus, pagar una cuota <b>reembolsable de 1,000 Robux</b> por juego cuando lo abramos a todas las edades (en <i>Audience → Reach</i>). Es inmediata, pero hay que comprar los Robux. Si prefieres esa opción, sáltate este paso y dime.'},
+{t:'Roblox Plus: no se contrata (decidido)',min:'0 min',
+ por:'Para abrir el juego a todas las edades usaremos la <b>cuota reembolsable de 1,000 Robux</b>, no Roblox Plus. Así no pagamos nada mientras desarrollamos ni esperamos 2 meses.',
+ pasos:['No hay nada que hacer ahora. Solo marca este paso como listo.','Cuando tengamos las 100 jugadas y la revisión en marcha, te aviso para pagar la cuota en <i>Audience → Reach</i> del juego. Antes reviso contigo las condiciones del reembolso.'],
+ ok:'Ya sabes que este pago queda para más adelante.'},
 {t:'Instalar Roblox Studio',min:'10 min',
  por:'Es donde vas a probar el juego y donde se conecta Claude por MCP.',
  pasos:['Entra a <b>create.roblox.com</b> y da clic en <b>Download Studio</b> (en la página o en el menú «Create»).','Abre el archivo <b>RobloxStudio.exe</b> que se descargó.','Cuando termine, da clic en <b>Launch Studio</b> e inicia sesión con tu cuenta.'],
@@ -386,7 +385,6 @@ pinta('todos');document.querySelectorAll('#fil button').forEach(b=>b.onclick=()=
 const C={tu:'var(--rj)',cod:'var(--az)',con:'var(--mo)',lan:'var(--vd)'};
 const T=[
 ['👤 Cuentas, verificación y Plus',1,1,'tu','Tú: cuenta, verificación con INE, 2 pasos, Roblox Plus, Studio, juego vacío y llave de API.'],
-['⏳ Plus cumple 2 meses',1,9,'tu','El reloj de 2 meses de Plus corre solo; queda listo a inicios de febrero.'],
 ['🧱 Base técnica',1,2,'cod','Proyecto Rojo, datos de cartas en Luau, servidor, guardado en la nube y publicación por API.'],
 ['🏪 Tienda núcleo',2,3,'cod','Local, estantes, cajas y repartidor, clientes con rutas, cobro con escaneo, mesa de sueltas, día y noche.'],
 ['🖼️ Subir arte',2,2,'con','Cartas agrupadas en hojas, sobres, muebles e íconos; revisión de la moderación.'],
