@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criaturas TCG en Roblox · Roadmap de construcción</title>
+<style>
+:root{--bg:#0f0b20;--card:#1b1538;--ln:#30285a;--tx:#ece8ff;--mu:#a99fd0;--or:#ffd23d;--vd:#3ddc97;--az:#6cb8ff;--rj:#ff7a7a;--mo:#b388ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:#0b0818;border-right:1px solid var(--ln);padding:18px 12px}
+aside h1{font-size:17px;margin:0 0 4px}aside h1 span{color:var(--or)}
+aside small{color:var(--mu);display:block;margin-bottom:14px}
+aside a{display:block;color:var(--tx);text-decoration:none;padding:7px 10px;border-radius:9px;font-size:14px;margin:2px 0}
+aside a:hover,aside a.on{background:var(--card);color:var(--or)}
+main{padding:28px clamp(16px,4vw,48px) 80px;max-width:1150px;min-width:0}
+section{margin-bottom:46px;scroll-margin-top:16px}
+h2{font-size:24px;margin:0 0 12px}h3{margin:18px 0 8px;font-size:17px}
+.sub{color:var(--mu)}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.kpi b{display:block;font-size:26px;color:var(--or)}.kpi span{color:var(--mu);font-size:13px}
+.prog{position:relative;height:28px;background:var(--card);border:1px solid var(--ln);border-radius:99px;overflow:hidden;margin:12px 0}
+.prog div{height:100%;background:linear-gradient(90deg,var(--vd),var(--or))}
+.prog span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+/* ciclo */
+.ciclo{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cp{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;position:relative}
+.cp .ic{font-size:26px}.cp b{display:block;margin:4px 0;font-size:14px}.cp p{margin:0;font-size:13px;color:var(--mu)}
+.cp .q{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;margin-top:6px}
+.q-yo{background:#6cb8ff22;color:var(--az)}.q-tu{background:#ff7a7a22;color:var(--rj)}
+.cp:not(:last-child)::after{content:"➜";position:absolute;right:-12px;top:42%;color:var(--or)}
+/* entregas */
+.ent{background:var(--card);border:1px solid var(--ln);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ent.hecha{border-color:#3ddc9766}.ent.ahora{border-color:var(--or);box-shadow:0 0 0 2px #ffd23d33}
+.eh{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}
+.en{flex:none;width:38px;height:38px;border-radius:50%;background:#30285a;display:flex;align-items:center;justify-content:center;font-weight:900}
+.ent.hecha .en{background:var(--vd);color:#062}.ent.ahora .en{background:var(--or);color:#2a1d00}
+.eh b{font-size:16px}.eh small{display:block;color:var(--mu);font-size:12px}
+.est{margin-left:auto;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.e-hecha{background:#3ddc9722;color:var(--vd)}.e-ahora{background:#ffd23d22;color:var(--or)}.e-sig{background:#30285a;color:var(--mu)}
+.eb{display:none;padding:0 18px 16px 66px;font-size:14px}.ent.abierta .eb{display:block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cols h4{margin:6px 0;font-size:13px;color:var(--or);text-transform:uppercase;letter-spacing:.5px}
+.cols ul{margin:0;padding-left:18px}.cols li{margin:3px 0}
+.chk{list-style:none;padding:0!important}
+.chk li{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:3px 0}
+.chk li i{flex:none;width:18px;height:18px;border:2px solid var(--mu);border-radius:5px;margin-top:2px;font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.chk li.ok i{background:var(--vd);border-color:var(--vd);color:#062}.chk li.ok i::after{content:"✓"}
+.chk li.ok span{color:var(--mu);text-decoration:line-through}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{border:0;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer;font-size:13px;background:var(--az);color:#012}
+.listo{border-radius:10px;padding:8px 12px;margin-top:8px;background:#3ddc9714;font-size:13px}
+/* gantt */
+.gantt{overflow-x:auto;border:1px solid var(--ln);border-radius:14px;background:var(--card)}
+.g-grid{display:grid;grid-template-columns:220px repeat(14,minmax(46px,1fr));min-width:880px}
+.g-h{font-size:11px;color:var(--mu);padding:8px 4px;border-bottom:1px solid var(--ln);text-align:center}
+.g-h.l{text-align:left;padding-left:12px;color:var(--or);font-weight:800}
+.g-n{padding:8px 12px;font-size:13px;border-bottom:1px solid #ffffff0a}
+.g-c{border-bottom:1px solid #ffffff0a;border-left:1px dashed #ffffff10;position:relative;min-height:36px}
+.bar{position:absolute;top:7px;bottom:7px;border-radius:7px;font-size:11px;font-weight:800;display:flex;align-items:center;padding:0 8px;color:#120c24;white-space:nowrap;overflow:hidden}
+.hito{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;transform:rotate(45deg);background:var(--or);box-shadow:0 0 10px var(--or)}
+.hoy{position:absolute;top:0;bottom:0;width:2px;background:var(--rj);z-index:2}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);margin:10px 0}
+.leg i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top;text-align:left}
+th{color:var(--or);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.regla{border-left:4px solid var(--or);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin:8px 0}
+code{background:#0b0818;border-radius:5px;padding:1px 5px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto}.ciclo{grid-template-columns:1fr 1fr}.cp::after{display:none}.cols{grid-template-columns:1fr}.eb{padding-left:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <h1>Criaturas TCG <span>en Roblox</span></h1>
+  <small>Roadmap de construcción · actualizado el 9 de diciembre de 2026</small>
+  <a href="#resumen">📌 Resumen</a>
+  <a href="#pruebas">🧪 Cómo vamos a probar</a>
+  <a href="#entregas">📦 Las 10 entregas</a>
+  <a href="#gantt">📅 Calendario</a>
+  <a href="#reglas">📏 Reglas de trabajo</a>
+</aside>
+<main>
+
+<section id="resumen">
+  <h2>📌 Resumen</h2>
+  <p>Construimos el juego de Roblox en <b>10 entregas</b>. Cada una se publica en el juego privado y se puede jugar desde la app de Roblox, el navegador o el celular. Al terminar cada entrega te aviso qué probar. Tú lo juegas, marcas la lista de pruebas de esa entrega y me mandas el reporte con un botón.</p>
+  <div class="prog"><div id="pb"></div><span id="pt"></span></div>
+  <div class="kpis">
+    <div class="kpi"><b>19 ene</b><span>versión jugable privada para ti, Emmanuel y tus amigos (entrega 5)</span></div>
+    <div class="kpi"><b>23 feb</b><span>lanzamiento público para mayores de 16 (entrega 9)</span></div>
+    <div class="kpi"><b>~9 mar</b><span>abierto a todas las edades, si la evaluación de Roblox avanza (entrega 10)</span></div>
+    <div class="kpi"><b>15–20 min</b><span>lo que te toma probar cada entrega</span></div>
+  </div>
+  <p class="sub">Las fechas son un estimado. Entre el 24 de diciembre y el 1 de enero las pruebas pueden ir más lentas.</p>
+</section>
+
+<section id="pruebas">
+  <h2>🧪 Cómo vamos a probar</h2>
+  <p class="sub">El mismo ciclo se repite en cada entrega:</p>
+  <div class="ciclo">
+    <div class="cp"><div class="ic">✍️</div><b>1. Construyo</b><p>Escribo el código en el repositorio de Roblox y en tu carpeta <code>Criaturas TCG\Roblox</code>.</p><span class="q q-yo">Yo</span></div>
+    <div class="cp"><div class="ic">🤖</div><b>2. Pruebas automáticas</b><p>Reviso que el código compile y simulo miles de sobres y días de juego para que los números cuadren.</p><span class="q q-yo">Yo</span></div>
+    <div class="cp"><div class="ic">🚀</div><b>3. Publico</b><p>Armo el juego y lo publico en Roblox con la llave. Te aviso qué cambió y qué probar.</p><span class="q q-yo">Yo</span></div>
+    <div class="cp"><div class="ic">🎮</div><b>4. Juegas</b><p>Abres el juego y sigues la lista de pruebas de esa entrega. Mejor en celular y en compu.</p><span class="q q-tu">Tú</span></div>
+    <div class="cp"><div class="ic">📨</div><b>5. Me reportas</b><p>Tocas «Copiar reporte», lo pegas en el chat y agregas capturas o video de lo que falle.</p><span class="q q-tu">Tú</span></div>
+  </div>
+  <h3>Dónde jugar cada entrega</h3>
+  <table>
+    <tr><th>Dónde</th><th>Cómo</th><th>Para qué sirve</th></tr>
+    <tr><td><b>Compu</b></td><td>create.roblox.com → Creaciones → Criaturas TCG → <b>Ver en Roblox</b> → Jugar</td><td>La prueba principal.</td></tr>
+    <tr><td><b>Celular</b></td><td>App de Roblox con tu cuenta → Perfil → Creaciones, o abre el enlace del juego</td><td>Revisar que los botones se vean y se puedan tocar bien. La mayoría jugará así.</td></tr>
+    <tr><td><b>Navegador</b></td><td>En el Creator Hub, el botón <b>Jugar en el navegador</b></td><td>Una prueba rápida sin abrir la app.</td></tr>
+    <tr><td><b>Roblox Studio</b></td><td>Solo cuando haga falta revisar algo a fondo, desde un chat nuevo en la app de Claude (con MCP)</td><td>Investigar fallas difíciles.</td></tr>
+  </table>
+  <div class="regla"><b>Importante:</b> mientras pruebas, ten <b>Roblox Studio cerrado</b>. Con la Creación en equipo prendida, Studio deja la partida apartada y Roblox no me deja publicar la versión nueva.</div>
+  <div class="regla"><b>Testers:</b> el juego es privado. Para que Emmanuel o tus amigos lo prueben (desde la entrega 5), se invitan en <i>Publicar → Gestionar audiencia → Invitar evaluadores</i>.</div>
+</section>
+
+<section id="entregas">
+  <h2>📦 Las 10 entregas</h2>
+  <p class="sub">Toca una entrega para ver qué incluye y qué probar. Las casillas de prueba se guardan en este navegador.</p>
+  <div id="lista"></div>
+</section>
+
+<section id="gantt">
+  <h2>📅 Calendario</h2>
+  <p class="sub">Semanas a partir del lunes 8 de diciembre de 2026.</p>
+  <div class="leg"><span><i style="background:var(--vd)"></i>Hecha</span><span><i style="background:var(--or)"></i>En curso</span><span><i style="background:var(--az)"></i>Por hacer</span><span><i style="background:var(--or);transform:rotate(45deg);width:10px;height:10px"></i>Hito</span><span><i style="background:var(--rj);width:3px"></i>Hoy</span></div>
+  <div class="gantt"><div class="g-grid" id="g"></div></div>
+</section>
+
+<section id="reglas">
+  <h2>📏 Reglas de trabajo</h2>
+  <div class="regla"><b>Dos versiones vivas.</b> La versión web y celular sigue en <code>criaturas-tcg</code> y la de Roblox en <code>criaturas-tcg-roblox</code>. Las cartas, rarezas y probabilidades se editan en la versión web, y un script las pasa a Roblox.</div>
+  <div class="regla"><b>El servidor manda.</b> El dinero, las cartas y los sobres se deciden en el servidor de Roblox, no en el celular del jugador. Así nadie puede hacer trampa.</div>
+  <div class="regla"><b>Tu partida se guarda sola</b> en la nube cada minuto y al salir. Si algo falla al cargar, el juego te pide volver a entrar en vez de borrar tu progreso.</div>
+  <div class="regla"><b>Un cambio a la vez.</b> Cada entrega se publica completa y probada. Si algo sale mal, se regresa a la versión anterior desde el Creator Hub.</div>
+  <div class="regla"><b>Tus pasos de configuración</b> (cuenta, llave, Studio) están en el archivo <code>Plan_Roblox_Criaturas_TCG.html</code>.</div>
+</section>
+</main>
+</div>
+<script>
+const E=[
+{t:'Preparación',f:'7–9 dic',e:'hecha',
+ inc:['Cuenta de Roblox verificada y con verificación en 2 pasos','Dos repositorios en GitHub','Juego «Criaturas TCG» creado en privado','Llave de la API probada: el juego se publica solo desde el repositorio','Roblox Studio conectado a la app de Claude por MCP'],
+ pr:['Entrar al juego y ver el letrero'],listo:'Terminada el 9 de diciembre.'},
+{t:'Sobres y guardado en la nube',f:'9–12 dic',e:'ahora',
+ inc:['Las 251 cartas pasadas a Luau desde la versión web (206 del Set Origen + 45 navideñas)','Apertura de sobres en el servidor, con las mismas probabilidades que la web (verificado con 100,000 cartas simuladas)','Sobre Origen ($3), Navideño ($6, solo en temporada) y Premium ($9, desde nivel 3)','Empiezas con $120, como en la web','Tu dinero y tu colección se guardan en la nube','Pantalla de prueba: botones abajo y las 5 cartas apareciendo una por una, aún sin arte'],
+ pr:['Entrar al juego: arriba se ve tu dinero ($120) y «📒 0 / 206»','Abrir un Sobre Origen: salen 5 cartas y el dinero baja $3','Las cartas que no tenías dicen «¡NUEVA!»','Abrir un Sobre Navideño: las 2 últimas cartas son navideñas','El Premium dice que se desbloquea en el nivel 3','Gastar hasta que no alcance: aparece «No te alcanza»','Salir del juego, volver a entrar: el dinero y el álbum siguen igual','Probarlo también en el celular'],
+ listo:'Lista cuando tu partida se conserva al salir y entrar, en compu y celular.'},
+{t:'Cartas con arte y apertura bonita',f:'14–20 dic',e:'sig',
+ inc:['Arte de todas las cartas subido a Roblox, agrupado en hojas para cargar rápido','Carta con el mismo diseño que en la web: marco por rareza, elemento, número','Apertura deslizando carta por carta, con explosión cuando sale una rara','Total del valor del sobre y botón «Saltar»'],
+ pr:['Las cartas se ven con su arte y su marco','La apertura se siente igual o mejor que en la web','Las raras tienen su animación especial','El botón «Saltar» funciona','Ninguna carta sale con imagen en blanco'],
+ listo:'Lista cuando abrir un sobre se siente igual de bien que en la web.'},
+{t:'La tienda',f:'15 dic – 3 ene',e:'sig',
+ inc:['El local en 3D: estantes, mesa de sueltas, caja registradora, letrero y contenedor','Pedir cajas, recibirlas con el repartidor y acomodar los sobres en los estantes','Clientes que entran, esquivan los muebles, eligen y hacen fila','Cobrar: escanear, terminal de tarjeta y cambio en efectivo','Ciclo de día y noche, con resumen al cerrar'],
+ pr:['Comprar una caja y que llegue el repartidor','Acomodar sobres en un estante','Los clientes compran y no se atoran en los muebles','Cobrar con tarjeta y con efectivo','Al final del día sale el resumen de ventas','Controles cómodos en celular'],
+ listo:'Lista cuando puedes jugar un día completo de tienda sin trabarte.'},
+{t:'Álbum, gradeo y vitrina',f:'29 dic – 10 ene',e:'sig',
+ inc:['Álbum tipo carpeta a pantalla completa, con páginas, huecos y filtros','Gradeo de cartas con tiempo real y vitrina','Vender sueltas en la mesa, con la probabilidad de venta visible'],
+ pr:['Hojear el álbum y abrir una carta en grande','Mandar a gradear y recogerla al terminar el tiempo','Poner una carta en la vitrina','Vender sueltas en la mesa'],
+ listo:'Lista cuando el álbum se siente igual que en la web, o mejor.'},
+{t:'Progreso: niveles, misiones y mejoras',f:'5–17 ene',e:'sig',
+ inc:['Niveles con recompensa y confeti','Misiones diarias, racha y logros','Pedidos con carrito y exclusivo del día','Mejoras de la tienda y el empleado que surte'],
+ pr:['Subir de nivel y recibir la recompensa','Completar una misión diaria','Cobrar un logro','Comprar una mejora y que se note','Contratar al empleado'],
+ listo:'Lista cuando el juego tiene un objetivo claro para volver mañana. ◆ Hito: versión jugable privada (19 ene).'},
+{t:'Multijugador',f:'19 ene – 1 feb',e:'sig',
+ inc:['Calle con 4–6 tiendas en el mismo servidor','Visitar la tienda de un amigo y ver su vitrina','Intercambio de cartas con confirmación de los dos','Duelos entre jugadores reales'],
+ pr:['Entrar con Emmanuel al mismo servidor','Visitar su tienda','Intercambiar una carta (los dos confirman)','Jugar un duelo'],
+ listo:'Lista cuando dos o más jugadores pueden jugar juntos sin errores.'},
+{t:'Card Shows y temporadas',f:'26 ene – 8 feb',e:'sig',
+ inc:['Card Shows como lugar aparte, con las 9 sedes','Temporadas con su sobre y sus criaturas, como Navidad'],
+ pr:['Viajar a un Card Show y regresar','Participar en un torneo del show','La temporada activa muestra su sobre'],
+ listo:'Lista cuando los shows y la temporada funcionan de principio a fin.'},
+{t:'Pagos e idiomas',f:'9–15 feb',e:'sig',
+ inc:['Pases y productos con Robux: VIP, estantes extra, empleado, decoraciones','Probabilidades visibles en cada sobre','Español e inglés','Cuestionario de contenido de Roblox'],
+ pr:['Comprar un pase en modo de prueba (sin cobro real)','Ver las probabilidades de un sobre','Cambiar Roblox a inglés y revisar los textos'],
+ listo:'Lista cuando los pagos funcionan en modo de prueba y todo está traducido.'},
+{t:'Lanzamiento 16+',f:'16–23 feb',e:'sig',
+ inc:['Juego abierto al público mayor de 16','Ícono, miniaturas y descripción','Ajustes de balance con datos reales'],
+ pr:['Buscar el juego en Roblox y entrar como cualquier jugador','Revisar el panel de análisis del Creator Hub'],
+ listo:'Lista cuando el juego está público. ◆ Hito: lanzamiento 16+ (23 feb).'},
+{t:'Abrir a todas las edades',f:'23 feb – ~9 mar',e:'sig',
+ inc:['Juntar 100 jugadas de jugadores reales en 60 días','Pagar la cuota reembolsable de 1,000 Robux','Pasar la evaluación de Roblox'],
+ pr:['Invitar a jugar a tu comunidad','Revisar el avance en Publicar → Gestionar audiencia'],
+ listo:'Lista cuando Roblox lo abre a todas las edades. ◆ Hito estimado: inicios de marzo.'},
+];
+const K='roadmap_roblox_pruebas';let P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+const etq={hecha:['e-hecha','✅ Hecha'],ahora:['e-ahora','🔨 En curso'],sig:['e-sig','Por hacer']};
+function pinta(){
+ const L=document.getElementById('lista');
+ L.innerHTML=E.map((x,i)=>`<div class="ent ${x.e==='hecha'?'hecha':''} ${x.e==='ahora'?'ahora abierta':''}" data-i="${i}">
+ <div class="eh"><span class="en">${x.e==='hecha'?'✓':i}</span><div><b>${i===0?'Preparación':'Entrega '+i+': '+x.t}</b><small>📅 ${x.f}</small></div><span class="est ${etq[x.e][0]}">${etq[x.e][1]}</span></div>
+ <div class="eb"><div class="cols"><div><h4>Qué incluye</h4><ul>${x.inc.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+ <div><h4>Qué vas a probar</h4><ul class="chk">${x.pr.map((s,j)=>`<li data-k="${i}_${j}" class="${P[i+'_'+j]?'ok':''}"><i></i><span>${s}</span></li>`).join('')}</ul></div></div>
+ <div class="listo">🎯 ${x.listo}</div>
+ ${x.e!=='hecha'?`<div class="btns"><button data-r="${i}">📋 Copiar reporte de esta entrega</button></div>`:''}</div></div>`).join('');
+ L.querySelectorAll('.eh').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('abierta'));
+ L.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();li.classList.toggle('ok')});
+ L.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.r,x=E[i];
+  const t=`Reporte de la entrega ${i} (${x.t}) de Criaturas TCG en Roblox:\n`+x.pr.map((s,j)=>(P[i+'_'+j]?'✅ ':'❌ ')+s).join('\n')+`\n\nDónde lo probé (compu / celular): \nLo que falló o se sintió raro: \n(Te adjunto capturas o video)`;
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  b.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>b.textContent='📋 Copiar reporte de esta entrega',2500)});
+ const h=E.filter(x=>x.e==='hecha').length+0.5*E.filter(x=>x.e==='ahora').length;
+ document.getElementById('pb').style.width=(h/E.length*100)+'%';const act=E.findIndex(x=>x.e==='ahora');document.getElementById('pt').textContent=`Preparación lista · ${E.slice(1).filter(x=>x.e==='hecha').length} de ${E.length-1} entregas terminadas · entrega ${act} en curso`;
+}
+pinta();
+// gantt [nombre, inicio semana (decimal), duración semanas, estado]
+const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
+const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.6,'ahora'],['2 · Arte y apertura',2,1,'sig'],['3 · La tienda',2,3,'sig'],['4 · Álbum y gradeo',4,2,'sig'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
+const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,9)-ini)/(7*864e5);
+let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
+for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';
+ if(Math.floor(a)===w){const off=(a-w)*100;if(e==='hito')c=`<span class="hito" style="left:calc(${off}% + 4px)"></span>`;else c=`<span class="bar" style="left:calc(${off}% + 3px);width:calc(${Math.min(d,15-a)*100}% - 6px);background:${C[e]}">${d>=1?d+' sem':''}</span>`}
+ if(w===Math.floor(HOY))c+=`<span class="hoy" style="left:${(HOY-w)*100}%"></span>`;s+=`<div class="g-c">${c}</div>`}}
+g.innerHTML=s;
+const links=[...document.querySelectorAll('aside a')];const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('section').forEach(x=>obs.observe(x));
+</script>
+</body>
+</html>

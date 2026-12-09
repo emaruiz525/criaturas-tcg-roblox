@@ -149,12 +149,13 @@ kbd{background:#30285a;border-radius:5px;padding:1px 6px;font-size:12px}
       <li><b>7 dic</b> · Cuenta de Roblox creada, con correo, INE y verificación en 2 pasos.</li>
       <li><b>7 dic</b> · Decisión: cuota reembolsable en vez de Roblox Plus.</li>
       <li><b>9 dic</b> · Roblox Studio instalado y el juego «Criaturas TCG» creado en privado.</li>
+      <li><b>9 dic</b> · Roblox Studio conectado por MCP a la app de Claude en tu compu.</li>
       <li><b>9 dic</b> · Llave de la API creada y probada: el juego se armó desde el repositorio y se publicó solo en Roblox (versión 3, con el letrero «Próximamente»).</li>
     </ul>
     <h3>Lo que sigue</h3>
     <ul>
       <li><b>Yo:</b> convertir las cartas, rarezas y probabilidades a Luau, y armar el servidor con guardado en la nube.</li>
-      <li><b>Tú (opcional):</b> paso 10 de la guía, conectar Claude con Roblox Studio.</li>
+      <li><b>Nota:</b> Studio quedó conectado con la app de Claude en tu compu (no con los chats en la nube). Para revisar algo directo en Studio, se abre un chat nuevo en la app.</li>
     </ul>
   </div>
 </section>
@@ -361,7 +362,7 @@ const PASOS=[
  ok:'La llave aparece como <b>Active</b> en la lista y el archivo clave_roblox.txt existe en tu carpeta.',
  manda:'Resultado: llave <b>CRIATURAS_PUBLICAR</b> activa con sus tres permisos; probada publicando la versión 3 del juego. Puedes borrar <code>clave_roblox.txt</code> de tu carpeta.',
  ojo:'Si algún nombre no coincide exacto (Roblox cambia sus menús seguido), mándame captura de la lista de «Select API System» y te digo cuál elegir.'},
-{t:'Conectar Claude con Roblox Studio (MCP)',min:'10 min',
+{t:'Conectar Claude con Roblox Studio (MCP)',hecho:'9 dic',min:'10 min',
  por:'Con esto, Claude puede abrir el juego en tu Studio, jugarlo y revisar errores directamente. Así no dependes de mandarme videos.',
  pasos:['Ten instalada la app <b>Claude Desktop</b> en la compu y ábrela con tu cuenta.','En Studio, abre el panel <b>Assistant</b>.','Da clic en <b>⋯ → Manage MCP Servers</b> y activa <b>Enable Studio as MCP server</b>.','En <b>MCP Servers</b>, abre <b>Quick connect</b> y activa <b>Claude Desktop</b>.','Cierra y vuelve a abrir <b>Studio y Claude Desktop</b>.'],
  ok:'En <i>Manage MCP Servers</i>, junto a «Enable Studio as MCP server», se ve un <b>indicador verde</b>.',
