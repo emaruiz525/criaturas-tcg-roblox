@@ -3,3 +3,6 @@
 *.lock
 .env*
 sourcemap.json
+
+clave_roblox.txt
+*.rbxl
