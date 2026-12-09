@@ -27,6 +27,15 @@ local gui = Instance.new("ScreenGui")
 gui.Name = "CriaturasTCG"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true
 gui.Parent = jugador:WaitForChild("PlayerGui")
 
+-- Escala para que todo quepa en celular (diseñado para 900 x 600)
+local escalaGui = Instance.new("UIScale"); escalaGui.Parent = gui
+local function ajustarEscala()
+	local v = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(900, 600)
+	escalaGui.Scale = math.min(1, v.X / 900, v.Y / 600)
+end
+ajustarEscala()
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustarEscala)
+
 -- Barra superior
 local barra = Instance.new("Frame")
 barra.Size = UDim2.new(0, 420, 0, 52); barra.Position = UDim2.new(0.5, -210, 0, 58)
