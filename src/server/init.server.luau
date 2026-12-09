@@ -1,2 +1,66 @@
+--!nocheck
 -- Servidor de Criaturas TCG: aquí se decide el dinero, las cartas y los sobres.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Compartido = ReplicatedStorage:WaitForChild("Compartido")
+local Sobres = require(Compartido.Sobres)
+local Perfiles = require(script.Perfiles)
+
+-- Remotos
+local remotos = Instance.new("Folder"); remotos.Name = "Remotos"
+local fObtener = Instance.new("RemoteFunction"); fObtener.Name = "ObtenerPerfil"; fObtener.Parent = remotos
+local fAbrir = Instance.new("RemoteFunction"); fAbrir.Name = "ComprarYAbrir"; fAbrir.Parent = remotos
+remotos.Parent = ReplicatedStorage
+
+local rng = Random.new()
+local function aleatorio() return rng:NextNumber() end
+local ultimaAccion: { [Player]: number } = {}
+
+local function resumen(p)
+	local unicas, total = 0, 0
+	for _, cant in pairs(p.coleccion) do unicas += 1; total += cant end
+	local hoy = os.date("!*t")
+	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
+	return { dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }
+end
+
+Players.PlayerAdded:Connect(function(j)
+	Perfiles.cargar(j)
+end)
+
+fObtener.OnServerInvoke = function(j)
+	local p = Perfiles.cargados[j]
+	local espera = 0
+	while not p and espera < 15 do task.wait(0.25); espera += 0.25; p = Perfiles.cargados[j] end
+	return p and resumen(p) or nil
+end
+
+fAbrir.OnServerInvoke = function(j, sobreId)
+	local p = Perfiles.cargados[j]
+	if not p or typeof(sobreId) ~= "string" then return { ok = false, error = "Partida no cargada" } end
+	local ahora = os.clock()
+	if ultimaAccion[j] and ahora - ultimaAccion[j] < 0.5 then return { ok = false, error = "Más despacio" } end
+	ultimaAccion[j] = ahora
+	local def = Sobres.datos.sobres[sobreId]
+	if not def then return { ok = false, error = "Sobre inválido" } end
+	if def.temporada then
+		local hoy = os.date("!*t")
+		local t = Sobres.temporadaActiva(hoy.month, hoy.day)
+		if not t or t.sobre ~= sobreId then return { ok = false, error = "Este sobre no está disponible hoy" } end
+	end
+	if p.nivel < (def.desbloqueo or 1) then return { ok = false, error = "Se desbloquea en el nivel " .. def.desbloqueo } end
+	if p.dinero < def.costo then return { ok = false, error = "No te alcanza: cuesta $" .. def.costo } end
+	p.dinero -= def.costo
+	local cartas = Sobres.abrir(sobreId, aleatorio)
+	local nuevas = {}
+	for i, k in ipairs(cartas) do
+		nuevas[i] = (p.coleccion[k] or 0) == 0
+		p.coleccion[k] = (p.coleccion[k] or 0) + 1
+	end
+	p.sobresAbiertos += 1
+	return { ok = true, cartas = cartas, nuevas = nuevas, perfil = resumen(p) }
+end
+
+Players.PlayerRemoving:Connect(function(j) ultimaAccion[j] = nil end)
 print("[Criaturas TCG] Servidor listo")
