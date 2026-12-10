@@ -82,6 +82,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
   <a href="#pruebas">🧪 Cómo vamos a probar</a>
   <a href="#entregas">📦 Las 10 entregas</a>
   <a href="#gantt">📅 Calendario</a>
+  <a href="#aprendizajes">💡 Aprendizajes</a>
   <a href="#reglas">📏 Reglas de trabajo</a>
 </aside>
 <main>
@@ -134,6 +135,16 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
   <div class="gantt"><div class="g-grid" id="g"></div></div>
 </section>
 
+
+<section id="aprendizajes">
+  <h2>💡 Aprendizajes</h2>
+  <p class="sub">Lo que descubrimos en el camino y cómo lo resolvemos de aquí en adelante.</p>
+  <div class="regla"><b>Cada vez que subamos arte nuevo, tú lo apruebas.</b> Roblox crea las imágenes como «Restringidas» y el juego no las puede mostrar hasta que le das permiso. Cuando suba arte nuevo te paso la lista de IDs y tú la pegas en <i>create.roblox.com → Criaturas TCG → Configuraciones → Permisos → Ingresa los ID de los recursos → Agregar → Guardar cambios</i>. Sin este paso las cartas salen en blanco.</div>
+  <div class="regla"><b>Studio cerrado al publicar.</b> Con la Creación en equipo prendida, si Studio está abierto Roblox responde «servidor ocupado» y no me deja publicar la versión nueva.</div>
+  <div class="regla"><b>El diagnóstico del arte.</b> Solo a ti te aparece debajo del botón verde un texto «Arte: X/21 hojas cargadas». Si algún día las cartas salen en blanco, ese número dice si es un problema de permisos.</div>
+  <div class="regla"><b>Las explosiones solo salen con cartas raras o mejores</b> (o brillantes), igual que en la web. Un sobre de puras comunes solo voltea las cartas.</div>
+</section>
+
 <section id="reglas">
   <h2>📏 Reglas de trabajo</h2>
   <div class="regla"><b>Dos versiones vivas.</b> La versión web y celular sigue en <code>criaturas-tcg</code> y la de Roblox en <code>criaturas-tcg-roblox</code>. Las cartas, rarezas y probabilidades se editan en la versión web, y un script las pasa a Roblox.</div>
@@ -153,11 +164,11 @@ const E=[
  inc:['Las 251 cartas pasadas a Luau desde la versión web (206 del Set Origen + 45 navideñas)','Apertura de sobres en el servidor, con las mismas probabilidades que la web (verificado con 100,000 cartas simuladas)','Sobre Origen ($3), Navideño ($6, solo en temporada) y Premium ($9, desde nivel 3)','Empiezas con $120, como en la web','Tu dinero y tu colección se guardan en la nube','Pantalla de prueba: botones abajo y las 5 cartas apareciendo una por una, aún sin arte'],
  pr:['Entrar al juego: arriba se ve tu dinero ($120) y «📒 0 / 206»','Abrir un Sobre Origen: salen 5 cartas y el dinero baja $3','Las cartas que no tenías dicen «¡NUEVA!»','Abrir un Sobre Navideño: las 2 últimas cartas son navideñas','El Premium dice que se desbloquea en el nivel 3','Gastar hasta que no alcance: aparece «No te alcanza»','Salir del juego, volver a entrar: el dinero y el álbum siguen igual','Probarlo también en el celular'],
  listo:'Terminada el 9 de diciembre: las 8 pruebas pasaron en el celular.'},
-{t:'Cartas con arte y apertura bonita',f:'10–20 dic',e:'ahora',
+{t:'Cartas con arte y apertura bonita',f:'9 dic',e:'hecha',
  inc:['Arte de todas las cartas subido a Roblox, agrupado en hojas para cargar rápido','Carta con el mismo diseño que en la web: marco por rareza, elemento, número','Apertura deslizando carta por carta, con explosión cuando sale una rara','Total del valor del sobre y botón «Saltar»'],
  pr:['Las cartas se ven con su arte y su marco','La apertura se siente igual o mejor que en la web','Las raras tienen su animación especial','El botón «Saltar» funciona','Ninguna carta sale con imagen en blanco'],
- listo:'Lista cuando abrir un sobre se siente igual de bien que en la web.'},
-{t:'La tienda',f:'15 dic – 3 ene',e:'sig',
+ listo:'Terminada el 9 de diciembre: arte de las 251 cartas, apertura carta por carta y explosiones funcionando en el celular.'},
+{t:'La tienda',f:'10 dic – 3 ene',e:'ahora',
  inc:['El local en 3D: estantes, mesa de sueltas, caja registradora, letrero y contenedor','Pedir cajas, recibirlas con el repartidor y acomodar los sobres en los estantes','Clientes que entran, esquivan los muebles, eligen y hacen fila','Cobrar: escanear, terminal de tarjeta y cambio en efectivo','Ciclo de día y noche, con resumen al cerrar'],
  pr:['Comprar una caja y que llegue el repartidor','Acomodar sobres en un estante','Los clientes compran y no se atoran en los muebles','Cobrar con tarjeta y con efectivo','Al final del día sale el resumen de ventas','Controles cómodos en celular'],
  listo:'Lista cuando puedes jugar un día completo de tienda sin trabarte.'},
@@ -213,7 +224,7 @@ function pinta(){
 pinta();
 // gantt [nombre, inicio semana (decimal), duración semanas, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
-const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.4,1.6,'ahora'],['3 · La tienda',2,3,'sig'],['4 · Álbum y gradeo',4,2,'sig'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
+const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,3.6,'ahora'],['4 · Álbum y gradeo',4,2,'sig'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
 const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,9)-ini)/(7*864e5);
 let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
 for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';

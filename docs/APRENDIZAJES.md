@@ -1,0 +1,6 @@
+# Aprendizajes de la versión Roblox
+
+- **Arte nuevo = permisos.** Las imágenes que subimos por Open Cloud quedan «Restringidas». JL tiene que darle permiso al juego: Creator Hub → Criaturas TCG → Configuraciones → Permisos → pegar los IDs → Agregar → Guardar cambios. Siempre pasarle la lista de IDs separada por comas (sale de `herramientas/imagenes.json`).
+- **Studio cerrado al publicar.** Con Creación en equipo prendida y Studio abierto, la API responde «Server is busy». `publicar.py` reintenta; si sigue fallando, pedirle a JL que cierre Studio.
+- **Diagnóstico de arte.** El dueño ve «Arte: X/N hojas cargadas». 0/N = falta el permiso de las imágenes.
+- **Explosiones** solo para rara o mejor (o brillante), igual que la web.
