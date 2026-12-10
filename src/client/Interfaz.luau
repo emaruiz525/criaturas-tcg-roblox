@@ -22,66 +22,70 @@ local function contorno(t) local s = Instance.new("UIStroke"); s.Color = OSCURO;
 
 function Interfaz.iniciar(gui)
 	local api = {}
+	local E = require(script.Parent:WaitForChild("Estilo"))
+	local C = E.C
 
-	-- ===== Barra de iconos (izquierda) =====
-	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 70, 0, 400); barra.Position = UDim2.new(0, 8, 0, 92); barra.BackgroundTransparency = 1; barra.Parent = gui
-	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 6); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
+	-- ===== Barra de íconos ilustrados (izquierda), con globito rojo de avisos =====
+	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 84, 0, 500); barra.Position = UDim2.new(0, 6, 0, 78); barra.BackgroundTransparency = 1; barra.Parent = gui
+	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 2); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
 	local orden = 0
-	function api.icono(emoji, nombre, color, fn)
+	-- icono: nombre de Iconos.luau · etiqueta · función. Devuelve una función para poner el número del globito.
+	function api.icono(icono, etiqueta, _color, fn)
 		orden += 1
-		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 70, 0, 66); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
-		local cuadro = Instance.new("Frame"); cuadro.Size = UDim2.new(0, 46, 0, 46); cuadro.Position = UDim2.new(0.5, -23, 0, 0); cuadro.BackgroundColor3 = color; cuadro.Active = false; cuadro.Parent = b
-		redondo(cuadro, 14); borde(cuadro, Color3.new(1, 1, 1), 2)
-		texto(cuadro, { Size = UDim2.new(1, -10, 1, -10), Position = UDim2.new(0, 5, 0, 5), Text = emoji })
-		contorno(texto(b, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 49), Text = nombre, TextScaled = false, TextSize = 14 }))
+		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 84, 0, 62); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
+		local ic = E.icono(b, icono, UDim2.new(0, 48, 0, 48), 2); ic.Position = UDim2.new(0.5, -24, 0, 0)
+		E.texto(b, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 45), Text = string.upper(etiqueta), TextScaled = false, TextSize = 14, ZIndex = 3 }, "hud")
+		local glob = E.globito(ic, 5)
+		local esc = Instance.new("UIScale"); esc.Parent = ic
 		b.Activated:Connect(function()
-			TweenService:Create(cuadro, TweenInfo.new(0.08), { Size = UDim2.new(0, 40, 0, 40), Position = UDim2.new(0.5, -20, 0, 3) }):Play()
-			task.delay(0.09, function() TweenService:Create(cuadro, TweenInfo.new(0.12, Enum.EasingStyle.Back), { Size = UDim2.new(0, 46, 0, 46), Position = UDim2.new(0.5, -23, 0, 0) }):Play() end)
+			esc.Scale = 0.85; TweenService:Create(esc, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 			fn()
 		end)
-		return b
+		return glob
 	end
 
-	-- ===== Dinero (abajo a la izquierda) =====
-	local dinero = Instance.new("Frame"); dinero.AnchorPoint = Vector2.new(0, 1); dinero.Size = UDim2.new(0, 230, 0, 42); dinero.Position = UDim2.new(0, 10, 1, -10)
-	dinero.BackgroundColor3 = FONDO; dinero.BackgroundTransparency = 0.1; dinero.Parent = gui; redondo(dinero, 21)
-	local lDinero = texto(dinero, { Size = UDim2.new(0.55, 0, 0, 26), Position = UDim2.new(0, 14, 0.5, -13), Text = "$ …", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left })
-	local lAlbum = texto(dinero, { Size = UDim2.new(0.42, -14, 0, 18), Position = UDim2.new(0.58, 0, 0.5, -9), Text = "", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Color3.fromRGB(200, 190, 240) })
+	-- ===== Dinero (abajo a la izquierda), con fajo de billetes =====
+	local dinero = Instance.new("Frame"); dinero.AnchorPoint = Vector2.new(0, 1); dinero.Size = UDim2.new(0, 250, 0, 50); dinero.Position = UDim2.new(0, 12, 1, -12)
+	dinero.BackgroundColor3 = C.velo; dinero.BackgroundTransparency = 0.25; dinero.Parent = gui; E.redondo(dinero, 16)
+	local icD = E.icono(dinero, "dinero", UDim2.new(0, 54, 0, 54), 3); icD.Position = UDim2.new(0, -8, 0.5, -27)
+	local lDinero = E.texto(dinero, { Size = UDim2.new(0, 120, 0, 30), Position = UDim2.new(0, 50, 0.5, -15), Text = "$ …", TextColor3 = Color3.fromRGB(150, 255, 170), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }, "hud")
+	local lAlbum = E.texto(dinero, { Size = UDim2.new(0, 70, 0, 20), Position = UDim2.new(1, -78, 0.5, -10), Text = "", TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 }, "hud")
 	function api.dinero(texto1, texto2) lDinero.Text = texto1; lAlbum.Text = texto2 or "" end
 
-	-- ===== Renglón de estado (arriba al centro) =====
-	local estado = Instance.new("Frame"); estado.Size = UDim2.new(0, 450, 0, 56); estado.Position = UDim2.new(0.5, -225, 0, 8)
-	estado.BackgroundColor3 = FONDO; estado.BackgroundTransparency = 0.08; estado.Parent = gui; redondo(estado, 16)
-	local punto = Instance.new("Frame"); punto.Size = UDim2.new(0, 10, 0, 10); punto.Position = UDim2.new(0, 14, 0, 12); punto.BackgroundColor3 = Color3.fromRGB(150, 150, 170); punto.Parent = estado; redondo(punto, 5)
-	local lHora = texto(estado, { Size = UDim2.new(0, 210, 0, 22), Position = UDim2.new(0, 30, 0, 5), Text = "Día 1 · cerrado", TextXAlignment = Enum.TextXAlignment.Left })
-	local lHoy = texto(estado, { Size = UDim2.new(0, 290, 0, 16), Position = UDim2.new(0, 14, 0, 33), Text = "", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left })
-	local bEstado = Instance.new("TextButton"); bEstado.Size = UDim2.new(0, 150, 0, 40); bEstado.Position = UDim2.new(1, -158, 0.5, -20); bEstado.Font = Enum.Font.FredokaOne; bEstado.TextScaled = true
-	bEstado.Text = "ABRIR TIENDA"; bEstado.TextColor3 = Color3.new(1, 1, 1); bEstado.BackgroundColor3 = Color3.fromRGB(46, 170, 90); bEstado.Parent = estado; redondo(bEstado, 12)
-	local pd = Instance.new("UIPadding"); pd.PaddingTop = UDim.new(0, 8); pd.PaddingBottom = UDim.new(0, 8); pd.PaddingLeft = UDim.new(0, 8); pd.PaddingRight = UDim.new(0, 8); pd.Parent = bEstado
+	-- ===== Tarjeta de estado (arriba al centro): ● ABIERTO · Lunes · DÍA 5 · hora + nivel con barra de experiencia =====
+	local contE, est = E.tarjeta(gui, UDim2.new(0, 470, 0, 66), UDim2.new(0.5, -235, 0, 6), 2)
+	local punto = Instance.new("Frame"); punto.Size = UDim2.new(0, 14, 0, 14); punto.Position = UDim2.new(0, 14, 0, 12); punto.BackgroundColor3 = C.gris; punto.ZIndex = 4; punto.Parent = est; E.redondo(punto, 7)
+	local lHora = E.texto(est, { Size = UDim2.new(0, 290, 0, 24), Position = UDim2.new(0, 34, 0, 7), Text = "CERRADO · Día 1", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 }, "titulo")
+	local lNivel = E.texto(est, { Size = UDim2.new(0, 70, 0, 18), Position = UDim2.new(0, 14, 0, 38), Text = "Nivel 1", TextColor3 = C.azul, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 }, "titulo")
+	local ponerXP = E.barra(est, UDim2.new(0, 150, 0, 10), UDim2.new(0, 86, 0, 43), C.azul, 4)
+	local lXP = E.texto(est, { Size = UDim2.new(0, 70, 0, 16), Position = UDim2.new(0, 240, 0, 39), Text = "", TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 4 }, "cuerpo")
+	local bEstado = E.boton(est, "ABRIR TIENDA", C.verde, UDim2.new(0, 150, 0, 48), UDim2.new(1, -158, 0.5, -24), 4)
 	local alTocarEstado = nil
 	bEstado.Activated:Connect(function() if alTocarEstado then alTocarEstado() end end)
 	-- modo: "cerrado" | "abierto" | "cerrando"
-	function api.estado(linea1, linea2, modo, fn)
-		lHora.Text = linea1; lHoy.Text = linea2 or ""
+	function api.estado(linea1, _linea2, modo, fn)
+		lHora.Text = linea1
 		alTocarEstado = fn
 		if modo == "abierto" then
-			punto.BackgroundColor3 = Color3.fromRGB(61, 220, 151)
-			bEstado.Visible = true; bEstado.Text = "CERRAR PUERTAS"; bEstado.BackgroundColor3 = Color3.fromRGB(220, 70, 90)
+			punto.BackgroundColor3 = C.verde; bEstado.Visible = true; E.pintarBoton(bEstado, C.rojo, "CERRAR PUERTAS")
 		elseif modo == "cerrando" then
-			punto.BackgroundColor3 = Color3.fromRGB(255, 160, 80)
-			bEstado.Visible = false
+			punto.BackgroundColor3 = C.naranja; bEstado.Visible = false
 		else
-			punto.BackgroundColor3 = Color3.fromRGB(150, 150, 170)
-			bEstado.Visible = true; bEstado.Text = "ABRIR TIENDA"; bEstado.BackgroundColor3 = Color3.fromRGB(46, 170, 90)
+			punto.BackgroundColor3 = C.rojo; bEstado.Visible = true; E.pintarBoton(bEstado, C.verde, "ABRIR TIENDA")
 		end
 	end
+	function api.nivel(nivel, xp, xpNec)
+		lNivel.Text = "Nivel " .. tostring(nivel or 1)
+		lXP.Text = string.format("%d / %d XP", math.floor(xp or 0), xpNec or 100)
+		ponerXP((xp or 0) / math.max(1, xpNec or 100))
+	end
 
-	-- ===== Pista del tutorial (debajo del estado) =====
-	local pista = Instance.new("Frame"); pista.Size = UDim2.new(0, 420, 0, 36); pista.Position = UDim2.new(0.5, -210, 0, 70); pista.BackgroundColor3 = Color3.new(1, 1, 1); pista.Visible = false; pista.Parent = gui
-	redondo(pista, 18); borde(pista, Color3.fromRGB(61, 220, 151), 2)
-	local lPista = texto(pista, { Size = UDim2.new(1, -54, 1, -12), Position = UDim2.new(0, 14, 0, 6), Text = "", TextColor3 = OSCURO })
-	local xPista = Instance.new("TextButton"); xPista.Size = UDim2.new(0, 30, 0, 30); xPista.Position = UDim2.new(1, -34, 0.5, -15); xPista.Text = "X"; xPista.Font = Enum.Font.FredokaOne; xPista.TextScaled = true
-	xPista.BackgroundTransparency = 1; xPista.TextColor3 = Color3.fromRGB(150, 140, 180); xPista.Parent = pista
+	-- ===== Pista (consejo de una línea, debajo del estado) =====
+	local pista = Instance.new("Frame"); pista.Size = UDim2.new(0, 440, 0, 40); pista.Position = UDim2.new(0.5, -220, 0, 80); pista.BackgroundColor3 = Color3.new(1, 1, 1); pista.Visible = false; pista.Parent = gui
+	E.redondo(pista, 20); E.borde(pista, C.verde, 3)
+	local lPista = E.texto(pista, { Size = UDim2.new(1, -60, 1, -14), Position = UDim2.new(0, 16, 0, 7), Text = "" }, "titulo")
+	local xPista = Instance.new("TextButton"); xPista.Size = UDim2.new(0, 32, 0, 32); xPista.Position = UDim2.new(1, -38, 0.5, -16); xPista.Text = "X"; xPista.Font = E.F.titulo; xPista.TextScaled = true
+	xPista.BackgroundTransparency = 1; xPista.TextColor3 = C.tinta2; xPista.Parent = pista
 	local alCerrarPista = nil
 	xPista.Activated:Connect(function() pista.Visible = false; if alCerrarPista then alCerrarPista() end end)
 	function api.pista(msg, alCerrar)
@@ -89,28 +93,29 @@ function Interfaz.iniciar(gui)
 		if not msg then pista.Visible = false; return end
 		if lPista.Text ~= msg or not pista.Visible then
 			lPista.Text = msg; pista.Visible = true
-			pista.Size = UDim2.new(0, 380, 0, 32)
-			TweenService:Create(pista, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.new(0, 420, 0, 36) }):Play()
+			pista.Size = UDim2.new(0, 400, 0, 36)
+			TweenService:Create(pista, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.new(0, 440, 0, 40) }):Play()
 		end
 	end
 
-	-- ===== Avisos chicos (abajo a la derecha, con barrita de tiempo) =====
-	local pila = Instance.new("Frame"); pila.AnchorPoint = Vector2.new(1, 1); pila.Size = UDim2.new(0, 320, 0, 330); pila.Position = UDim2.new(1, -12, 1, -12); pila.BackgroundTransparency = 1; pila.Parent = gui
+	-- ===== Avisos (tarjetitas blancas abajo a la derecha, con barrita de tiempo) =====
+	local pila = Instance.new("Frame"); pila.AnchorPoint = Vector2.new(1, 1); pila.Size = UDim2.new(0, 330, 0, 300); pila.Position = UDim2.new(1, -12, 1, -12); pila.BackgroundTransparency = 1; pila.Parent = gui
 	local lp = Instance.new("UIListLayout"); lp.Padding = UDim.new(0, 6); lp.VerticalAlignment = Enum.VerticalAlignment.Bottom; lp.SortOrder = Enum.SortOrder.LayoutOrder; lp.Parent = pila
 	local n = 0
 	function api.aviso(msg, tipo)
 		n += 1
-		local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 0); f.AutomaticSize = Enum.AutomaticSize.Y; f.BackgroundColor3 = FONDO; f.BackgroundTransparency = 0.08; f.LayoutOrder = n; f.Parent = pila; redondo(f, 10)
-		local acento = tipo == "error" and Color3.fromRGB(255, 122, 122) or (tipo == "bien" and Color3.fromRGB(61, 220, 151) or ORO)
-		local lado = Instance.new("Frame"); lado.Size = UDim2.new(0, 5, 1, -10); lado.Position = UDim2.new(0, 6, 0, 5); lado.BackgroundColor3 = acento; lado.Parent = f; redondo(lado, 3)
-		local pdd = Instance.new("UIPadding"); pdd.PaddingTop = UDim.new(0, 7); pdd.PaddingBottom = UDim.new(0, 10); pdd.PaddingLeft = UDim.new(0, 18); pdd.PaddingRight = UDim.new(0, 10); pdd.Parent = f
-		local t = texto(f, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = msg, TextScaled = false, TextSize = 15, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left })
-		local barraT = Instance.new("Frame"); barraT.AnchorPoint = Vector2.new(0, 1); barraT.Size = UDim2.new(1, 0, 0, 3); barraT.Position = UDim2.new(0, 0, 1, 7); barraT.BackgroundColor3 = acento; barraT.BorderSizePixel = 0; barraT.Parent = f
+		local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 0); f.AutomaticSize = Enum.AutomaticSize.Y; f.BackgroundColor3 = Color3.new(1, 1, 1); f.LayoutOrder = n; f.Parent = pila; E.redondo(f, 14)
+		local acento = tipo == "error" and C.rojo or (tipo == "bien" and C.verde or C.oro)
+		E.borde(f, acento, 2)
+		local lado = Instance.new("Frame"); lado.Size = UDim2.new(0, 6, 1, -12); lado.Position = UDim2.new(0, 6, 0, 6); lado.BackgroundColor3 = acento; lado.Parent = f; E.redondo(lado, 3)
+		local pdd = Instance.new("UIPadding"); pdd.PaddingTop = UDim.new(0, 8); pdd.PaddingBottom = UDim.new(0, 12); pdd.PaddingLeft = UDim.new(0, 20); pdd.PaddingRight = UDim.new(0, 10); pdd.Parent = f
+		local t = E.texto(f, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, Text = msg, TextScaled = false, TextSize = 16, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left }, "cuerpo")
+		local barraT = Instance.new("Frame"); barraT.AnchorPoint = Vector2.new(0, 1); barraT.Size = UDim2.new(1, 0, 0, 4); barraT.Position = UDim2.new(0, 0, 1, 8); barraT.BackgroundColor3 = acento; barraT.BorderSizePixel = 0; barraT.Parent = f
 		local hijos = {}
 		for _, h in ipairs(pila:GetChildren()) do if h:IsA("Frame") then table.insert(hijos, h) end end
 		if #hijos > 4 then table.sort(hijos, function(a, b) return a.LayoutOrder < b.LayoutOrder end); hijos[1]:Destroy() end
 		local dur = tipo == "error" and 3 or 4
-		TweenService:Create(barraT, TweenInfo.new(dur, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 0, 3) }):Play()
+		TweenService:Create(barraT, TweenInfo.new(dur, Enum.EasingStyle.Linear), { Size = UDim2.new(0, 0, 0, 4) }):Play()
 		task.delay(dur, function()
 			if f.Parent then
 				TweenService:Create(f, TweenInfo.new(0.3), { BackgroundTransparency = 1 }):Play()

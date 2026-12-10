@@ -7,6 +7,7 @@ local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido.Sobres)
 local Perfiles = require(script.Perfiles)
 local Tienda = require(script.Tienda)
+local Progreso = require(script.Progreso)
 local Coleccion = require(script.Coleccion)
 local PhysicsService = game:GetService("PhysicsService")
 pcall(function()
@@ -33,6 +34,8 @@ local eEscenario = Instance.new("RemoteEvent"); eEscenario.Name = "Escenario"; e
 local eShow = Instance.new("RemoteEvent"); eShow.Name = "Show"; eShow.Parent = remotos
 local eTomado = Instance.new("RemoteEvent"); eTomado.Name = "SobreTomado"; eTomado.Parent = remotos
 local eMenu = Instance.new("RemoteEvent"); eMenu.Name = "AbrirMenu"; eMenu.Parent = remotos
+local eNivel = Instance.new("RemoteEvent"); eNivel.Name = "SubioNivel"; eNivel.Parent = remotos
+local fProgreso = Instance.new("RemoteFunction"); fProgreso.Name = "Progreso"; fProgreso.Parent = remotos
 local fColeccion = Instance.new("RemoteFunction"); fColeccion.Name = "Coleccion"; fColeccion.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
@@ -54,24 +57,30 @@ local function resumen(p, j)
 	local hoy = os.date("!*t")
 	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
 	local t = Tienda.de(j)
-	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil }
+	Progreso.asegurar(p)
+	local misPend = 0
+	if p.misiones then for _, m in ipairs(p.misiones.lista) do if m.hecha and not m.cobrada then misPend += 1 end end end
+	local cal, nRes = Progreso.calificacion(p)
+	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, xpNec = Progreso.xpNecesaria(p.nivel), unicas = unicas, total = total,
+		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
+		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = { origen = p.sobresRegalo.origen or 0, premium = p.sobresRegalo.premium or 0 },
+		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = p.empleado == true }
 end
 
+local abrirSobreDe -- se define más abajo
 local function prepararTienda(j, p)
 	local t = Tienda.construir(j, p, function(msg) eAviso:FireClient(j, msg) end)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
 	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
 	t.abrirEscenario = function() eEscenario:FireClient(j) end
 	t.abrirMenu = function(cual) eMenu:FireClient(j, cual) end
+	t.alSubir = function(nivel, premio, desbloqueo) eNivel:FireClient(j, nivel, premio, desbloqueo) end
+	Progreso.asegurar(p)
+	if not p.misiones then Progreso.nuevasMisiones(p, p.tienda.dia) end
+	if Progreso.revisarRacha(p) then task.delay(4, function() if j.Parent then eMenu:FireClient(j, "racha") end end) end
 	-- «Tomar uno» del estante: se abre gratis (el sobre ya se pagó con la caja)
 	t.abrirTomado = function(tipo)
-		local cartas = Sobres.abrir(tipo, aleatorio)
-		local nuevas = {}
-		for i, k in ipairs(cartas) do
-			nuevas[i] = (p.coleccion[k] or 0) == 0
-			p.coleccion[k] = (p.coleccion[k] or 0) + 1
-		end
-		p.sobresAbiertos += 1
+		local cartas, nuevas = abrirSobreDe(j, p, tipo)
 		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j))
 	end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
@@ -119,8 +128,9 @@ fColeccion.OnServerInvoke = function(j, accion, a, b)
 		ultimaAccion[j] = now
 	end
 	local ok, extra = true, nil
-	if accion == "gradear" then ok, extra = Coleccion.gradear(p, a, b)
-	elseif accion == "resolver" then ok, extra = Coleccion.resolver(p, tonumber(a), b)
+	local tt = Tienda.de(j)
+	if accion == "gradear" then ok, extra = Coleccion.gradear(p, a, b); if ok then Progreso.sumar(p, "gradeados", 1, tt and tt.avisar) end
+	elseif accion == "resolver" then ok, extra = Coleccion.resolver(p, tonumber(a), b); if ok and b == "vender" then Progreso.darXP(p, 2, tt and tt.alSubir) end
 	elseif accion == "mesa" then ok, extra = Coleccion.ponerEnMesa(p, a, tonumber(b))
 	elseif accion == "quitarMesa" then ok, extra = Coleccion.quitarDeMesa(p, tonumber(a))
 	end
@@ -164,6 +174,10 @@ fPrueba.OnServerInvoke = function(j)
 	local p = Perfiles.cargados[j]
 	if not p or not esProbador(j) then return nil end
 	p.dinero += 100
+	-- solo para probar: también da experiencia para poder probar niveles, desbloqueos y a Toño
+	local t = Tienda.de(j)
+	Progreso.asegurar(p)
+	Progreso.darXP(p, 100, t and t.alSubir)
 	return resumen(p, j)
 end
 
@@ -172,6 +186,27 @@ fObtener.OnServerInvoke = function(j)
 	local espera = 0
 	while not p and espera < 15 do task.wait(0.25); espera += 0.25; p = Perfiles.cargados[j] end
 	return p and resumen(p, j) or nil
+end
+
+-- Abre un sobre: cuenta para misiones y logros. Lo usan la compra, los regalos y «Tomar uno».
+abrirSobreDe = function(j, p, sobreId)
+	local cartas = Sobres.abrir(sobreId, aleatorio)
+	local nuevas = {}
+	for i, k in ipairs(cartas) do
+		nuevas[i] = (p.coleccion[k] or 0) == 0
+		p.coleccion[k] = (p.coleccion[k] or 0) + 1
+	end
+	p.sobresAbiertos += 1
+	local t = Tienda.de(j)
+	Progreso.sumar(p, "abiertos", 1, t and t.avisar)
+	if t then -- la mejor carta del día va en el resumen
+		for _, k in ipairs(cartas) do
+			local inf = Sobres.info(k)
+			if not t.hoy.mejor or inf.valor > t.hoy.mejor.valor then t.hoy.mejor = { clave = k, valor = inf.valor, nombre = inf.nombre } end
+		end
+		t.hoy.abiertos = (t.hoy.abiertos or 0) + 1
+	end
+	return cartas, nuevas
 end
 
 fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
@@ -190,18 +225,76 @@ fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
 	if p.nivel < (def.desbloqueo or 1) then return { ok = false, error = "Se desbloquea en el nivel " .. def.desbloqueo } end
 	if p.dinero < def.costo then return { ok = false, error = "No te alcanza: cuesta $" .. def.costo } end
 	p.dinero -= def.costo
-	local cartas = Sobres.abrir(sobreId, aleatorio)
-	local nuevas = {}
-	for i, k in ipairs(cartas) do
-		nuevas[i] = (p.coleccion[k] or 0) == 0
-		p.coleccion[k] = (p.coleccion[k] or 0) + 1
-	end
-	p.sobresAbiertos += 1
+	local cartas, nuevas = abrirSobreDe(j, p, sobreId)
 	if enEscenario == true then
 		local t = Tienda.de(j)
 		if t then t:iniciarShow(cartas) end
 	end
 	return { ok = true, cartas = cartas, nuevas = nuevas, perfil = resumen(p, j) }
+end
+
+-- ===== Progreso: misiones, recompensas diarias, logros, regalos, decoración, empleado y exclusivo =====
+local function unicasDe(p)
+	local vistas, u = {}, 0
+	for clave in pairs(p.coleccion) do
+		local n = tonumber((string.gsub(clave, "%*", "")))
+		if n and n <= 206 and not vistas[n] then vistas[n] = true; u += 1 end
+	end
+	return u
+end
+fProgreso.OnServerInvoke = function(j, accion, a)
+	local p = Perfiles.cargados[j]
+	local t = Tienda.de(j)
+	if not p or not t then return nil end
+	Progreso.asegurar(p)
+	local ahora = os.clock()
+	if accion ~= "ver" then
+		if ultimaAccion[j] and ahora - ultimaAccion[j] < 0.3 then return { ok = false, error = "Más despacio" } end
+		ultimaAccion[j] = ahora
+	end
+	local res = { ok = true }
+	if accion == "cobrarMision" then
+		local ok, pr = Progreso.cobrarMision(p, tonumber(a) or 0, t.alSubir, t.avisar)
+		res.ok = ok; if ok then res.msg = string.format("🎯 +$%s · +%d XP", Coleccion.fmt(pr.dinero), pr.xp) end
+	elseif accion == "cobrarRacha" then
+		local ok, pr = Progreso.cobrarRacha(p)
+		res.ok = ok; if ok then res.msg = "🎁 Recompensa del día: " .. pr.txt end
+	elseif accion == "cobrarLogro" then
+		local ok, premio, nombre = Progreso.cobrarLogro(p, a, unicasDe(p), t.alSubir)
+		res.ok = ok; if ok then res.msg = string.format("🏆 %s: +$%s", nombre, Coleccion.fmt(premio)) end
+	elseif accion == "regalo" then
+		if (a ~= "origen" and a ~= "premium") or (p.sobresRegalo[a] or 0) <= 0 then return { ok = false, error = "No tienes ese sobre de regalo" } end
+		p.sobresRegalo[a] -= 1
+		res.cartas, res.nuevas = abrirSobreDe(j, p, a)
+	elseif accion == "comprarDecor" then
+		res.ok, res.error = t:comprarDecor(a)
+	elseif accion == "empleado" then
+		res.ok, res.error = t:contratar(a == true)
+	elseif accion == "exclusivo" then
+		res.ok, res.error = t:comprarExclusivo()
+	end
+	local u = unicasDe(p)
+	local lista = {}
+	if p.misiones then
+		for i, m in ipairs(p.misiones.lista) do
+			local key; for _, x in ipairs(Progreso.MISIONES) do if x.id == m.id then key = x.key end end
+			lista[i] = { txt = Progreso.textoMision(m), meta = m.meta, valor = math.min(m.meta, p.misiones.cont[key] or 0), hecha = m.hecha, cobrada = m.cobrada }
+		end
+	end
+	res.misiones = lista
+	res.premioMision = Progreso.premioMision(p.nivel)
+	res.bono = p.misiones and p.misiones.bono
+	res.racha = { dias = p.racha.dias, cobrado = p.racha.cobrado, premios = Progreso.RACHA }
+	res.logros = Progreso.listaLogros(p, u)
+	res.decor = {}
+	for _, d in ipairs(Progreso.DECOR) do table.insert(res.decor, { id = d.id, nombre = d.nombre, desc = d.desc, costo = d.costo, nivel = d.nivel, amb = d.amb, tiene = table.find(p.decor, d.id) ~= nil }) end
+	res.ambiente = Progreso.ambiente(p)
+	res.empleado = p.empleado == true
+	res.exclusivo = Progreso.exclusivoHoy(p)
+	res.perfil = resumen(p, j)
+	if res.ok == false and not res.error then res.error = "No se pudo" end
+	t:emitir()
+	return res
 end
 
 -- Reacciones del público mientras volteas cartas, y el final del show

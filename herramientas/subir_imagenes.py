@@ -4,8 +4,11 @@ import json, os, sys, time, uuid, urllib.request
 raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 llave = os.environ.get('ROBLOX_API_KEY') or open(os.path.expanduser('~/.roblox_key')).read().strip()
 USUARIO = '12143870341'
-carpeta = os.path.join(raiz, 'arte', 'hojas')
-destino = os.path.join(raiz, 'herramientas', 'imagenes.json')
+# Uso: subir_imagenes.py            -> hojas de cartas (arte/hojas -> imagenes.json)
+#      subir_imagenes.py iconos     -> íconos de la interfaz (arte/iconos -> iconos.json)
+tipo = sys.argv[1] if len(sys.argv) > 1 else 'hojas'
+carpeta = os.path.join(raiz, 'arte', tipo)
+destino = os.path.join(raiz, 'herramientas', 'imagenes.json' if tipo == 'hojas' else tipo + '.json')
 ids = json.load(open(destino)) if os.path.exists(destino) else {}
 
 def pedir(url, data=None, headers=None, method='GET'):
@@ -38,3 +41,8 @@ for f in sorted(os.listdir(carpeta)):
     except Exception as e:
         print('error', clave, getattr(e, 'code', ''), (e.read()[:300] if hasattr(e, 'read') else e)); sys.exit(1)
 print('Listo:', len(ids), 'imágenes')
+if tipo != 'hojas':  # módulo para el juego con los IDs
+    lineas = ['-- Generado por herramientas/subir_imagenes.py ' + tipo + '. No editar a mano.', 'return {']
+    for k in sorted(ids): lineas.append(f'\t{k} = "rbxassetid://{ids[k]}",')
+    lineas.append('}')
+    open(os.path.join(raiz, 'src', 'client', 'Iconos.luau'), 'w').write('\n'.join(lineas) + '\n')

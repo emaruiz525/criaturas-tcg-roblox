@@ -8,13 +8,15 @@ local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.
 
 
 local ORO = Color3.fromRGB(255, 210, 61)
-local FONDO = Color3.fromRGB(27, 21, 56)
+local FONDO = Color3.fromRGB(32, 25, 66) -- tinta (texto oscuro)
+local BLANCO = Color3.new(1, 1, 1)
+local TINTA2 = Color3.fromRGB(112, 104, 146)
 local VERDE = Color3.fromRGB(61, 220, 151)
 local ROJO = Color3.fromRGB(255, 122, 122)
 
 local function redondo(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 12); c.Parent = o end
 local function texto(padre, props)
-	local t = Instance.new("TextLabel"); t.BackgroundTransparency = 1; t.Font = Enum.Font.FredokaOne; t.TextColor3 = Color3.new(1, 1, 1); t.TextScaled = true
+	local t = Instance.new("TextLabel"); t.BackgroundTransparency = 1; t.Font = Enum.Font.FredokaOne; t.TextColor3 = FONDO; t.TextScaled = true
 	for k, v in pairs(props) do t[k] = v end
 	t.Parent = padre; return t
 end
@@ -29,10 +31,10 @@ end
 function Cobro.iniciar(gui, Remotos)
 	local panel = Instance.new("Frame")
 	panel.Size = UDim2.new(0, 460, 0, 400); panel.Position = UDim2.new(0.5, -230, 1, -420)
-	panel.BackgroundColor3 = FONDO; panel.Visible = false; panel.ZIndex = 40; panel.Parent = gui; redondo(panel, 18)
-	local borde = Instance.new("UIStroke"); borde.Thickness = 3; borde.Color = ORO; borde.Parent = panel
-	local titulo = texto(panel, { Size = UDim2.new(1, -60, 0, 32), Position = UDim2.new(0, 16, 0, 10), Text = "", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 41 })
-	local cerrar = boton(panel, { Size = UDim2.new(0, 38, 0, 38), Position = UDim2.new(1, -48, 0, 8), Text = "X", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1), ZIndex = 41 })
+	panel.BackgroundColor3 = BLANCO; panel.Visible = false; panel.ZIndex = 40; panel.Parent = gui; redondo(panel, 18)
+	local borde = Instance.new("UIStroke"); borde.Thickness = 4; borde.Color = Color3.fromRGB(46, 196, 110); borde.Parent = panel
+	local titulo = texto(panel, { Size = UDim2.new(1, -60, 0, 32), Position = UDim2.new(0, 16, 0, 10), Text = "", TextColor3 = FONDO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 41 })
+	local cerrar = boton(panel, { Size = UDim2.new(0, 38, 0, 38), Position = UDim2.new(1, -48, 0, 8), Text = "X", BackgroundColor3 = Color3.fromRGB(240, 80, 110), TextColor3 = Color3.new(1, 1, 1), ZIndex = 41 })
 	local zona = Instance.new("Frame"); zona.Size = UDim2.new(1, -32, 1, -60); zona.Position = UDim2.new(0, 16, 0, 50); zona.BackgroundTransparency = 1; zona.ZIndex = 41; zona.Parent = panel
 	local msg = texto(panel, { Size = UDim2.new(1, -32, 0, 24), Position = UDim2.new(0, 16, 1, -30), Text = "", TextColor3 = ROJO, ZIndex = 42 })
 
@@ -71,7 +73,7 @@ function Cobro.iniciar(gui, Remotos)
 		titulo.Text = "💳 Paga con tarjeta · Total $" .. fmt(ticket.total)
 		local pantalla = texto(zona, { Size = UDim2.new(1, 0, 0, 48), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
 		redondo(pantalla, 10)
-		local ayuda = texto(zona, { Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 52), Text = "Teclea el total en la terminal y toca Cobrar", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
+		local ayuda = texto(zona, { Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 52), Text = "Teclea el total en la terminal y toca Cobrar", TextColor3 = TINTA2, ZIndex = 42 })
 		local monto = ""
 		local teclas = { "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫" }
 		for i, k in ipairs(teclas) do
@@ -89,13 +91,13 @@ function Cobro.iniciar(gui, Remotos)
 			if monto == "" then return end
 			-- Deslizar la tarjeta por el lector (como en My Trading Card Shop)
 			local valor = tonumber(monto) or 0
-			local capaL = Instance.new("Frame"); capaL.Size = UDim2.fromScale(1, 1); capaL.BackgroundColor3 = FONDO; capaL.ZIndex = 50; capaL.Parent = zona
-			texto(capaL, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 10), Text = "Lector de tarjetas · $" .. fmt(valor), TextColor3 = ORO, ZIndex = 51 })
+			local capaL = Instance.new("Frame"); capaL.Size = UDim2.fromScale(1, 1); capaL.BackgroundColor3 = BLANCO; capaL.ZIndex = 50; capaL.Parent = zona
+			texto(capaL, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 10), Text = "Lector de tarjetas · $" .. fmt(valor), TextColor3 = FONDO, ZIndex = 51 })
 			local ranura = Instance.new("Frame"); ranura.Size = UDim2.new(1, -20, 0, 90); ranura.Position = UDim2.new(0, 10, 0, 70); ranura.BackgroundColor3 = Color3.fromRGB(40, 40, 50); ranura.ZIndex = 51; ranura.Parent = capaL; redondo(ranura, 14)
 			local raya = Instance.new("Frame"); raya.Size = UDim2.new(1, -30, 0, 6); raya.Position = UDim2.new(0, 15, 0.5, -3); raya.BackgroundColor3 = Color3.fromRGB(20, 20, 25); raya.ZIndex = 52; raya.Parent = ranura
 			local tarjeta = Instance.new("TextButton"); tarjeta.Size = UDim2.new(0, 120, 0, 74); tarjeta.Position = UDim2.new(0, 8, 0.5, -37); tarjeta.Text = "💳"; tarjeta.TextScaled = true
 			tarjeta.BackgroundColor3 = Color3.fromRGB(70, 130, 230); tarjeta.AutoButtonColor = false; tarjeta.ZIndex = 53; tarjeta.Parent = ranura; redondo(tarjeta, 10)
-			local ayudaL = texto(capaL, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0, 176), Text = "Arrastra la tarjeta hacia la derecha ➜", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 51 })
+			local ayudaL = texto(capaL, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0, 176), Text = "Arrastra la tarjeta hacia la derecha ➜", TextColor3 = TINTA2, ZIndex = 51 })
 			local UIS = game:GetService("UserInputService")
 			local arrastrando, x0, listo = false, 0, false
 			local cambio
@@ -130,7 +132,7 @@ function Cobro.iniciar(gui, Remotos)
 		limpiar()
 		local debe = ticket.cambio
 		titulo.Text = string.format("💵 Pagó con $%s · Total $%s", fmt(ticket.pago), fmt(ticket.total))
-		texto(zona, { Size = UDim2.new(1, 0, 0, 30), Text = "Dale $" .. fmt(debe) .. " de cambio", TextColor3 = ORO, ZIndex = 42 })
+		texto(zona, { Size = UDim2.new(1, 0, 0, 30), Text = "Dale $" .. fmt(debe) .. " de cambio", TextColor3 = Color3.fromRGB(28, 140, 76), ZIndex = 42 })
 		local cambio = 0
 		local lCambio = texto(zona, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 34), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(60, 50, 20), TextColor3 = ORO, ZIndex = 42 })
 		redondo(lCambio, 10)
@@ -171,7 +173,7 @@ function Cobro.iniciar(gui, Remotos)
 		ticket = tk; limpiar(); panel.Visible = true
 		local n = #tk.lineas
 		titulo.Text = string.format("🧾 Toca cada artículo (%d)%s", n, enFila and enFila > 1 and ("  ·  🧍 " .. enFila .. " en fila") or "")
-		local lTotal = texto(zona, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 200), Text = "Total: $0", TextColor3 = ORO, ZIndex = 42 })
+		local lTotal = texto(zona, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 200), Text = "Total: $0", TextColor3 = Color3.fromRGB(28, 140, 76), ZIndex = 42 })
 		local escaneados, total = 0, 0
 		-- Lista de artículos (como una caja real): cabe cualquier cantidad, se desliza si son muchos
 		local lista = Instance.new("ScrollingFrame"); lista.Size = UDim2.new(1, 0, 0, 192); lista.BackgroundTransparency = 1; lista.BorderSizePixel = 0

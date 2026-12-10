@@ -98,8 +98,15 @@ workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar
 local ui = require(script:WaitForChild("Interfaz")).iniciar(gui)
 
 local function mostrarAviso(msg) ui.aviso(msg, "error") end
+local globSobres, globMisiones, globLogros
+local perfilActual
 local function pintarPerfil(p)
-	ui.dinero("$ " .. fmt(p.dinero), string.format("📒 %d / %d", p.unicas, TOTAL_SET))
+	perfilActual = p
+	ui.dinero("$" .. fmt(p.dinero), string.format("📒 %d/%d", p.unicas, TOTAL_SET))
+	if p.nivel then ui.nivel(p.nivel, p.xp, p.xpNec) end
+	if globSobres and p.regalos then globSobres((p.regalos.origen or 0) + (p.regalos.premium or 0)) end
+	if globMisiones then globMisiones(p.misionesPend or 0) end
+	if globLogros then globLogros(p.logrosPend or 0) end
 end
 
 -- ===== Apertura =====
@@ -110,7 +117,9 @@ escena.Size = UDim2.new(0, 900, 0, 640); escena.Position = UDim2.new(0.5, -450, 
 local titulo = texto(escena, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 18), Text = "", ZIndex = 25 })
 local pista = texto(escena, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 1, -110), Text = "", ZIndex = 25, TextColor3 = Color3.fromRGB(200, 190, 240) })
 local bSaltar = boton(escena, { Size = UDim2.new(0, 130, 0, 44), Position = UDim2.new(1, -150, 0, 14), Text = "Saltar ⏭", ZIndex = 26, BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
-local bAlbum = boton(escena, { Size = UDim2.new(0, 240, 0, 54), Position = UDim2.new(0.5, -120, 1, -78), Text = "📒 Al álbum", ZIndex = 26, Visible = false })
+local E = require(script:WaitForChild("Estilo"))
+local bAlbum = E.boton(escena, "📒 Ver en el álbum", E.C.morado, UDim2.new(0, 230, 0, 58), UDim2.new(0.5, -240, 1, -80), 26); bAlbum.Visible = false
+local bGuardar = E.boton(escena, "✓ Guardar", E.C.verde, UDim2.new(0, 230, 0, 58), UDim2.new(0.5, 10, 1, -80), 26); bGuardar.Visible = false
 local lTotal = texto(escena, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 78), Text = "", ZIndex = 25, TextColor3 = ORO, Visible = false })
 
 local COLORES_EXPLOSION = {
@@ -163,7 +172,7 @@ end
 local abriendo = false
 local function apertura(sobreId, cartas, nuevas, escenario)
 	limpiar(); abriendo = true
-	capa.Visible = true; bAlbum.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
+	capa.Visible = true; bAlbum.Visible = false; bGuardar.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
 	pista.Position = UDim2.new(0, 0, 1, -26)
 	local def = Sobres.datos.sobres[sobreId]
 	-- En el escenario: fondo semitransparente y cámara mirando al público
@@ -247,7 +256,7 @@ local function apertura(sobreId, cartas, nuevas, escenario)
 			task.delay(0.08 * i, function() tw(sc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back) end)
 		end
 		lTotal.Text = string.format("Valor del sobre: $%.2f", total); lTotal.Position = UDim2.new(0, 0, 0, 420); lTotal.Visible = true
-		bAlbum.Visible = true
+		bAlbum.Visible = true; bGuardar.Visible = true
 		if escenario then Remotos.Show:FireServer("fin") end
 		if camAntes then cam.CameraType = camAntes; camAntes = nil end
 	end
@@ -331,6 +340,8 @@ local function apertura(sobreId, cartas, nuevas, escenario)
 end
 local abrirAlbumFn = nil
 bAlbum.Activated:Connect(function() capa.Visible = false; limpiar(); abriendo = false; if abrirAlbumFn then abrirAlbumFn("album") end end)
+-- «Guardar»: las cartas ya están en tu álbum; solo cierra y sigues jugando
+bGuardar.Activated:Connect(function() capa.Visible = false; limpiar(); abriendo = false end)
 
 local ocupado = false
 local function abrir(sobreId, escenario)
@@ -344,23 +355,53 @@ local function abrir(sobreId, escenario)
 	task.spawn(apertura, sobreId, res.cartas, res.nuevas, escenario)
 end
 
-local tituloSobres
--- Panel «Sobres»: abrir un sobre (antes eran 3 botones grandes abajo)
-local capaSobres = Instance.new("Frame"); capaSobres.Size = UDim2.new(0, 420, 0, 0); capaSobres.AutomaticSize = Enum.AutomaticSize.Y; capaSobres.Position = UDim2.new(0.5, -210, 0.5, -150)
-capaSobres.BackgroundColor3 = FONDO; capaSobres.Visible = false; capaSobres.ZIndex = 18; capaSobres.Parent = gui; redondo(capaSobres, 18)
-do
-	local pd = Instance.new("UIPadding"); pd.PaddingTop = UDim.new(0, 12); pd.PaddingBottom = UDim.new(0, 14); pd.PaddingLeft = UDim.new(0, 14); pd.PaddingRight = UDim.new(0, 14); pd.Parent = capaSobres
-	local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 8); l.SortOrder = Enum.SortOrder.LayoutOrder; l.Parent = capaSobres
-	local cab = Instance.new("Frame"); cab.Size = UDim2.new(1, 0, 0, 34); cab.BackgroundTransparency = 1; cab.LayoutOrder = 0; cab.ZIndex = 19; cab.Parent = capaSobres
-	tituloSobres = texto(cab, { Size = UDim2.new(1, -40, 1, 0), Text = "📦 Abrir un sobre", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 19 })
-	local x = Instance.new("TextButton"); x.Size = UDim2.new(0, 34, 0, 34); x.Position = UDim2.new(1, -34, 0, 0); x.Text = "X"; x.Font = Enum.Font.FredokaOne; x.TextScaled = true; x.BackgroundTransparency = 1; x.TextColor3 = Color3.new(1, 1, 1); x.ZIndex = 19; x.Parent = cab
-	x.Activated:Connect(function() capaSobres.Visible = false end)
-end
+-- Ventana «Sobres»: abrir uno comprado, o los de regalo (niveles, misiones y recompensas diarias)
+local vSobres = E.ventana(gui, "Sobres", "sobres", 460, 400, E.C.naranja)
+local listaSobres = Instance.new("ScrollingFrame"); listaSobres.Size = UDim2.new(1, -28, 1, -54); listaSobres.Position = UDim2.new(0, 14, 0, 40); listaSobres.BackgroundTransparency = 1; listaSobres.BorderSizePixel = 0
+listaSobres.ScrollBarThickness = 6; listaSobres.AutomaticCanvasSize = Enum.AutomaticSize.Y; listaSobres.CanvasSize = UDim2.new(); listaSobres.ZIndex = 22; listaSobres.Parent = vSobres.cuerpo
+do local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 8); l.SortOrder = Enum.SortOrder.LayoutOrder; l.Parent = listaSobres end
 local modoEscenario = false
+local sobresVisibles = {}
+local function filaSobre(sobreId, orden, regalo, cuantos)
+	local d = Sobres.datos.sobres[sobreId]
+	local f = E.fila(listaSobres, 66, 22, regalo and E.C.filaVerde or nil); f.LayoutOrder = orden
+	local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 38, 0, 52); cinta.Position = UDim2.new(0, 10, 0.5, -26); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
+	E.texto(f, { Size = UDim2.new(1, -200, 0, 26), Position = UDim2.new(0, 58, 0, 9), Text = (regalo and "🎁 " or "") .. "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+	local bloqueado = perfilActual and (perfilActual.nivel or 1) < (d.desbloqueo or 1)
+	E.texto(f, { Size = UDim2.new(1, -200, 0, 18), Position = UDim2.new(0, 58, 0, 38), TextColor3 = E.C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23,
+		Text = regalo and string.format("Tienes %d de regalo", cuantos) or (bloqueado and ("🔒 Desde el nivel " .. d.desbloqueo) or "5 cartas") }, "cuerpo")
+	local b = E.boton(f, regalo and "Abrir gratis" or ("Abrir · $" .. d.costo), regalo and E.C.verde or (bloqueado and E.C.gris or E.C.naranja), UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
+	b.Activated:Connect(function()
+		if bloqueado and not regalo then return end
+		vSobres.cerrar()
+		if regalo then
+			if ocupado or abriendo then return end
+			ocupado = true
+			local r = Remotos.Progreso:InvokeServer("regalo", sobreId)
+			ocupado = false
+			if not r or r.ok == false then mostrarAviso(r and r.error or "Algo falló"); return end
+			pintarPerfil(r.perfil)
+			task.spawn(apertura, sobreId, r.cartas, r.nuevas, false)
+		else
+			abrir(sobreId, modoEscenario)
+		end
+	end)
+end
+local function pintarSobres()
+	for _, h in ipairs(listaSobres:GetChildren()) do if h:IsA("Frame") then h:Destroy() end end
+	local k = 0
+	local reg = perfilActual and perfilActual.regalos or {}
+	if not modoEscenario then
+		for _, t in ipairs({ "origen", "premium" }) do if (reg[t] or 0) > 0 then k += 1; filaSobre(t, k, true, reg[t]) end end
+	end
+	k += 1; filaSobre("origen", k)
+	if perfilActual and perfilActual.temporada then k += 1; filaSobre(perfilActual.temporada, k) end
+	k += 1; filaSobre("premium", k)
+end
 local function mostrarSobres(escenario)
 	modoEscenario = escenario
-	tituloSobres.Text = escenario and "🎤 Abrir frente a la multitud" or "📦 Abrir un sobre"
-	capaSobres.Visible = true
+	vSobres.titulo.Text = escenario and "Abrir frente a la multitud" or "Sobres"
+	pintarSobres(); vSobres.abrir()
 end
 Remotos.Escenario.OnClientEvent:Connect(function() mostrarSobres(true) end)
 -- «Tomar uno» del estante: el servidor ya abrió el sobre, aquí solo se muestra
@@ -369,15 +410,6 @@ Remotos.SobreTomado.OnClientEvent:Connect(function(tipo, cartas, nuevas, perfil)
 	if abriendo then return end
 	task.spawn(apertura, tipo, cartas, nuevas, false)
 end)
-local function botonSobre(sobreId, orden)
-	local d = Sobres.datos.sobres[sobreId]
-	local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 58); f.BackgroundColor3 = Color3.fromRGB(46, 36, 92); f.LayoutOrder = orden; f.ZIndex = 19; f.Parent = capaSobres; redondo(f, 12)
-	local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 34, 0, 46); cinta.Position = UDim2.new(0, 8, 0.5, -23); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 20; cinta.Parent = f; redondo(cinta, 6)
-	texto(f, { Size = UDim2.new(1, -190, 0, 24), Position = UDim2.new(0, 52, 0, 8), Text = "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 20 })
-	texto(f, { Size = UDim2.new(1, -190, 0, 16), Position = UDim2.new(0, 52, 0, 34), Text = (d.desbloqueo or 1) > 1 and ("Desde el nivel " .. d.desbloqueo) or "5 cartas", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 20 })
-	local b = boton(f, { Size = UDim2.new(0, 120, 0, 44), Position = UDim2.new(1, -128, 0.5, -22), BackgroundColor3 = hex(d.color), TextColor3 = Color3.new(1, 1, 1), Text = "Abrir · $" .. d.costo, ZIndex = 20 })
-	b.Activated:Connect(function() capaSobres.Visible = false; abrir(sobreId, modoEscenario) end)
-end
 
 -- Precarga de las hojas de cartas (se lanza abajo, cuando ya sabemos si es probador) para que la primera apertura no salga en blanco
 local function precargar()
@@ -396,21 +428,27 @@ end
 
 local p = Remotos.ObtenerPerfil:InvokeServer()
 if p then
-	pintarPerfil(p)
+	perfilActual = p
 	local hud = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil, ui, p)
 	hud.pintar(p.tienda)
 	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
-	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual) if not abriendo then abrirAlbumFn(cual) end end)
-	ui.icono("🏪", "Tienda", Color3.fromRGB(196, 150, 95), hud.abrirPedidos)
-	ui.icono("📦", "Sobres", Color3.fromRGB(255, 122, 61), function() if capaSobres.Visible then capaSobres.Visible = false else mostrarSobres(false) end end)
-	ui.icono("📒", "Álbum", Color3.fromRGB(176, 108, 255), function() abrirAlbumFn("album") end)
-	ui.icono("🏅", "Gradeo", Color3.fromRGB(70, 130, 230), function() abrirAlbumFn("gradeo") end)
-	botonSobre("origen", 1)
-	if p.temporada then botonSobre(p.temporada, 2) end
-	botonSobre("premium", 3)
+	local paneles = require(script:WaitForChild("Paneles")).iniciar(gui, Remotos, ui, pintarPerfil, function(cual) abrirAlbumFn(cual) end)
+	ui.icono("tienda", "Tienda", nil, hud.abrirPedidos)
+	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end)
+	ui.icono("album", "Álbum", nil, function() abrirAlbumFn("album") end)
+	ui.icono("gradeo", "Gradeo", nil, function() abrirAlbumFn("gradeo") end)
+	globMisiones = ui.icono("misiones", "Misiones", nil, paneles.misiones)
+	globLogros = ui.icono("logros", "Logros", nil, paneles.logros)
+	ui.icono("construir", "Construir", nil, paneles.construir)
+	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual)
+		if abriendo then return end
+		if cual == "racha" then paneles.racha() else abrirAlbumFn(cual) end
+	end)
+	Remotos.SubioNivel.OnClientEvent:Connect(paneles.subioNivel)
+	pintarPerfil(p)
 	if p.probador then -- botón y diagnóstico solo para pruebas: aparecen únicamente al dueño del juego
 		diag = texto(gui, { AnchorPoint = Vector2.new(1, 0), Size = UDim2.new(0, 200, 0, 14), Position = UDim2.new(1, -12, 0, 14), Text = "Arte: cargando…", TextColor3 = Color3.fromRGB(61, 220, 151), TextXAlignment = Enum.TextXAlignment.Right })
-		ui.icono("🧪", "+$100", Color3.fromRGB(46, 170, 90), function()
+		ui.icono("prueba", "+$100 +XP", nil, function()
 			local r = Remotos.DineroPrueba:InvokeServer()
 			if r then pintarPerfil(r) end
 		end)

@@ -10,6 +10,7 @@ local Sobres = require(Compartido:WaitForChild("Sobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Coleccion = require(script.Parent:WaitForChild("Coleccion"))
 local Personas = require(script.Parent:WaitForChild("Personas"))
+local Progreso = require(script.Parent:WaitForChild("Progreso"))
 
 local Tienda = {}
 Tienda.__index = Tienda
@@ -124,12 +125,14 @@ local function construirEstante(m, cf, i)
 	return { pTomar = pTomar, cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
 end
 
+local function nuevoHoy() return { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0, served = 0, gastos = 0, xp = 0, resenas = {}, felices = 0 } end
+
 -- ===== Construcción del local =====
 function Tienda.construir(jugador: Player, perfil, avisar)
 	local lote = 1
 	while ocupados[lote] do lote += 1 end
 	ocupados[lote] = true
-	local o = Vector3.new(((lote - 1) % 5) * SEPARACION - 2 * SEPARACION, 0, -90 - math.floor((lote - 1) / 5) * 80) -- lotes en filas de 5
+	local o = Vector3.new(((lote - 1) % 5) * SEPARACION - 2 * SEPARACION, 0, -90 - math.floor((lote - 1) / 5) * 130) -- lotes en filas de 5
 	local m = Instance.new("Model"); m.Name = "Tienda_" .. jugador.Name
 
 	local MADERA = Color3.fromRGB(160, 110, 70)
@@ -240,6 +243,32 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local pEsc = Instance.new("ProximityPrompt"); pEsc.Style = Enum.ProximityPromptStyle.Custom; pEsc.ActionText = "Abrir frente a la multitud"; pEsc.ObjectText = "Escenario"
 	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
 
+	-- Ciudad alrededor (4.8): edificios enfrente, árboles, faroles y pasto
+	local ciudad = Instance.new("Folder"); ciudad.Name = "Ciudad"; ciudad.Parent = m
+	local COLORES_EDIF = { Color3.fromRGB(230, 170, 150), Color3.fromRGB(160, 190, 230), Color3.fromRGB(240, 210, 150), Color3.fromRGB(190, 170, 220), Color3.fromRGB(170, 210, 190) }
+	for k = 0, 4 do
+		local alto = 22 + (k * 7) % 18
+		local x = -28 + k * 14
+		local ed = parte({ Name = "Edificio", Size = Vector3.new(12, alto, 10), Position = o + Vector3.new(x, alto / 2, 56), Color = COLORES_EDIF[k + 1], Material = Enum.Material.SmoothPlastic, CastShadow = false }, ciudad)
+		for fy = 1, math.floor((alto - 4) / 5) do
+			for fx = -1, 1 do
+				parte({ Name = "Ventana", Size = Vector3.new(2.4, 2.6, 0.2), Position = ed.Position + Vector3.new(fx * 3.6, -alto / 2 + fy * 5, -5.05), Color = Color3.fromRGB(150, 210, 255), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false }, ciudad)
+			end
+		end
+	end
+	parte({ Name = "BanquetaEnfrente", Size = Vector3.new(70, 0.6, 8), Position = o + Vector3.new(0, 0.3, 50), Color = Color3.fromRGB(165, 165, 175), Material = Enum.Material.Concrete }, ciudad)
+	parte({ Name = "Pasto", Size = Vector3.new(70, 0.3, 130), Position = o + Vector3.new(0, 0.05, -2), Color = Color3.fromRGB(110, 190, 100), Material = Enum.Material.Grass, CanCollide = false }, ciudad)
+	for _, x in ipairs({ -30, -6, 6, 30 }) do
+		parte({ Name = "Tronco", Size = Vector3.new(1, 5, 1), Position = o + Vector3.new(x, 3, 30), Color = Color3.fromRGB(120, 80, 50) }, ciudad)
+		local copa = parte({ Name = "Copa", Size = Vector3.new(6, 6, 6), Position = o + Vector3.new(x, 7.5, 30), Color = Color3.fromRGB(70, 170, 80), Material = Enum.Material.Grass, CanCollide = false }, ciudad)
+		copa.Shape = Enum.PartType.Ball
+	end
+	for _, x in ipairs({ -20, 20 }) do
+		parte({ Name = "Poste", Size = Vector3.new(0.5, 10, 0.5), Position = o + Vector3.new(x, 5.6, 31), Color = Color3.fromRGB(60, 60, 70) }, ciudad)
+		local foco = parte({ Name = "Foco", Size = Vector3.new(1.4, 0.8, 1.4), Position = o + Vector3.new(x, 10.8, 31), Color = Color3.fromRGB(255, 240, 180), Material = Enum.Material.Neon, CanCollide = false }, ciudad)
+		local luz = Instance.new("PointLight"); luz.Range = 18; luz.Brightness = 1.2; luz.Color = Color3.fromRGB(255, 230, 180); luz.Parent = foco
+	end
+
 	local spawnJugador = o + Vector3.new(4, 3, 2)
 	local puerta = o + Vector3.new(0, 3, 26)
 	local fila = {}
@@ -271,7 +300,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		jugador = jugador, perfil = perfil, avisar = avisar, modelo = m, lote = lote, o = o,
 		estantes = estantes, pCobrar = pCobrar, pDejar = pDejar, pTirar = pTirar, cajasPiso = cajasPiso, zona = o + Vector3.new(ZX, 0, ZZ),
 		spawn = spawnJugador, puerta = puerta, entrada = o + Vector3.new(0, 3, 15), centro = o + Vector3.new(-2, 3, 4), filaPos = fila,
-		fila = {}, clientes = 0, abierta = false, restante = 0, hoy = { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0 },
+		fila = {}, clientes = 0, abierta = false, restante = 0, hoy = nuevoHoy(),
 		enCamino = 0,
 	}, Tienda)
 	t.escenario = o + Vector3.new(EX, 0, EZ)
@@ -284,6 +313,16 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	pVit.Triggered:Connect(function(quien) if quien == jugador and t.abrirMenu then t.abrirMenu("gradeo") end end)
 	pEsc.Triggered:Connect(function(quien) if quien == jugador and t.abrirEscenario then t.abrirEscenario() end end)
 	t:migrar()
+	Progreso.asegurar(perfil)
+	t:pintarDecor()
+	task.defer(function() t:pintarEmpleado() end)
+	task.spawn(function() while m.Parent do task.wait(1.5); pcall(function() t:trabajoEmpleado() end) end end)
+	-- Letrero con la calificación de la tienda, en la banqueta (idea de My Trading Card Shop)
+	local pCal = o + Vector3.new(9, 3.4, 22)
+	local cal = parte({ Name = "LetreroCalificacion", Size = Vector3.new(4.4, 4.4, 0.3), CFrame = CFrame.lookAt(pCal, pCal + Vector3.new(0, 0, 1)) * CFrame.Angles(math.rad(-10), 0, 0), Color = Color3.new(1, 1, 1) }, m)
+	parte({ Name = "PataLetrero", Size = Vector3.new(0.3, 1.4, 0.3), Position = o + Vector3.new(9, 1.3, 22.2), Color = Color3.fromRGB(46, 30, 96) }, m)
+	t.textoCalificacion = cartel(cal, "")
+	t.textoCalificacion.TextColor3 = Color3.fromRGB(32, 25, 66)
 	t:pintarEstantes()
 	t:pintarCajas()
 	t:pintarExhibicion()
@@ -317,6 +356,13 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 end
 
 function Tienda.de(j) return tiendas[j] end
+
+function Tienda:xp(n) self.hoy.xp = (self.hoy.xp or 0) + n; Progreso.darXP(self.perfil, n, self.alSubir) end
+function Tienda:sumar(key, n) Progreso.sumar(self.perfil, key, n, self.avisar) end
+function Tienda:resena(tipo)
+	Progreso.resena(self.perfil, tipo)
+	self.hoy.resenas[tipo] = (self.hoy.resenas[tipo] or 0) + 1
+end
 
 -- Partidas de la prueba anterior (un solo estante + bodega) y arreglos al cargar
 function Tienda:migrar()
@@ -372,6 +418,10 @@ function Tienda:tiposInfo()
 end
 
 function Tienda:estado()
+	if self.textoCalificacion then
+		local cal, n = Progreso.calificacion(self.perfil)
+		self.textoCalificacion.Text = cal and string.format("CALIFICACIÓN\n%.1f ★\n%d reseñas", cal, n) or "CALIFICACIÓN\n—\n¡Abre tu tienda!"
+	end
 	if self.pPuerta then
 		self.pPuerta.Enabled = not (self.abierta and self.puertasCerradas)
 		self.pPuerta.ActionText = self.abierta and "Cerrar puertas" or "Abrir tienda"
@@ -384,7 +434,7 @@ function Tienda:estado()
 	for _, c in ipairs(ti.cajas) do if not c.mano then piso += 1 end end
 	return { caja = self.caja, duracion = DURACION_DIA, capacidad = CAP_ESTANTE, estantes = est, cajasPiso = piso, enCamino = self.enCamino, espacio = self:espacioCajas(), maxCajas = MAX_CAJAS,
 		mano = m and { tipo = m.tipo, n = m.n, nombre = defSobre(m.tipo).corto } or nil, tipos = self:tiposInfo(),
-		dia = ti.dia, abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
+		dia = ti.dia, calificacion = (Progreso.calificacion(self.perfil)), abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
 end
 
 -- Un sobre 3D (para estantes y cajas)
@@ -525,6 +575,147 @@ function Tienda:pintarExhibicion()
 	end
 end
 
+-- ===== Decoración (web: DECOR) =====
+local SITIOS = { -- dónde va cada adorno en el local (relativo al origen del lote)
+	tapete = function(o, m) parte({ Name = "Tapete", Size = Vector3.new(9, 0.1, 4), Position = o + Vector3.new(0, 1.05, 14.5), Color = Color3.fromRGB(200, 50, 60), Material = Enum.Material.Fabric, CanCollide = false }, m) end,
+	plantas = function(o, m)
+		for _, x in ipairs({ -7.6, 7.6 }) do
+			parte({ Name = "Maceta", Size = Vector3.new(2, 2, 2), Position = o + Vector3.new(x, 2, 16.2), Color = Color3.fromRGB(190, 100, 60) }, m)
+			local hoja = parte({ Name = "Planta", Size = Vector3.new(3, 3, 3), Position = o + Vector3.new(x, 4.3, 16.2), Color = Color3.fromRGB(60, 170, 80), Material = Enum.Material.Grass, CanCollide = false }, m)
+			hoja.Shape = Enum.PartType.Ball
+		end
+	end,
+	bocina = function(o, m)
+		local b = parte({ Name = "Bocina", Size = Vector3.new(1.6, 2.6, 1.4), Position = o + Vector3.new(22.5, 6, 12), Color = Color3.fromRGB(40, 40, 50) }, m)
+		cartel(b, "🔊", Enum.NormalId.Left)
+	end,
+	banca = function(o, m)
+		parte({ Name = "Banca", Size = Vector3.new(1.8, 0.4, 7), Position = o + Vector3.new(7.6, 2.4, 1), Color = Color3.fromRGB(160, 110, 70), Material = Enum.Material.Wood }, m)
+		parte({ Name = "PataBanca", Size = Vector3.new(1.6, 1.4, 0.4), Position = o + Vector3.new(7.6, 1.7, -2), Color = Color3.fromRGB(90, 60, 40) }, m)
+		parte({ Name = "PataBanca", Size = Vector3.new(1.6, 1.4, 0.4), Position = o + Vector3.new(7.6, 1.7, 4), Color = Color3.fromRGB(90, 60, 40) }, m)
+	end,
+	neon = function(o, m)
+		local p0 = o + Vector3.new(15, 8.5, 17.5)
+		local n = parte({ Name = "Neon", Size = Vector3.new(9, 2, 0.2), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(0, 0, 1)), Color = Color3.fromRGB(255, 80, 200), Material = Enum.Material.Neon, Transparency = 0.2, CanCollide = false }, m)
+		cartel(n, "✦ CARTAS ✦").TextColor3 = Color3.new(1, 1, 1)
+	end,
+	figura = function(o, m)
+		local p0 = o + Vector3.new(20, 5.2, 15)
+		local f = parte({ Name = "Figura", Size = Vector3.new(5, 7.2, 0.3), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(-0.6, 0, -1)), Color = Color3.new(1, 1, 1) }, m)
+		cartaEnPieza(f, "206", Enum.NormalId.Front)
+		parte({ Name = "BaseFigura", Size = Vector3.new(4, 0.6, 2), Position = o + Vector3.new(20, 1.3, 15), Color = Color3.fromRGB(46, 30, 96) }, m)
+	end,
+	arcade = function(o, m)
+		local a = parte({ Name = "Arcade", Size = Vector3.new(3, 6, 2.6), Position = o + Vector3.new(-21.5, 4, 16), Color = Color3.fromRGB(70, 45, 140) }, m)
+		local p0 = o + Vector3.new(-21.5, 5, 14.6)
+		local pant = parte({ Name = "PantallaArcade", Size = Vector3.new(2.4, 1.8, 0.1), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(0, 0, -1)), Color = Color3.fromRGB(61, 220, 151), Material = Enum.Material.Neon, CanCollide = false }, m)
+		cartel(pant, "🕹️").TextColor3 = Color3.new(1, 1, 1)
+	end,
+	poster_set = function(o, m)
+		local p0 = o + Vector3.new(23.3, 7, 13); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(-1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
+		cartaEnPieza(q, "1", Enum.NormalId.Front)
+	end,
+	poster_despertar = function(o, m)
+		local p0 = o + Vector3.new(-23.3, 7, 4); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
+		cartaEnPieza(q, "180", Enum.NormalId.Front)
+	end,
+	poster_premium = function(o, m)
+		local p0 = o + Vector3.new(23.3, 7, -16); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(-1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
+		cartaEnPieza(q, "200", Enum.NormalId.Front)
+	end,
+}
+function Tienda:pintarDecor()
+	local f = self.modelo:FindFirstChild("Decoracion")
+	if f then f:Destroy() end
+	f = Instance.new("Folder"); f.Name = "Decoracion"; f.Parent = self.modelo
+	for _, id in ipairs(self.perfil.decor or {}) do if SITIOS[id] then pcall(SITIOS[id], self.o, f) end end
+end
+function Tienda:comprarDecor(id)
+	local p = self.perfil
+	local d = Progreso.DECOR_ID[id]
+	if not d then return false, "No existe" end
+	if table.find(p.decor, id) then return false, "Ya lo tienes" end
+	if p.nivel < d.nivel then return false, "Se desbloquea en el nivel " .. d.nivel end
+	if p.dinero < d.costo then return false, "No te alcanza: cuesta $" .. d.costo end
+	p.dinero = r2(p.dinero - d.costo); self.hoy.gastos = r2((self.hoy.gastos or 0) + d.costo)
+	table.insert(p.decor, id)
+	self:pintarDecor()
+	self.avisar("🛠️ ¡Pusiste " .. d.nombre .. "! Tu tienda atrae más clientes")
+	return true
+end
+
+-- ===== Empleado (web: Toño, nivel 5, $40 al día): surte los estantes con las cajas de la plataforma =====
+function Tienda:pintarEmpleado()
+	if self.perfil.empleado and not (self.tono and self.tono.Parent) then
+		local npc, hum = Personas.cliente(self.o + Vector3.new(-4, 3, -12), false)
+		if npc then
+			npc.Name = "Toño"; self.tono = npc; self.humTono = hum
+			local cab = npc:FindFirstChild("Head")
+			if cab then
+				local b = Instance.new("BillboardGui"); b.Size = UDim2.new(0, 120, 0, 26); b.StudsOffset = Vector3.new(0, 2.2, 0); b.Parent = cab
+				local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(1, 1); t.BackgroundTransparency = 1; t.Font = Enum.Font.FredokaOne; t.TextScaled = true; t.Text = "👷 Toño"; t.TextColor3 = Color3.new(1, 1, 1); t.TextStrokeTransparency = 0.3; t.Parent = b
+			end
+		end
+	elseif not self.perfil.empleado and self.tono then
+		self.tono:Destroy(); self.tono = nil
+	end
+end
+function Tienda:contratar(si)
+	local p = self.perfil
+	if si then
+		if p.empleado then return false, "Toño ya trabaja contigo" end
+		if p.nivel < 5 then return false, "Desbloqueas a Toño en el nivel 5" end
+		if p.sueldoDia ~= p.tienda.dia then
+			if p.dinero < Progreso.SUELDO then return false, "No te alcanza para el sueldo de hoy ($" .. Progreso.SUELDO .. ")" end
+			p.dinero = r2(p.dinero - Progreso.SUELDO); p.sueldoDia = p.tienda.dia; self.hoy.gastos = r2((self.hoy.gastos or 0) + Progreso.SUELDO)
+		end
+		p.empleado = true
+		self.avisar("👷 Toño empieza a trabajar: surte los estantes con las cajas de la plataforma")
+	else
+		p.empleado = false
+		self.avisar("Toño dejó la tienda. El sueldo de hoy ya estaba pagado.")
+	end
+	self:pintarEmpleado()
+	return true
+end
+-- Cada 1.5 s Toño pasa un sobre de una caja de la plataforma a un estante donde quepa
+function Tienda:trabajoEmpleado()
+	local p = self.perfil
+	if not p.empleado then return end
+	for _, c in ipairs(p.tienda.cajas) do
+		if not c.mano and c.n > 0 then
+			for i, st in ipairs(p.tienda.estantes) do
+				if st.n < CAP_ESTANTE and (not st.tipo or st.n == 0 or st.tipo == c.tipo) then
+					st.tipo = c.tipo; st.n += 1; c.n -= 1
+					if self.tono and self.humTono and self.tono.Parent then self.humTono:MoveTo(self.estantes[i].frente) end
+					if c.n <= 0 then
+						table.remove(p.tienda.cajas, table.find(p.tienda.cajas, c))
+						Progreso.sumar(p, "cajasTiradas", 1, self.avisar)
+					end
+					self:pintarEstantes(); self:pintarCajas(); self:emitir()
+					return
+				end
+			end
+		end
+	end
+end
+
+-- ===== Exclusivo del día (web: EXCLUSIVOS) =====
+function Tienda:comprarExclusivo()
+	local p = self.perfil
+	local e = Progreso.exclusivoHoy(p)
+	if e.comprado then return false, "Ya compraste el exclusivo de hoy. Mañana hay otro." end
+	if p.dinero < e.costo then return false, "No te alcanza" end
+	if self:espacioCajas() < e.cajas then return false, "La plataforma de entregas está llena" end
+	p.dinero = r2(p.dinero - e.costo); self.hoy.gastos = r2((self.hoy.gastos or 0) + e.costo)
+	p.exclusivoDia = p.tienda.dia
+	self.enCamino += e.cajas
+	for _ = 1, e.cajas do table.insert(p.tienda.pendientes, e.tipo) end
+	self.avisar(string.format("⭐ ¡Exclusivo comprado! Ahorraste $%s", Coleccion.fmt(r2(e.normal - e.costo))))
+	task.delay((p.nivel or 1) >= 2 and 3 or 6, function() self:llegaRepartidor(e.tipo, e.cajas, e.n) end)
+	return true
+end
+
 -- ===== Mercancía =====
 -- Pedir cajas (web: orderBox). Llegan en camioneta a la plataforma de entregas de afuera.
 function Tienda:espacioCajas()
@@ -544,6 +735,7 @@ function Tienda:pedirCaja(tipo, cantidad)
 	local costo = r2(d.costo * CAJA_SOBRES * cantidad)
 	if p.dinero < costo then return false, "No te alcanza: cuesta $" .. Coleccion.fmt(costo) end
 	p.dinero = r2(p.dinero - costo)
+	self.hoy.gastos = r2((self.hoy.gastos or 0) + costo)
 	self.enCamino += cantidad
 	for _ = 1, cantidad do table.insert(p.tienda.pendientes, tipo) end
 	local espera = (p.nivel or 1) >= 2 and 3 or 6 -- web: deliveryDelay
@@ -573,14 +765,14 @@ local function camioneta(padre, cf)
 	return van
 end
 
-function Tienda:llegaRepartidor(tipo, cantidad)
+function Tienda:llegaRepartidor(tipo, cantidad, porCaja)
 	cantidad = cantidad or 1
 	if not self.modelo.Parent then return end
 	local function entregarUna()
 		local pend = self.perfil.tienda.pendientes
 		local i = table.find(pend, tipo); if i then table.remove(pend, i) end
 		self.enCamino = math.max(0, self.enCamino - 1)
-		table.insert(self.perfil.tienda.cajas, { tipo = tipo, n = CAJA_SOBRES })
+		table.insert(self.perfil.tienda.cajas, { tipo = tipo, n = porCaja or CAJA_SOBRES })
 		self:cambioCajas()
 	end
 	-- La camioneta llega por la calle y se estaciona frente a la plataforma
@@ -628,6 +820,7 @@ function Tienda:tirarCaja()
 	if m.n > 0 then self.avisar(string.format("Aún tiene %d sobres: acomódalos o déjala en la plataforma de entregas", m.n)); return end
 	table.remove(self.perfil.tienda.cajas, table.find(self.perfil.tienda.cajas, m))
 	self.avisar("♻️ Caja reciclada")
+	self:sumar("cajasTiradas", 1)
 	self:cambioCajas()
 end
 
@@ -702,7 +895,7 @@ function Tienda:decidirEnEstante(i, nino)
 	local p = self.perfil
 	local st = p.tienda.estantes[i]
 	if not st.tipo or st.n <= 0 then
-		self.hoy.sinStock += 1
+		self.hoy.sinStock += 1; self:resena("sinStock")
 		local quiere = st.tipo
 		if not quiere then
 			local disp = {}
@@ -717,9 +910,10 @@ function Tienda:decidirEnEstante(i, nino)
 	local ratio = precio / p.mercado[st.tipo]
 	local prob = ratio <= 1 and 1 or ratio <= 1.25 and 0.75 or ratio <= 1.5 and 0.35 or 0.05
 	if math.random() > prob then
-		self.hoy.caros += 1
+		self.hoy.caros += 1; self:resena("caro")
 		return nil, frase("caro", Coleccion.fmt(precio))
 	end
+	self.ultimoBarato = ratio < 0.9
 	local n = 1 + math.floor(math.random() * 3) + (ratio < 0.9 and 1 or 0)
 	n = math.min(n, st.n)
 	st.n -= n
@@ -738,7 +932,7 @@ function Tienda:decidirEnEstante(i, nino)
 end
 
 function Tienda:nuevoCliente()
-	if not self.abierta or self.clientes >= 6 then return end
+	if not self.abierta or self.clientes >= math.min(10, 3 + (self.perfil.nivel or 1)) then return end -- web: maxClientes
 	local p = self.perfil
 	Coleccion.asegurar(p)
 	-- Tipo de cliente, como en la web (spawnCustomer): coleccionista, de sueltas o normal (sobres)
@@ -784,18 +978,19 @@ function Tienda:nuevoCliente()
 			if not self.abierta then return irse(frase("vacio")) end
 			local lineas, dicho, est = self:decidirEnEstante(i, nino)
 			if not lineas then return irse(dicho) end
-			c.lineas = lineas; c.estante = est
+			c.lineas = lineas; c.estante = est; c.barato = self.ultimoBarato
 			globo(cabeza, dicho, 2.5)
 			self:emitir()
 			self:caminar(hum, self.centro, 6)
 		end
 		table.insert(self.fila, c)
+		c.tFila = os.clock()
 		self:acomodarFila()
 		self:emitir()
 		local t0 = os.clock()
 		while not c.cobrado and npc.Parent and not c.sale do
 			if c.enCobro then t0 = os.clock() end -- mientras le cobras, no se desespera
-			if os.clock() - t0 >= PACIENCIA then break end
+			if os.clock() - t0 >= PACIENCIA + Progreso.ambiente(p) * 1.5 + (table.find(p.decor or {}, "banca") and 15 or 0) then break end
 			task.wait(0.25)
 		end
 		if not c.cobrado then
@@ -808,7 +1003,7 @@ function Tienda:nuevoCliente()
 				self:pintarEstantes()
 			end
 			Coleccion.devolver(p, c.compra); self:pintarExhibicion()
-			self.hoy.enojados += 1
+			self.hoy.enojados += 1; self:resena("espera")
 			self.avisar(c.sale and "😠 El cliente se fue molesto por el cobro" or "😠 Un cliente se cansó de esperar en la caja")
 			self:acomodarFila(); self:emitir()
 			return irse(frase("enojo"))
@@ -877,7 +1072,18 @@ function Tienda:terminarCobro(id, valor)
 	table.remove(self.fila, 1)
 	c.cobrado = true
 	self.perfil.dinero = r2(self.perfil.dinero + neto)
-	self.hoy.ventas += #c.lineas; self.hoy.ingresos = r2(self.hoy.ingresos + neto)
+	self.hoy.ventas += #c.lineas; self.hoy.ingresos = r2(self.hoy.ingresos + neto); self.hoy.served += 1; self.hoy.felices += 1
+	-- Experiencia por venta (web: finishSale): sobre 2, carta suelta 8, gradeada 20, cambio exacto +2
+	local xp = (extra == 0) and 2 or 0
+	for _, l in ipairs(tk.lineas) do
+		if not l.clave then xp += 2 elseif l.gradeada then xp += 20 else xp += 8 end
+	end
+	if c.compra and not tk.lineas[#tk.lineas].gradeada then self:sumar("singles", 1) end
+	if #c.lineas > 0 then self:sumar("packs", #c.lineas) end
+	self:sumar("served", 1); self:sumar("income", neto)
+	if extra == 0 then self:sumar("exact", 1) end
+	self:xp(xp)
+	if c.barato then self:resena("barato") elseif c.tFila and os.clock() - c.tFila < 15 then self:resena("rapido") elseif c.compra and tk.lineas[#tk.lineas].gradeada then self:resena("coleccion") else self:resena("bien") end
 	if c.compra then self.hoy.cartas = (self.hoy.cartas or 0) + 1 end
 	self.avisar(extra > 0 and string.format("⚠️ Diste $%s de más de cambio", Coleccion.fmt(extra)) or string.format("💰 +$%s", Coleccion.fmt(neto)))
 	self:acomodarFila()
@@ -889,8 +1095,20 @@ end
 function Tienda:abrir()
 	if self.abierta then return end
 	self.abierta = true; self.restante = DURACION_DIA; self.puertasCerradas = false
-	self.hoy = { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0 }
+	self.hoy = nuevoHoy()
 	self.avisar("🔓 ¡Abriste la tienda! Día " .. self.perfil.tienda.dia)
+	-- Misiones nuevas cada día y sueldo de Toño (web: nextDay)
+	local pp = self.perfil
+	if not pp.misiones or pp.misiones.dia ~= pp.tienda.dia then Progreso.nuevasMisiones(pp, pp.tienda.dia) end
+	if pp.empleado and pp.sueldoDia ~= pp.tienda.dia then
+		if pp.dinero >= Progreso.SUELDO then
+			pp.dinero = r2(pp.dinero - Progreso.SUELDO); pp.sueldoDia = pp.tienda.dia; self.hoy.gastos += Progreso.SUELDO
+			self.avisar("👷 Le pagaste a Toño su sueldo del día: $" .. Progreso.SUELDO)
+		else
+			pp.empleado = false; self:pintarEmpleado()
+			self.avisar("⚠️ No alcanzó para el sueldo de Toño y se fue. Puedes volver a contratarlo en 🛠️ Construir")
+		end
+	end
 	-- El mercado se mueve cada día (web: round05(market · (0.8 + rng · 0.45)))
 	local p = self.perfil
 	if (p.tienda.diaMercado or 0) < p.tienda.dia then
@@ -919,7 +1137,9 @@ function Tienda:abrir()
 				if self.clientes <= 0 then self:cerrar(); break end
 			elseif siguiente <= 0 then
 				self:nuevoCliente()
-				siguiente = math.random(7, 13)
+				-- web: max(3.5, 9 - nivel) · (0.6 a 1.4) · ambiente (la decoración atrae más clientes)
+				local amb = math.max(0.65, 1 - Progreso.ambiente(self.perfil) * 0.022)
+				siguiente = math.max(3.5, 9 - (self.perfil.nivel or 1)) * (0.6 + math.random() * 0.8) * amb + 2
 			end
 			self:emitir()
 			if self.restante == 30 then self.avisar("⏰ ¡Quedan 30 segundos del día!") end
@@ -1025,7 +1245,16 @@ end
 function Tienda:cerrar()
 	if not self.abierta then return end
 	self.abierta = false
-	local resumen = { cartas = self.hoy.cartas or 0, dia = self.perfil.tienda.dia, ventas = self.hoy.ventas, ingresos = self.hoy.ingresos, sinStock = self.hoy.sinStock, caros = self.hoy.caros, enojados = self.hoy.enojados }
+	-- Las misiones cumplidas se cobran solas al cerrar (web)
+	local ms = self.perfil.misiones
+	if ms then for i, m in ipairs(ms.lista) do if m.hecha and not m.cobrada then Progreso.cobrarMision(self.perfil, i, self.alSubir, self.avisar) end end end
+	local h = self.hoy
+	local res = {}
+	for tipo, n in pairs(h.resenas) do table.insert(res, { txt = Progreso.RESENAS[tipo][2], n = n, estrellas = Progreso.RESENAS[tipo][1] }) end
+	table.sort(res, function(a, b) return a.n > b.n end)
+	local cal, nRes = Progreso.calificacion(self.perfil)
+	local resumen = { cartas = h.cartas or 0, dia = self.perfil.tienda.dia, ventas = h.ventas, ingresos = h.ingresos, gastos = h.gastos, served = h.served, felices = h.felices,
+		sinStock = h.sinStock, caros = h.caros, enojados = h.enojados, xp = h.xp, resenas = res, mejor = h.mejor, calificacion = cal, nResenas = nRes }
 	self.perfil.tienda.dia += 1
 	self.emitirResumen(resumen)
 	self:emitir()

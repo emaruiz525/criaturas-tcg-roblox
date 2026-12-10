@@ -1,0 +1,254 @@
+--!nocheck
+-- Entrega 5: niveles y experiencia, misiones del día, recompensas diarias (racha de 7 días), logros,
+-- sobres de regalo, exclusivo del día, empleado, decoración (ambiente) y calificación de la tienda.
+-- Reglas copiadas de la web: Game.js (addXP, xpNeeded, LOGROS, EXCLUSIVOS, empleado), data/retencion.js,
+-- data/mejoras.js (DECOR, ambiente) y data/cards.js (UNLOCKS). La calificación es nueva (idea de My Trading Card Shop).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Sobres = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild("Sobres"))
+
+local P = {}
+
+local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
+
+-- ===== Niveles =====
+function P.xpNecesaria(l) return 40 + 30 * l + 8 * l * l end -- web: xpNeeded
+P.DESBLOQUEOS = { -- web: UNLOCKS (adaptado a lo que ya existe en Roblox)
+	[2] = "Entregas más rápidas · decoración en 🛠️ Construir",
+	[3] = "Sobre Premium (mejores probabilidades)",
+	[4] = "Gradeo exprés",
+	[5] = "Contratar a Toño, el empleado que surte los estantes",
+	[6] = "Más clientes al mismo tiempo",
+	[7] = "Más decoración para tu tienda",
+	[8] = "Coleccionistas VIP: vienen más seguido y pagan más por tus gradeadas",
+}
+
+-- ===== Misiones (web: retencion.js) =====
+P.MISIONES = {
+	{ id = "packs", txt = "Vende {n} sobres", key = "packs", meta = function(l) return 8 + 2 * l end },
+	{ id = "served", txt = "Atiende a {n} clientes", key = "served", meta = function(l) return 6 + l end },
+	{ id = "exact", txt = "Da el cambio exacto {n} veces", key = "exact", meta = function(l) return 3 + math.floor(l / 2) end },
+	{ id = "income", txt = "Cobra ${n} en ventas", key = "income", meta = function(l) return 60 + 30 * l end },
+	{ id = "abiertos", txt = "Abre {n} sobres para tu colección", key = "abiertos", meta = function(l) return 2 + math.floor(l / 3) end },
+	{ id = "singles", txt = "Vende {n} cartas sueltas en la mesa", key = "singles", meta = function(l) return 2 + math.floor(l / 3) end },
+	{ id = "grade", txt = "Manda a gradear {n} carta", key = "gradeados", meta = function() return 1 end, min = 2 },
+}
+local MISION = {}; for _, m in ipairs(P.MISIONES) do MISION[m.id] = m end
+function P.premioMision(l) return { dinero = 15 + 5 * l, xp = 10 + 3 * l } end
+
+-- ===== Recompensas diarias (web: RACHA; se repite cada 7 días) =====
+P.RACHA = {
+	{ dinero = 25, txt = "$25" }, { origen = 1, txt = "1 sobre Origen" }, { dinero = 50, txt = "$50" }, { origen = 2, txt = "2 sobres Origen" },
+	{ dinero = 80, txt = "$80" }, { premium = 1, txt = "1 sobre Premium" }, { premium = 2, dinero = 100, txt = "2 Premium + $100" },
+}
+
+-- ===== Logros (web: LOGROS, sin duelos ni Card Shows que aún no existen en Roblox) =====
+P.LOGROS = {
+	{ id = "clientes", tit = "Tendero", txt = "Atiende {m} clientes", metas = { 25, 150, 600 }, premio = { 40, 150, 500 }, v = function(p) return p.acum.served or 0 end },
+	{ id = "ventas", tit = "Buen negocio", txt = "Vende ${m} en total", metas = { 500, 5000, 25000 }, premio = { 50, 200, 800 }, v = function(p) return math.floor(p.acum.income or 0) end },
+	{ id = "sobres", tit = "Abridor de sobres", txt = "Abre {m} sobres", metas = { 10, 60, 250 }, premio = { 30, 120, 400 }, v = function(p) return p.sobresAbiertos or 0 end },
+	{ id = "album", tit = "Coleccionista", txt = "Ten {m} cartas distintas del Set Origen", metas = { 30, 120, 206 }, premio = { 60, 250, 1500 }, v = function(p, unicas) return unicas or 0 end },
+	{ id = "exacto", tit = "Cajero estrella", txt = "Cobra {m} veces sin errores", metas = { 20, 120, 500 }, premio = { 30, 120, 400 }, v = function(p) return p.acum.exact or 0 end },
+	{ id = "gradeo", tit = "Ojo de experto", txt = "Manda a gradear {m} cartas", metas = { 1, 10, 40 }, premio = { 25, 120, 450 }, v = function(p) return p.acum.gradeados or 0 end },
+	{ id = "reciclar", tit = "Tienda limpia", txt = "Recicla {m} cajas vacías", metas = { 5, 30, 120 }, premio = { 20, 80, 300 }, v = function(p) return p.acum.cajasTiradas or 0 end },
+}
+P.MEDALLA = { "Bronce", "Plata", "Oro" }
+
+-- ===== Exclusivo del día (web: EXCLUSIVOS) =====
+P.EXCLUSIVOS = {
+	{ id = "premium25", tit = "Caja Premium con 25 % de descuento", tipo = "premium", cajas = 1, n = 10, desc = 0.25, nivel = 3 },
+	{ id = "origen12", tit = "Caja Origen con 12 sobres al precio de 10", tipo = "origen", cajas = 1, n = 12, desc = 1 - 10 / 12 },
+	{ id = "lote3", tit = "3 cajas Origen con 15 % de descuento", tipo = "origen", cajas = 3, n = 10, desc = 0.15 },
+	{ id = "temporada20", tit = "Caja Navideña con 20 % de descuento", tipo = "navidad", cajas = 1, n = 10, desc = 0.2, temporada = true },
+}
+
+-- ===== Decoración (web: DECOR; sin las de la Sala 2, que no existe en Roblox) =====
+P.DECOR = {
+	{ id = "poster_set", nombre = "Póster «Set Origen»", desc = "La portada del set en la pared", costo = 15, nivel = 1, amb = 1 },
+	{ id = "tapete", nombre = "Tapete de bienvenida", desc = "Recibe a tus clientes en la entrada", costo = 30, nivel = 2, amb = 1 },
+	{ id = "plantas", nombre = "Plantas en la entrada", desc = "Dos macetas grandes junto a la puerta", costo = 50, nivel = 2, amb = 1 },
+	{ id = "poster_despertar", nombre = "Póster «Despertar»", desc = "Para presumir las cartas Despertar", costo = 20, nivel = 2, amb = 1 },
+	{ id = "bocina", nombre = "Bocina con música", desc = "Música tranquila en la tienda", costo = 80, nivel = 3, amb = 2 },
+	{ id = "banca", nombre = "Banca para la fila", desc = "Los clientes aguantan más esperando en la caja", costo = 90, nivel = 3, amb = 2 },
+	{ id = "poster_premium", nombre = "Póster «Sobre Premium»", desc = "Anuncia el sobre Premium", costo = 25, nivel = 3, amb = 1 },
+	{ id = "neon", nombre = "Letrero de neón", desc = "Un neón que brilla en el ventanal", costo = 140, nivel = 4, amb = 2 },
+	{ id = "figura", nombre = "Figura gigante de criatura", desc = "Una figura tamaño real de una Mítica", costo = 220, nivel = 5, amb = 3 },
+	{ id = "arcade", nombre = "Máquina de arcade", desc = "A los niños les encanta", costo = 300, nivel = 6, amb = 3 },
+}
+local DECOR = {}; for _, d in ipairs(P.DECOR) do DECOR[d.id] = d end
+P.DECOR_ID = DECOR
+P.SUELDO = 40 -- empleado, por día (web)
+
+function P.asegurar(p)
+	p.nivel = p.nivel or 1; p.xp = p.xp or 0
+	p.acum = p.acum or {}
+	p.logros = p.logros or {}
+	p.racha = p.racha or { ultimo = nil, dias = 0, cobrado = true }
+	p.sobresRegalo = p.sobresRegalo or { origen = 0, premium = 0 }
+	p.decor = p.decor or {}
+	p.resenas = p.resenas or {}
+end
+
+function P.ambiente(p)
+	local a = 0
+	for _, id in ipairs(p.decor or {}) do a += (DECOR[id] and DECOR[id].amb or 0) end
+	return a
+end
+
+-- ===== Experiencia =====
+-- alSubir(nivel, premio, desbloqueo) lo pone init.server para avisar al jugador
+function P.darXP(p, n, alSubir)
+	p.xp += n
+	while p.xp >= P.xpNecesaria(p.nivel) and p.nivel < 40 do
+		p.xp -= P.xpNecesaria(p.nivel); p.nivel += 1
+		local premio = 15 * p.nivel
+		p.dinero = r2(p.dinero + premio)
+		p.sobresRegalo.origen = (p.sobresRegalo.origen or 0) + 1
+		if alSubir then alSubir(p.nivel, premio, P.DESBLOQUEOS[p.nivel]) end
+	end
+end
+
+-- ===== Misiones =====
+function P.nuevasMisiones(p, dia)
+	local pool = {}
+	for _, m in ipairs(P.MISIONES) do if (m.min or 1) <= p.nivel then table.insert(pool, m) end end
+	local lista = {}
+	while #lista < 3 and #pool > 0 do
+		local m = table.remove(pool, math.random(1, #pool))
+		table.insert(lista, { id = m.id, meta = m.meta(p.nivel), hecha = false, cobrada = false })
+	end
+	p.misiones = { dia = dia, lista = lista, bono = false, cont = {} }
+end
+function P.textoMision(m)
+	local d = MISION[m.id]
+	local t = string.gsub(d.txt, "{n}", tostring(m.meta))
+	if m.meta > 1 and string.sub(t, -5) == "carta" then t ..= "s" end
+	return t
+end
+
+-- Suma a un contador (del día y acumulado) y avisa misiones cumplidas
+function P.sumar(p, key, n, avisar)
+	p.acum[key] = (p.acum[key] or 0) + n
+	local ms = p.misiones
+	if not ms then return end
+	ms.cont[key] = (ms.cont[key] or 0) + n
+	for _, m in ipairs(ms.lista) do
+		if not m.hecha and MISION[m.id].key == key and ms.cont[key] >= m.meta then
+			m.hecha = true
+			if avisar then avisar("🎯 ¡Misión cumplida! " .. P.textoMision(m) .. " · cóbrala en 🎯 Misiones") end
+		end
+	end
+end
+
+function P.cobrarMision(p, i, alSubir, avisar)
+	local ms = p.misiones
+	local m = ms and ms.lista[i]
+	if not m or not m.hecha or m.cobrada then return false end
+	local pr = P.premioMision(p.nivel)
+	m.cobrada = true
+	p.dinero = r2(p.dinero + pr.dinero)
+	P.darXP(p, pr.xp, alSubir)
+	local todas = true
+	for _, x in ipairs(ms.lista) do if not x.cobrada then todas = false end end
+	if todas and not ms.bono then
+		ms.bono = true
+		local t = p.nivel >= 3 and "premium" or "origen"
+		p.sobresRegalo[t] = (p.sobresRegalo[t] or 0) + 1
+		if avisar then avisar("🎁 ¡Completaste las 3 misiones! Bono: 1 sobre " .. (t == "premium" and "Premium" or "Origen") .. " de regalo en 📦 Sobres") end
+	end
+	return true, pr
+end
+
+-- ===== Recompensas diarias (días reales, UTC) =====
+local function fecha(t) return string.format("%04d-%02d-%02d", t.year, t.month, t.day) end
+function P.revisarRacha(p)
+	local ahora = os.time()
+	local hoy, ayer = fecha(os.date("!*t", ahora)), fecha(os.date("!*t", ahora - 86400))
+	local r = p.racha
+	if r.ultimo ~= hoy then
+		r.dias = (r.ultimo == ayer) and (r.dias + 1) or 1
+		r.ultimo = hoy; r.cobrado = false
+	end
+	return not r.cobrado
+end
+function P.premioRacha(dias) return P.RACHA[((math.max(1, dias) - 1) % 7) + 1] end
+function P.cobrarRacha(p)
+	local r = p.racha
+	if r.cobrado then return false end
+	local pr = P.premioRacha(r.dias)
+	r.cobrado = true
+	if pr.dinero then p.dinero = r2(p.dinero + pr.dinero) end
+	if pr.origen then p.sobresRegalo.origen += pr.origen end
+	if pr.premium then p.sobresRegalo.premium += pr.premium end
+	return true, pr
+end
+
+-- ===== Logros =====
+local function nivelLogro(L, p, unicas)
+	local v, n = L.v(p, unicas), 0
+	for _, m in ipairs(L.metas) do if v >= m then n += 1 end end
+	return n, v
+end
+function P.listaLogros(p, unicas)
+	local out = {}
+	for _, L in ipairs(P.LOGROS) do
+		local n, v = nivelLogro(L, p, unicas)
+		local k = p.logros[L.id] or 0
+		local sig = L.metas[math.min(3, k + 1)]
+		table.insert(out, { id = L.id, tit = L.tit, txt = string.gsub(L.txt, "{m}", tostring(sig)), valor = v, meta = sig, cobrados = k, alcanzados = n,
+			premio = L.premio[math.min(3, k + 1)], medalla = P.MEDALLA[math.min(3, k + 1)] })
+	end
+	return out
+end
+function P.logrosPorCobrar(p, unicas)
+	local t = 0
+	for _, L in ipairs(P.LOGROS) do local n = nivelLogro(L, p, unicas); t += math.max(0, n - (p.logros[L.id] or 0)) end
+	return t
+end
+function P.cobrarLogro(p, id, unicas, alSubir)
+	for _, L in ipairs(P.LOGROS) do
+		if L.id == id then
+			local n = nivelLogro(L, p, unicas)
+			local k = p.logros[id] or 0
+			if n <= k then return false end
+			p.logros[id] = k + 1
+			p.dinero = r2(p.dinero + L.premio[k + 1])
+			P.darXP(p, 10 + k * 15, alSubir)
+			return true, L.premio[k + 1], L.tit .. " " .. P.MEDALLA[k + 1]
+		end
+	end
+	return false
+end
+
+-- ===== Exclusivo del día =====
+local function temporadaHoy()
+	local hoy = os.date("!*t"); local t = Sobres.temporadaActiva(hoy.month, hoy.day); return t and t.sobre or nil
+end
+function P.exclusivoHoy(p)
+	local ok = {}
+	for _, e in ipairs(P.EXCLUSIVOS) do
+		if (not e.nivel or p.nivel >= e.nivel) and (not e.temporada or temporadaHoy() == e.tipo) then table.insert(ok, e) end
+	end
+	local dia = (p.tienda and p.tienda.dia) or 1
+	local e = ok[(dia % #ok) + 1]
+	local costoSobre = Sobres.datos.sobres[e.tipo].costo
+	return { id = e.id, tit = e.tit, tipo = e.tipo, cajas = e.cajas, n = e.n, costo = r2(costoSobre * e.n * e.cajas * (1 - e.desc)), normal = r2(costoSobre * e.n * e.cajas), comprado = p.exclusivoDia == dia }
+end
+
+-- ===== Calificación de la tienda (reseñas de los clientes, últimas 40) =====
+P.RESENAS = {
+	barato = { 5, "¡Precios geniales!" }, rapido = { 5, "¡Proceso de pago rápido!" }, bien = { 4, "Buena tienda" },
+	coleccion = { 5, "¡Gran vitrina!" }, caro = { 2, "Muy caro" }, sinStock = { 2, "No había lo que buscaba" }, espera = { 1, "Esperé demasiado" },
+}
+function P.resena(p, tipo)
+	local r = P.RESENAS[tipo]; if not r then return end
+	table.insert(p.resenas, { tipo })
+	while #p.resenas > 40 do table.remove(p.resenas, 1) end
+end
+function P.calificacion(p)
+	if #p.resenas == 0 then return nil, 0 end
+	local s = 0
+	for _, r in ipairs(p.resenas) do s += (P.RESENAS[r[1]] and P.RESENAS[r[1]][1] or 3) end
+	return math.floor(s / #p.resenas * 10 + 0.5) / 10, #p.resenas
+end
+
+return P
