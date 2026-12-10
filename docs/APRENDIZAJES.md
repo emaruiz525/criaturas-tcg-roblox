@@ -4,3 +4,4 @@
 - **Studio cerrado al publicar.** Con Creación en equipo prendida y Studio abierto, la API responde «Server is busy». `publicar.py` reintenta; si sigue fallando, pedirle a JL que cierre Studio.
 - **Diagnóstico de arte.** El dueño ve «Arte: X/N hojas cargadas». 0/N = falta el permiso de las imágenes.
 - **Explosiones** solo para rara o mejor (o brillante), igual que la web.
+- **Rojo y posiciones:** en default.project.json la posición de una pieza va como `"CFrame": {"CFrame": {"position": [...], "orientation": [[1,0,0],[0,1,0],[0,0,1]]}}`. Rojo ignora `Position`, y eso dejó el piso base 10 studs más alto y la tienda enterrada.
