@@ -100,6 +100,20 @@ function Sobres.info(clave: string)
 	}
 end
 
+-- Nivel de emoción al revelar (0 normal · 1 rara · 2 épica · 3 leyenda), igual que en la web
+function Sobres.emocion(clave: string): number
+	local i = Sobres.info(clave)
+	local r = i.rareza
+	if r == "trofeo" then return 2 end
+	if r == "navidad" then return 1 end
+	if r == "navidad_rara" then return 2 end
+	if r == "navidad_epica" or r == "navidad_ilustracion" then return 3 end
+	local idx = 0
+	for k, v in ipairs(Rarezas.orden) do if v == r then idx = k - 1 end end
+	local e = if idx >= 5 then 3 elseif idx >= 3 then 2 elseif idx >= 2 then 1 else 0
+	return math.min(3, e + (i.brillante and 1 or 0))
+end
+
 -- ¿Hay una temporada activa en esta fecha? (desde/hasta = {mes, día}, puede cruzar de año)
 function Sobres.temporadaActiva(mes: number, dia: number)
 	for _, t in ipairs(SobresD.temporadas) do

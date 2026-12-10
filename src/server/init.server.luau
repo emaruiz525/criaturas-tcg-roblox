@@ -18,8 +18,12 @@ local function aleatorio() return rng:NextNumber() end
 local ultimaAccion: { [Player]: number } = {}
 
 local function resumen(p)
-	local unicas, total = 0, 0
-	for _, cant in pairs(p.coleccion) do unicas += 1; total += cant end
+	local vistas, unicas, total = {}, 0, 0
+	for clave, cant in pairs(p.coleccion) do
+		total += cant
+		local n = tonumber((string.gsub(clave, "%*", "")))
+		if n and n <= 206 and not vistas[n] then vistas[n] = true; unicas += 1 end
+	end
 	local hoy = os.date("!*t")
 	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
 	return { dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }

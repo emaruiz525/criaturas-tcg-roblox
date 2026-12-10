@@ -31,3 +31,5 @@ revisa(Sobres.temporadaActiva(3, 1) == nil, "1 mar no es temporada")
 local n = 0; for _ in pairs(Sobres.cartas) do n += 1 end
 revisa(n == 251, "251 cartas")
 print(fallos == 0 and "OK: todas las pruebas pasaron" or ("FALLARON " .. fallos))
+assert(Sobres.emocion("1") == 0 and Sobres.emocion("3") == 1, "emoción común/rara")
+print("emoción OK")

@@ -1,20 +1,27 @@
 --!nocheck
--- Cliente de Criaturas TCG: pantalla de prueba para abrir sobres y ver la colección.
+-- Cliente de Criaturas TCG: barra de dinero, botones de sobres y la apertura carta por carta.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local jugador = Players.LocalPlayer
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido:WaitForChild("Sobres"))
+local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Remotos = ReplicatedStorage:WaitForChild("Remotos")
 
 local TOTAL_SET = 206
 local ORO = Color3.fromRGB(255, 210, 61)
 local FONDO = Color3.fromRGB(27, 21, 56)
+local CW, CH = 240, 336 -- carta grande
 
-local function hex(h: string) return Color3.fromHex(string.gsub(h, "#", "")) end
-local function redondo(obj, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 12); c.Parent = obj end
+local function hex(h: string) return Color3.fromHex((string.gsub(h, "#", ""))) end
+local function redondo(obj, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 12); c.Parent = obj; return c end
+local function tw(obj, t, props, estilo, dir)
+	local x = TweenService:Create(obj, TweenInfo.new(t, estilo or Enum.EasingStyle.Quad, dir or Enum.EasingDirection.Out), props)
+	x:Play(); return x
+end
 local function texto(padre, props)
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1; t.Font = Enum.Font.FredokaOne; t.TextColor3 = Color3.new(1, 1, 1); t.TextScaled = true
@@ -22,102 +29,290 @@ local function texto(padre, props)
 	t.Parent = padre
 	return t
 end
+local function boton(padre, props)
+	local b = Instance.new("TextButton")
+	b.Font = Enum.Font.FredokaOne; b.TextScaled = true; b.AutoButtonColor = true; b.TextColor3 = FONDO; b.BackgroundColor3 = ORO
+	for k, v in pairs(props) do b[k] = v end
+	b.Parent = padre; redondo(b, 14)
+	local p = Instance.new("UIPadding"); p.PaddingTop = UDim.new(0, 8); p.PaddingBottom = UDim.new(0, 8); p.PaddingLeft = UDim.new(0, 10); p.PaddingRight = UDim.new(0, 10); p.Parent = b
+	return b
+end
 
+-- Imagen de una carta (recorte de su hoja)
+local function imagenCarta(padre, clave, ancho, alto)
+	local info = Sobres.info(clave)
+	local a = Arte.cartas[info.n]
+	local img = Instance.new("ImageLabel")
+	img.Size = UDim2.new(0, ancho, 0, alto); img.BackgroundTransparency = 1
+	img.Image = Arte.hojas[a[1]]; img.ImageRectOffset = Vector2.new(a[2], a[3]); img.ImageRectSize = Vector2.new(Arte.ancho, Arte.alto)
+	img.ScaleType = Enum.ScaleType.Fit
+	img.Parent = padre
+	if info.brillante then -- brillo holográfico que pasa por la carta
+		local f = Instance.new("Frame"); f.Size = UDim2.fromScale(1, 1); f.BackgroundColor3 = Color3.new(1, 1, 1); f.BackgroundTransparency = 0.55; f.ZIndex = img.ZIndex + 1; f.Parent = img; redondo(f, math.floor(ancho * 0.05))
+		local g = Instance.new("UIGradient")
+		g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 120, 220)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 255, 240)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 240, 120)) })
+		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1), NumberSequenceKeypoint.new(0.5, 0.3), NumberSequenceKeypoint.new(0.55, 1), NumberSequenceKeypoint.new(1, 1) })
+		g.Rotation = 35; g.Offset = Vector2.new(-1, 0); g.Parent = f
+		task.spawn(function()
+			while f.Parent do
+				g.Offset = Vector2.new(-1, 0)
+				tw(g, 1.6, { Offset = Vector2.new(1, 0) }, Enum.EasingStyle.Sine).Completed:Wait()
+				task.wait(0.8)
+			end
+		end)
+	end
+	return img, info
+end
+
+-- ===== Interfaz principal =====
 local gui = Instance.new("ScreenGui")
-gui.Name = "CriaturasTCG"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true
+gui.Name = "CriaturasTCG"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = jugador:WaitForChild("PlayerGui")
-
--- Escala para que todo quepa en celular (diseñado para 900 x 600)
 local escalaGui = Instance.new("UIScale"); escalaGui.Parent = gui
 local function ajustarEscala()
 	local v = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(900, 600)
-	escalaGui.Scale = math.min(1, v.X / 900, v.Y / 600)
+	escalaGui.Scale = math.min(1, v.X / 900, v.Y / 640)
 end
 ajustarEscala()
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustarEscala)
 
--- Barra superior
 local barra = Instance.new("Frame")
 barra.Size = UDim2.new(0, 420, 0, 52); barra.Position = UDim2.new(0.5, -210, 0, 58)
 barra.BackgroundColor3 = FONDO; barra.BackgroundTransparency = 0.1; barra.Parent = gui; redondo(barra, 16)
 local lDinero = texto(barra, { Size = UDim2.new(0.45, 0, 0.7, 0), Position = UDim2.new(0.03, 0, 0.15, 0), TextColor3 = ORO, Text = "$ …", TextXAlignment = Enum.TextXAlignment.Left })
 local lAlbum = texto(barra, { Size = UDim2.new(0.5, 0, 0.6, 0), Position = UDim2.new(0.47, 0, 0.2, 0), Text = "📒 …", TextXAlignment = Enum.TextXAlignment.Right })
-
--- Mensajes
 local aviso = texto(gui, { Size = UDim2.new(0, 420, 0, 34), Position = UDim2.new(0.5, -210, 0, 116), Text = "", TextColor3 = Color3.fromRGB(255, 122, 122), Visible = false })
 
--- Botones de sobres (abajo)
 local fila = Instance.new("Frame")
-fila.Size = UDim2.new(0, 640, 0, 70); fila.Position = UDim2.new(0.5, -320, 1, -96); fila.BackgroundTransparency = 1; fila.Parent = gui
+fila.Size = UDim2.new(0, 660, 0, 70); fila.Position = UDim2.new(0.5, -330, 1, -96); fila.BackgroundTransparency = 1; fila.Parent = gui
 local lista = Instance.new("UIListLayout"); lista.FillDirection = Enum.FillDirection.Horizontal; lista.HorizontalAlignment = Enum.HorizontalAlignment.Center; lista.Padding = UDim.new(0, 12); lista.Parent = fila
-
-local ocupado = false
-local perfil = nil
 
 local function mostrarAviso(msg)
 	aviso.Text = msg; aviso.Visible = true
 	task.delay(2.5, function() if aviso.Text == msg then aviso.Visible = false end end)
 end
-
 local function pintarPerfil(p)
-	perfil = p
 	lDinero.Text = "$ " .. tostring(p.dinero)
 	lAlbum.Text = string.format("📒 %d / %d · Nv %d", p.unicas, TOTAL_SET, p.nivel)
 end
 
--- Pantalla de apertura
+-- ===== Apertura =====
 local capa = Instance.new("Frame")
-capa.Size = UDim2.fromScale(1, 1); capa.BackgroundColor3 = Color3.new(0, 0, 0); capa.BackgroundTransparency = 0.25; capa.Visible = false; capa.ZIndex = 10; capa.Parent = gui
-local mesa = Instance.new("Frame")
-mesa.Size = UDim2.new(0, 860, 0, 300); mesa.Position = UDim2.new(0.5, -430, 0.5, -170); mesa.BackgroundTransparency = 1; mesa.ZIndex = 10; mesa.Parent = capa
-local ml = Instance.new("UIListLayout"); ml.FillDirection = Enum.FillDirection.Horizontal; ml.HorizontalAlignment = Enum.HorizontalAlignment.Center; ml.Padding = UDim.new(0, 14); ml.Parent = mesa
-local cerrar = Instance.new("TextButton")
-cerrar.Size = UDim2.new(0, 260, 0, 54); cerrar.Position = UDim2.new(0.5, -130, 0.5, 160); cerrar.BackgroundColor3 = ORO; cerrar.TextColor3 = FONDO
-cerrar.Font = Enum.Font.FredokaOne; cerrar.TextScaled = true; cerrar.Text = "Guardar en el álbum"; cerrar.ZIndex = 11; cerrar.Parent = capa; redondo(cerrar, 14)
-cerrar.Activated:Connect(function() capa.Visible = false end)
+capa.Size = UDim2.fromScale(1, 1); capa.BackgroundColor3 = Color3.fromRGB(8, 5, 20); capa.BackgroundTransparency = 0.08; capa.Visible = false; capa.ZIndex = 20; capa.Parent = gui
+local escena = Instance.new("Frame") -- área de 900x640 centrada, para que todo escale igual
+escena.Size = UDim2.new(0, 900, 0, 640); escena.Position = UDim2.new(0.5, -450, 0.5, -320); escena.BackgroundTransparency = 1; escena.ZIndex = 20; escena.Parent = capa
+local titulo = texto(escena, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 18), Text = "", ZIndex = 25 })
+local pista = texto(escena, { Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 1, -110), Text = "", ZIndex = 25, TextColor3 = Color3.fromRGB(200, 190, 240) })
+local bSaltar = boton(escena, { Size = UDim2.new(0, 130, 0, 44), Position = UDim2.new(1, -150, 0, 14), Text = "Saltar ⏭", ZIndex = 26, BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+local bAlbum = boton(escena, { Size = UDim2.new(0, 240, 0, 54), Position = UDim2.new(0.5, -120, 1, -78), Text = "📒 Al álbum", ZIndex = 26, Visible = false })
+local lTotal = texto(escena, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 78), Text = "", ZIndex = 25, TextColor3 = ORO, Visible = false })
 
-local function tarjeta(clave, nueva, i)
-	local info = Sobres.info(clave)
-	local t = Instance.new("Frame")
-	t.Size = UDim2.new(0, 150, 0, 220); t.BackgroundColor3 = hex(info.color); t.ZIndex = 11; t.LayoutOrder = i; t.Parent = mesa; redondo(t, 14)
-	local borde = Instance.new("UIStroke"); borde.Thickness = 4; borde.Color = hex(info.brillo); borde.Parent = t
-	texto(t, { Size = UDim2.new(0.9, 0, 0.12, 0), Position = UDim2.new(0.05, 0, 0.05, 0), Text = info.carta.numero or ("#" .. info.n), ZIndex = 12, TextColor3 = Color3.fromRGB(30, 20, 50) })
-	texto(t, { Size = UDim2.new(0.9, 0, 0.3, 0), Position = UDim2.new(0.05, 0, 0.3, 0), Text = info.nombre, ZIndex = 12 })
-	texto(t, { Size = UDim2.new(0.9, 0, 0.12, 0), Position = UDim2.new(0.05, 0, 0.68, 0), Text = info.rarezaNombre, ZIndex = 12, TextColor3 = hex(info.brillo) })
-	if nueva then texto(t, { Size = UDim2.new(0.6, 0, 0.11, 0), Position = UDim2.new(0.2, 0, 0.84, 0), Text = "¡NUEVA!", ZIndex = 12, TextColor3 = ORO }) end
-	local escala = Instance.new("UIScale"); escala.Scale = 0; escala.Parent = t
-	task.delay(0.25 * i, function()
-		TweenService:Create(escala, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-	end)
+local COLORES_EXPLOSION = {
+	rara = { Color3.fromRGB(110, 190, 255), Color3.fromRGB(200, 235, 255) },
+	epica = { Color3.fromRGB(180, 110, 255), Color3.fromRGB(240, 200, 255) },
+	leyenda = { Color3.fromRGB(255, 210, 61), Color3.fromRGB(255, 255, 200) },
+	nav = { Color3.fromRGB(230, 60, 60), Color3.fromRGB(80, 220, 120) },
+	arcoiris = { Color3.fromRGB(255, 90, 90), Color3.fromRGB(255, 210, 61), Color3.fromRGB(80, 220, 120), Color3.fromRGB(110, 190, 255), Color3.fromRGB(180, 110, 255) },
+}
+local function sabor(info, e)
+	if info.rareza == "navidad_ilustracion" then return "arcoiris" end
+	if string.sub(info.rareza, 1, 7) == "navidad" and e >= 1 then return "nav" end
+	return ({ "rara", "epica", "leyenda" })[e]
 end
 
+-- Explosión: destello, rayos girando y chispas que salen disparadas
+local function explotar(nombre, e)
+	local cols = COLORES_EXPLOSION[nombre]; if not cols then return end
+	local centro = UDim2.new(0.5, 0, 0.5, -10)
+	local flash = Instance.new("Frame"); flash.Size = UDim2.fromScale(1, 1); flash.BackgroundColor3 = cols[#cols]; flash.BackgroundTransparency = 0.2; flash.ZIndex = 24; flash.Parent = capa
+	tw(flash, 0.5, { BackgroundTransparency = 1 }).Completed:Connect(function() flash:Destroy() end)
+	local rayos = Instance.new("Frame"); rayos.Size = UDim2.new(0, 10, 0, 10); rayos.Position = centro; rayos.AnchorPoint = Vector2.new(0.5, 0.5); rayos.BackgroundTransparency = 1; rayos.ZIndex = 21; rayos.Parent = escena
+	for i = 1, 8 + e * 2 do
+		local r = Instance.new("Frame"); r.AnchorPoint = Vector2.new(0.5, 1); r.Position = UDim2.fromScale(0.5, 0.5); r.Size = UDim2.new(0, 26, 0, 380)
+		r.Rotation = i * 360 / (8 + e * 2); r.BackgroundColor3 = cols[(i % #cols) + 1]; r.BackgroundTransparency = 0.55; r.BorderSizePixel = 0; r.ZIndex = 21; r.Parent = rayos
+		local g = Instance.new("UIGradient"); g.Rotation = 90; g.Transparency = NumberSequence.new(1, 0); g.Parent = r
+		-- el rayo crece desde el centro
+		local pivote = r; pivote.Size = UDim2.new(0, 26, 0, 0); tw(pivote, 0.4, { Size = UDim2.new(0, 26, 0, 380 + e * 40) }, Enum.EasingStyle.Back)
+	end
+	task.spawn(function()
+		local t0 = os.clock()
+		while rayos.Parent and os.clock() - t0 < 2.4 do rayos.Rotation += 1.2; task.wait() end
+		for _, r in ipairs(rayos:GetChildren()) do tw(r, 0.4, { BackgroundTransparency = 1 }) end
+		task.wait(0.45); rayos:Destroy()
+	end)
+	for i = 1, 18 + e * 10 do
+		local c = Instance.new("Frame"); c.AnchorPoint = Vector2.new(0.5, 0.5); c.Position = centro; c.Size = UDim2.new(0, math.random(6, 14), 0, math.random(6, 14))
+		c.BackgroundColor3 = cols[math.random(1, #cols)]; c.Rotation = math.random(0, 90); c.BorderSizePixel = 0; c.ZIndex = 26; c.Parent = escena
+		local ang, dist = math.random() * math.pi * 2, math.random(180, 420)
+		tw(c, 0.9 + math.random() * 0.4, { Position = centro + UDim2.new(0, math.cos(ang) * dist, 0, math.sin(ang) * dist), Rotation = c.Rotation + 360, BackgroundTransparency = 1 }, Enum.EasingStyle.Quart).Completed:Connect(function() c:Destroy() end)
+	end
+end
+
+local function limpiar()
+	for _, h in ipairs(escena:GetChildren()) do
+		if h:GetAttribute("temporal") then h:Destroy() end
+	end
+end
+
+local abriendo = false
+local function apertura(sobreId, cartas, nuevas)
+	limpiar(); abriendo = true
+	capa.Visible = true; bAlbum.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
+	local def = Sobres.datos.sobres[sobreId]
+	-- la más rara al final, para que haya suspenso
+	local orden = {}
+	for i, k in ipairs(cartas) do
+		local info = Sobres.info(k)
+		table.insert(orden, { clave = k, nueva = nuevas[i], e = Sobres.emocion(k), valor = info.valor, info = info })
+	end
+	table.sort(orden, function(a, b) if a.e ~= b.e then return a.e < b.e end return a.valor < b.valor end)
+
+	local fase = "sobre"
+	local saltar = false
+
+	-- 1) El sobre: tócalo para abrirlo
+	titulo.Text = def.nombre; pista.Text = "Toca el sobre para abrirlo ✂️"
+	local sobre = Instance.new("TextButton"); sobre:SetAttribute("temporal", true)
+	sobre.AnchorPoint = Vector2.new(0.5, 0.5); sobre.Position = UDim2.new(0.5, 0, 0.5, -10); sobre.Size = UDim2.new(0, 220, 0, 320)
+	sobre.BackgroundColor3 = hex(def.color); sobre.Text = ""; sobre.AutoButtonColor = false; sobre.ZIndex = 22; sobre.Parent = escena; redondo(sobre, 16)
+	local bs = Instance.new("UIStroke"); bs.Thickness = 5; bs.Color = Color3.new(1, 1, 1); bs.Transparency = 0.4; bs.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; bs.Parent = sobre
+	local gs = Instance.new("UIGradient"); gs.Rotation = 90; gs.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(120, 120, 140)); gs.Parent = sobre
+	texto(sobre, { Size = UDim2.new(0.85, 0, 0.16, 0), Position = UDim2.new(0.075, 0, 0.12, 0), Text = "CRIATURAS TCG", ZIndex = 23 })
+	texto(sobre, { Size = UDim2.new(0.8, 0, 0.22, 0), Position = UDim2.new(0.1, 0, 0.4, 0), Text = def.corto, ZIndex = 23, TextColor3 = ORO })
+	texto(sobre, { Size = UDim2.new(0.8, 0, 0.1, 0), Position = UDim2.new(0.1, 0, 0.78, 0), Text = "5 cartas", ZIndex = 23 })
+	local es = Instance.new("UIScale"); es.Scale = 0.6; es.Parent = sobre
+	tw(es, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
+
+	local abierto = Instance.new("BindableEvent")
+	local function abrirSobre()
+		if fase ~= "sobre" then return end
+		fase = "rasgando"
+		for _ = 1, 4 do
+			tw(sobre, 0.05, { Rotation = 4 }); task.wait(0.05)
+			tw(sobre, 0.05, { Rotation = -4 }); task.wait(0.05)
+		end
+		tw(sobre, 0.3, { Position = UDim2.new(0.5, 0, 1.4, 0), Rotation = 20 }, Enum.EasingStyle.Back, Enum.EasingDirection.In)
+		task.wait(0.25); sobre:Destroy(); abierto:Fire()
+	end
+	sobre.Activated:Connect(abrirSobre)
+	bSaltar.Activated:Once(function() saltar = true; if fase == "sobre" then sobre:Destroy(); abierto:Fire() end end)
+	abierto.Event:Wait()
+	fase = "mazo"
+
+	-- 2) El mazo: cada carta se voltea; desliza o toca para pasar a la siguiente
+	local function mostrarResumen()
+		fase = "resumen"; bSaltar.Visible = false; limpiar()
+		titulo.Text = "¡Esto te salió!"; pista.Text = ""
+		local total = 0
+		local cont = Instance.new("Frame"); cont:SetAttribute("temporal", true)
+		cont.Size = UDim2.new(0, 860, 0, 260); cont.Position = UDim2.new(0.5, -430, 0, 140); cont.BackgroundTransparency = 1; cont.ZIndex = 22; cont.Parent = escena
+		local l = Instance.new("UIListLayout"); l.FillDirection = Enum.FillDirection.Horizontal; l.HorizontalAlignment = Enum.HorizontalAlignment.Center; l.Padding = UDim.new(0, 12); l.Parent = cont
+		for i, o in ipairs(orden) do
+			total += o.valor
+			local marco = Instance.new("Frame"); marco.Size = UDim2.new(0, 160, 0, 224); marco.BackgroundTransparency = 1; marco.LayoutOrder = i; marco.ZIndex = 22; marco.Parent = cont
+			local img = imagenCarta(marco, o.clave, 160, 224); img.ZIndex = 22
+			if o.nueva then
+				local s = texto(marco, { Size = UDim2.new(0, 90, 0, 26), Position = UDim2.new(0.5, -45, 1, 4), Text = "¡NUEVA!", ZIndex = 24, TextColor3 = FONDO, BackgroundTransparency = 0, BackgroundColor3 = ORO })
+				redondo(s, 8)
+			end
+			local sc = Instance.new("UIScale"); sc.Scale = 0; sc.Parent = marco
+			task.delay(0.08 * i, function() tw(sc, 0.3, { Scale = 1 }, Enum.EasingStyle.Back) end)
+		end
+		lTotal.Text = string.format("Valor del sobre: $%.2f", total); lTotal.Position = UDim2.new(0, 0, 0, 420); lTotal.Visible = true
+		bAlbum.Visible = true
+	end
+
+	for idx, o in ipairs(orden) do
+		if saltar then break end
+		titulo.Text = string.format("%d / %d", idx, #orden)
+		pista.Text = idx < #orden and "Toca o desliza para la siguiente ➜" or "Toca para ver el resumen"
+		local carta = Instance.new("ImageButton"); carta:SetAttribute("temporal", true)
+		carta.AnchorPoint = Vector2.new(0.5, 0.5); carta.Position = UDim2.new(0.5, 0, 0.5, -10); carta.Size = UDim2.new(0, CW, 0, CH)
+		carta.BackgroundTransparency = 1; carta.ImageTransparency = 1; carta.AutoButtonColor = false; carta.ZIndex = 22; carta.Parent = escena
+		-- reverso
+		local reverso = Instance.new("Frame"); reverso.Size = UDim2.fromScale(1, 1); reverso.BackgroundColor3 = Color3.fromRGB(46, 30, 96); reverso.ZIndex = 23; reverso.Parent = carta; redondo(reverso, 14)
+		local rs = Instance.new("UIStroke"); rs.Thickness = 5; rs.Color = ORO; rs.Parent = reverso
+		texto(reverso, { Size = UDim2.new(0.8, 0, 0.18, 0), Position = UDim2.new(0.1, 0, 0.41, 0), Text = "✦ CRIATURAS ✦", ZIndex = 24, TextColor3 = ORO })
+		local escala = Instance.new("UIScale"); escala.Scale = 0.85; escala.Parent = carta
+		tw(escala, 0.2, { Scale = 1 })
+		task.wait(0.15)
+		-- suspenso para las raras: tiembla y brilla antes de voltearse
+		if o.e >= 1 and not saltar then
+			local col = (COLORES_EXPLOSION[sabor(o.info, o.e)] or { ORO })[1]
+			rs.Color = col
+			local t0 = os.clock()
+			while os.clock() - t0 < 0.55 + o.e * 0.25 and not saltar do
+				carta.Rotation = math.random(-3, 3); rs.Thickness = 5 + math.random() * 6
+				task.wait(0.04)
+			end
+			carta.Rotation = 0
+		end
+		-- voltear: se cierra de lado y abre mostrando la cara
+		tw(carta, 0.12, { Size = UDim2.new(0, 4, 0, CH) }).Completed:Wait()
+		reverso:Destroy()
+		local img = imagenCarta(carta, o.clave, CW, CH); img.ZIndex = 23
+		tw(carta, 0.16, { Size = UDim2.new(0, CW, 0, CH) }, Enum.EasingStyle.Back)
+		if o.e >= 1 then explotar(sabor(o.info, o.e), o.e) end
+		if o.nueva then
+			local s = texto(carta, { Size = UDim2.new(0, 110, 0, 30), Position = UDim2.new(0.5, -55, 0, -38), Text = "¡NUEVA!", ZIndex = 25, TextColor3 = FONDO, BackgroundTransparency = 0, BackgroundColor3 = ORO })
+			redondo(s, 8)
+		end
+		local nombre = texto(escena, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.5, CH / 2 + 4), Text = o.info.nombre .. " · " .. o.info.rarezaNombre, ZIndex = 25, TextColor3 = hex(o.info.brillo) })
+		nombre:SetAttribute("temporal", true)
+		-- esperar toque o deslizamiento
+		local siguiente = Instance.new("BindableEvent")
+		local inicioX, direccion = nil, 1
+		local c1 = carta.InputBegan:Connect(function(inp)
+			if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then inicioX = inp.Position.X end
+		end)
+		local c2 = UserInputService.InputEnded:Connect(function(inp)
+			if inicioX and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+				direccion = (inp.Position.X - inicioX) < -20 and -1 or 1
+				inicioX = nil; siguiente:Fire()
+			end
+		end)
+		local c3 = bSaltar.Activated:Connect(function() saltar = true; siguiente:Fire() end)
+		siguiente.Event:Wait()
+		c1:Disconnect(); c2:Disconnect(); c3:Disconnect()
+		nombre:Destroy()
+		tw(carta, 0.25, { Position = UDim2.new(0.5 + direccion * 0.9, 0, 0.5, -10), Rotation = direccion * 25 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		task.wait(0.2); carta:Destroy()
+	end
+	mostrarResumen()
+end
+bAlbum.Activated:Connect(function() capa.Visible = false; limpiar(); abriendo = false end)
+
+local ocupado = false
 local function abrir(sobreId)
-	if ocupado then return end
+	if ocupado or abriendo then return end
 	ocupado = true
 	local res = Remotos.ComprarYAbrir:InvokeServer(sobreId)
 	ocupado = false
 	if not res or not res.ok then mostrarAviso(res and res.error or "Algo falló, intenta de nuevo"); return end
 	pintarPerfil(res.perfil)
-	for _, h in ipairs(mesa:GetChildren()) do if h:IsA("Frame") then h:Destroy() end end
-	for i, k in ipairs(res.cartas) do tarjeta(k, res.nuevas[i], i) end
-	capa.Visible = true
+	task.spawn(apertura, sobreId, res.cartas, res.nuevas)
 end
 
-local function boton(sobreId)
+local function botonSobre(sobreId)
 	local d = Sobres.datos.sobres[sobreId]
-	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0, 200, 1, 0); b.BackgroundColor3 = hex(d.color); b.TextColor3 = Color3.new(1, 1, 1)
-	b.Font = Enum.Font.FredokaOne; b.TextScaled = true; b.Text = "Abrir " .. d.corto .. " · $" .. d.costo; b.Parent = fila; redondo(b, 14)
-	local p = Instance.new("UIPadding"); p.PaddingLeft = UDim.new(0, 10); p.PaddingRight = UDim.new(0, 10); p.PaddingTop = UDim.new(0, 8); p.PaddingBottom = UDim.new(0, 8); p.Parent = b
+	local b = boton(fila, { Size = UDim2.new(0, 200, 1, 0), BackgroundColor3 = hex(d.color), TextColor3 = Color3.new(1, 1, 1), Text = "Abrir " .. d.corto .. " · $" .. d.costo })
 	b.Activated:Connect(function() abrir(sobreId) end)
 end
+
+-- Precarga de las hojas de cartas para que la primera apertura no salga en blanco
+task.spawn(function()
+	local ContentProvider = game:GetService("ContentProvider")
+	local lista = {}
+	for _, id in pairs(Arte.hojas) do table.insert(lista, id) end
+	pcall(function() ContentProvider:PreloadAsync(lista) end)
+end)
 
 local p = Remotos.ObtenerPerfil:InvokeServer()
 if p then
 	pintarPerfil(p)
-	boton("origen")
-	if p.temporada then boton(p.temporada) end
-	boton("premium")
+	botonSobre("origen")
+	if p.temporada then botonSobre(p.temporada) end
+	botonSobre("premium")
 else
 	mostrarAviso("No se pudo cargar tu partida")
 end
