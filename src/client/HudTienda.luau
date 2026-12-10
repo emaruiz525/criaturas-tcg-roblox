@@ -31,13 +31,17 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 	Remotos.Aviso.OnClientEvent:Connect(aviso)
 
 	-- Pedidos y precios (web: teléfono → Pedidos y Precios)
-	capaPed = Instance.new("Frame"); capaPed.Size = UDim2.new(0, 470, 0, 362); capaPed.Position = UDim2.new(0.5, -235, 0.5, -170); capaPed.BackgroundColor3 = FONDO; capaPed.Visible = false; capaPed.ZIndex = 20; capaPed.Parent = gui; redondo(capaPed, 18)
-	texto(capaPed, { Size = UDim2.new(1, -60, 0, 34), Position = UDim2.new(0, 16, 0, 10), Text = "🏪 Tienda · pedidos y precios", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
-	texto(capaPed, { Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 16, 0, 44), Text = "Si cobras más que el mercado, algunos clientes se van sin comprar", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
+	-- Menú TIENDA con pestañas Pedido / Precios (como My Trading Card Shop)
+	capaPed = Instance.new("Frame"); capaPed.Size = UDim2.new(0, 480, 0, 410); capaPed.Position = UDim2.new(0.5, -240, 0.5, -195); capaPed.BackgroundColor3 = FONDO; capaPed.Visible = false; capaPed.ZIndex = 20; capaPed.Parent = gui; redondo(capaPed, 18)
+	texto(capaPed, { Size = UDim2.new(1, -60, 0, 32), Position = UDim2.new(0, 16, 0, 10), Text = "🏪 Tienda", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
 	local bCerrarPed = Instance.new("TextButton"); bCerrarPed.Size = UDim2.new(0, 36, 0, 36); bCerrarPed.Position = UDim2.new(1, -46, 0, 8); bCerrarPed.Text = "X"; bCerrarPed.TextScaled = true; bCerrarPed.Font = Enum.Font.FredokaOne; bCerrarPed.BackgroundTransparency = 1; bCerrarPed.TextColor3 = Color3.new(1, 1, 1); bCerrarPed.ZIndex = 21; bCerrarPed.Parent = capaPed
 	bCerrarPed.Activated:Connect(function() capaPed.Visible = false end)
-	local lInv = texto(capaPed, { Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 16, 0, 66), Text = "", TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
-	local filas = Instance.new("Frame"); filas.Size = UDim2.new(1, -24, 1, -104); filas.Position = UDim2.new(0, 12, 0, 96); filas.BackgroundTransparency = 1; filas.ZIndex = 21; filas.Parent = capaPed
+	local pestana = "pedido"
+	local ultimaFirma = ""
+	local bPed = boton(capaPed, { Size = UDim2.new(0, 130, 0, 36), Position = UDim2.new(0, 16, 0, 48), Text = "📦 Pedido", ZIndex = 21 })
+	local bPre = boton(capaPed, { Size = UDim2.new(0, 130, 0, 36), Position = UDim2.new(0, 152, 0, 48), Text = "🏷️ Precios", ZIndex = 21 })
+	local lInv = texto(capaPed, { Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 16, 0, 92), Text = "", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
+	local filas = Instance.new("Frame"); filas.Size = UDim2.new(1, -24, 1, -126); filas.Position = UDim2.new(0, 12, 0, 116); filas.BackgroundTransparency = 1; filas.ZIndex = 21; filas.Parent = capaPed
 	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 8); lay.Parent = filas
 	local function color(h) h = string.gsub(h or "#ff7a3d", "#", ""); return Color3.fromRGB(tonumber(string.sub(h, 1, 2), 16), tonumber(string.sub(h, 3, 4), 16), tonumber(string.sub(h, 5, 6), 16)) end
 	local function demanda(precio, mercado)
@@ -47,48 +51,71 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		if r <= 1.5 then return "😬 1 de cada 3 compra", Color3.fromRGB(255, 160, 80) end
 		return "❌ casi nadie compra", Color3.fromRGB(255, 122, 122)
 	end
+	local function pintarPestanas()
+		bPed.BackgroundColor3 = pestana == "pedido" and ORO or Color3.fromRGB(60, 48, 110); bPed.TextColor3 = pestana == "pedido" and FONDO or Color3.new(1, 1, 1)
+		bPre.BackgroundColor3 = pestana == "precios" and ORO or Color3.fromRGB(60, 48, 110); bPre.TextColor3 = pestana == "precios" and FONDO or Color3.new(1, 1, 1)
+	end
 	local ocupado = false
-	local ultimaFirma = ""
-	pintarPedidos = function(t)
+	local cantidades = {}
+	pintarPedidos = function(t, forzar)
 		if not capaPed.Visible or not t.tipos then return end
-		local partes = {}
-		for i, e in ipairs(t.estantes or {}) do table.insert(partes, e.nombre and e.n > 0 and (e.nombre .. " " .. e.n .. "/" .. (t.capacidad or 16)) or "vacío") end
-		local cj = string.format("📦 %d en entregas", t.cajasPiso or 0)
-		if (t.enCamino or 0) > 0 then cj ..= string.format(" · %d en camino", t.enCamino) end
-		if t.mano then cj ..= string.format(" · cargas %s %d", t.mano.nombre, t.mano.n) end
-		lInv.Text = "🗄️ " .. table.concat(partes, " · ") .. "   " .. cj
-		local firma = ""
-		for _, ti in ipairs(t.tipos) do firma ..= ti.id .. ti.precio .. "/" .. ti.mercado .. tostring(ti.ok) .. ";" end
-		if firma == ultimaFirma and #filas:GetChildren() > 1 then return end
+		pintarPestanas()
+		if pestana == "pedido" then
+			local partes = {}
+			for _, e in ipairs(t.estantes or {}) do table.insert(partes, e.nombre and e.n > 0 and (e.nombre .. " " .. e.n) or "vacío") end
+			local cj = string.format("📦 %d afuera", t.cajasPiso or 0)
+			if (t.enCamino or 0) > 0 then cj ..= string.format(" · %d en camino", t.enCamino) end
+			if t.mano then cj ..= string.format(" · cargas %s %d", t.mano.nombre, t.mano.n) end
+			lInv.Text = "🗄️ " .. table.concat(partes, " · ") .. "   " .. cj
+		else
+			lInv.Text = "Si cobras más que el mercado, algunos clientes se van sin comprar"
+		end
+		local firma = pestana .. (t.espacio or 0) .. "|" .. math.floor(t.dinero or 0)
+		for _, ti in ipairs(t.tipos) do firma ..= ti.id .. ti.precio .. "/" .. ti.mercado .. tostring(ti.ok) .. (cantidades[ti.id] or 1) .. ";" end
+		if not forzar and firma == ultimaFirma and #filas:GetChildren() > 1 then return end
 		ultimaFirma = firma
 		for _, h in ipairs(filas:GetChildren()) do if h:IsA("Frame") then h:Destroy() end end
 		for _, ti in ipairs(t.tipos) do
 			local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 74); f.BackgroundColor3 = Color3.fromRGB(46, 36, 92); f.ZIndex = 21; f.Parent = filas; redondo(f, 12)
 			local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 8, 1, -16); cinta.Position = UDim2.new(0, 8, 0, 8); cinta.BackgroundColor3 = color(ti.color); cinta.ZIndex = 22; cinta.Parent = f; redondo(cinta, 4)
 			texto(f, { Size = UDim2.new(0, 150, 0, 26), Position = UDim2.new(0, 24, 0, 8), Text = "Sobre " .. ti.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 })
-			texto(f, { Size = UDim2.new(0, 150, 0, 18), Position = UDim2.new(0, 24, 0, 36), Text = "Mercado: $" .. fmt(ti.mercado), TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 })
 			if not ti.ok then
+				texto(f, { Size = UDim2.new(0, 150, 0, 18), Position = UDim2.new(0, 24, 0, 38), Text = "Mercado: $" .. fmt(ti.mercado), TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 })
 				texto(f, { Size = UDim2.new(0, 220, 0, 30), Position = UDim2.new(1, -232, 0.5, -15), Text = "🔒 " .. (ti.motivo or "Bloqueado"), TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 22 })
+			elseif pestana == "pedido" then
+				local maxC = math.max(1, t.espacio or 1)
+				local cant = math.clamp(cantidades[ti.id] or 1, 1, maxC)
+				texto(f, { Size = UDim2.new(0, 160, 0, 18), Position = UDim2.new(0, 24, 0, 38), Text = string.format("Caja de 10 · $%s", fmt(ti.costoCaja)), TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 })
+				local menos = boton(f, { Size = UDim2.new(0, 36, 0, 36), Position = UDim2.new(0, 176, 0.5, -18), Text = "-", ZIndex = 22 })
+				texto(f, { Size = UDim2.new(0, 40, 0, 28), Position = UDim2.new(0, 214, 0.5, -14), Text = tostring(cant), TextColor3 = ORO, ZIndex = 22 })
+				local mas = boton(f, { Size = UDim2.new(0, 36, 0, 36), Position = UDim2.new(0, 256, 0.5, -18), Text = "+", ZIndex = 22 })
+				local sinLugar = (t.espacio or 0) <= 0
+				local comprar = boton(f, { Size = UDim2.new(0, 130, 0, 50), Position = UDim2.new(1, -138, 0.5, -25), ZIndex = 22,
+					Text = sinLugar and "Plataforma llena" or ("Comprar\n$" .. fmt(ti.costoCaja * cant)), BackgroundColor3 = sinLugar and Color3.fromRGB(90, 80, 120) or Color3.fromRGB(61, 220, 151) })
+				menos.Activated:Connect(function() cantidades[ti.id] = math.max(1, cant - 1); pintarPedidos(estadoActual, true) end)
+				mas.Activated:Connect(function() cantidades[ti.id] = math.min(maxC, cant + 1); pintarPedidos(estadoActual, true) end)
+				comprar.Activated:Connect(function()
+					if ocupado or sinLugar then return end
+					ocupado = true
+					local r = Remotos.PedirCaja:InvokeServer(ti.id, cant)
+					ocupado = false
+					if r and not r.ok and r.error then aviso("⚠️ " .. r.error) else cantidades[ti.id] = 1 end
+				end)
 			else
 				local dtx, dcol = demanda(ti.precio, ti.mercado)
+				texto(f, { Size = UDim2.new(0, 150, 0, 18), Position = UDim2.new(0, 24, 0, 36), Text = "Mercado: $" .. fmt(ti.mercado), TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 })
 				texto(f, { Size = UDim2.new(0, 150, 0, 14), Position = UDim2.new(0, 24, 0, 56), Text = dtx, TextColor3 = dcol, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 22 })
-				local menos = boton(f, { Size = UDim2.new(0, 38, 0, 38), Position = UDim2.new(0, 176, 0.5, -19), Text = "-", ZIndex = 22 })
-				texto(f, { Size = UDim2.new(0, 64, 0, 30), Position = UDim2.new(0, 216, 0.5, -15), Text = "$" .. fmt(ti.precio), TextColor3 = ORO, ZIndex = 22 })
-				local mas = boton(f, { Size = UDim2.new(0, 38, 0, 38), Position = UDim2.new(0, 282, 0.5, -19), Text = "+", ZIndex = 22 })
-				local pedir = boton(f, { Size = UDim2.new(0, 112, 0, 50), Position = UDim2.new(1, -120, 0.5, -25), Text = "Pedir caja\n$" .. fmt(ti.costoCaja), BackgroundColor3 = Color3.fromRGB(196, 150, 95), ZIndex = 22 })
+				local menos = boton(f, { Size = UDim2.new(0, 40, 0, 40), Position = UDim2.new(1, -212, 0.5, -20), Text = "-", ZIndex = 22 })
+				texto(f, { Size = UDim2.new(0, 80, 0, 30), Position = UDim2.new(1, -168, 0.5, -15), Text = "$" .. fmt(ti.precio), TextColor3 = ORO, ZIndex = 22 })
+				local mas = boton(f, { Size = UDim2.new(0, 40, 0, 40), Position = UDim2.new(1, -84, 0.5, -20), Text = "+", ZIndex = 22 })
 				local function precio(d) if ocupado then return end ocupado = true; Remotos.Precio:InvokeServer(ti.id, d); ocupado = false end
 				menos.Activated:Connect(function() precio(-0.5) end)
 				mas.Activated:Connect(function() precio(0.5) end)
-				pedir.Activated:Connect(function()
-					if ocupado then return end
-					ocupado = true
-					local r = Remotos.PedirCaja:InvokeServer(ti.id)
-					ocupado = false
-					if r and not r.ok and r.error then aviso("⚠️ " .. r.error) end
-				end)
 			end
 		end
 	end
+	bPed.Activated:Connect(function() pestana = "pedido"; if estadoActual then pintarPedidos(estadoActual, true) end end)
+	bPre.Activated:Connect(function() pestana = "precios"; if estadoActual then pintarPedidos(estadoActual, true) end end)
 
 	-- Tutorial del primer día: una frase arriba que cambia según lo que ya hiciste
 	local tutorialListo = perfil and perfil.tutorial
@@ -110,7 +137,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		elseif t.abierta and t.fila > 0 then msg = "👉 Un cliente espera: ve a la caja registradora y cobra"
 		elseif t.abierta then msg = "👉 Espera a tus clientes… o abre un sobre en 📦 Sobres"
 		elseif hayStock then msg = "👉 Toca ABRIR TIENDA arriba para recibir clientes"
-		elseif (t.cajasPiso or 0) > 0 then msg = "👉 Ve a la zona amarilla de ENTREGAS y carga la caja"
+		elseif (t.cajasPiso or 0) > 0 then msg = "👉 Sal a la plataforma de ENTREGA y carga la caja"
 		elseif (t.enCamino or 0) > 0 then msg = "🚚 Tu caja viene en camino…"
 		else msg = "👉 Toca 🏪 Tienda y pide una caja de sobres" end
 		ui.pista(msg, terminarTutorial)
@@ -138,7 +165,11 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		pintarPedidos(t)
 		pasoTutorial(t)
 	end
-	Remotos.Estado.OnClientEvent:Connect(function(p) if p.nivel then perfil = perfil or {}; perfil.nivel = p.nivel end pintarPerfil(p); pintar(p.tienda) end)
+	Remotos.Estado.OnClientEvent:Connect(function(p)
+		if p.nivel then perfil = perfil or {}; perfil.nivel = p.nivel end
+		if p.tienda then p.tienda.dinero = p.dinero end
+		pintarPerfil(p); pintar(p.tienda)
+	end)
 
 	-- Resumen al cerrar el día
 	local capa = Instance.new("Frame"); capa.Size = UDim2.fromScale(1, 1); capa.BackgroundColor3 = Color3.new(0, 0, 0); capa.BackgroundTransparency = 0.35; capa.Visible = false; capa.ZIndex = 30; capa.Parent = gui

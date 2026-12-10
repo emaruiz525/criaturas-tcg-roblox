@@ -77,8 +77,9 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 <div class="wrap">
 <aside>
   <h1>Criaturas TCG <span>en Roblox</span></h1>
-  <small>Roadmap de construcción · actualizado el 9 de diciembre de 2026</small>
+  <small>Roadmap de construcción · actualizado el 10 de diciembre de 2026</small>
   <a href="#resumen">📌 Resumen</a>
+  <a href="#pendientes">✅ Pruebas pendientes</a>
   <a href="#pruebas">🧪 Cómo vamos a probar</a>
   <a href="#entregas">📦 Las entregas</a>
   <a href="#gantt">📅 Calendario</a>
@@ -98,6 +99,13 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
     <div class="kpi"><b>15–20 min</b><span>lo que te toma probar cada entrega</span></div>
   </div>
   <p class="sub">Las fechas son un estimado. Entre el 24 de diciembre y el 1 de enero las pruebas pueden ir más lentas.</p>
+</section>
+
+<section id="pendientes">
+  <h2>🧪 Pruebas pendientes</h2>
+  <p class="sub">Todo lo que falta probar de las entregas en curso. Toca una prueba para marcarla como hecha; se guarda en este navegador.</p>
+  <div id="pend"></div>
+  <div class="btns"><button id="copiaPend">📋 Copiar todo lo pendiente</button></div>
 </section>
 
 <section id="pruebas">
@@ -180,19 +188,19 @@ const E=[
  listo:'Probado el 9 de diciembre: el álbum, los filtros, la carta en grande y la mesa con sus 3 precios funcionan. Algunas cartas cargan borrosas un instante (Roblox baja primero una versión ligera). Faltan: gradear, el regreso de la gradeada, la vitrina y un cambio con $0.50.'},
 {n:'3.5',t:'La tienda como en la web',f:'10 dic · en prueba',e:'ahora',ok:[0,2,8],
  inc:['Precio de cada sobre con − y + de $0.50; el mercado cambia cada día. Si cobras más que el mercado, el cliente se puede ir (mismas probabilidades que la web)','3 estantes de 16 sobres, cada uno con su tipo: Origen, Navideño (en temporada) y Premium (nivel 3)','Pedidos por tipo de sobre; el repartidor entra caminando con la caja y la deja en la zona amarilla','La caja en los brazos: la cargas, mantienes presionado en el estante y acomodas sobre por sobre','Caja vacía al contenedor verde ♻️; si aún tiene sobres, la puedes dejar en la zona de entregas','Clientes más bonitos: ropa, peinados, gorras, lentes y collares del catálogo de Roblox, distintos tonos de piel y niños','Clientes y repartidor caminan con animación','Resumen del día con cuántos se fueron porque les pareció caro'],
- pr:['En 📦 Pedidos y precios: pedir una caja de Origen y otra de Navideño','Ver al repartidor entrar caminando con la caja y dejarla en la zona amarilla','Cargar una caja: se ve en tus brazos con cuántos sobres trae','Mantener presionado en un estante: los sobres se acomodan uno por uno','Tener un estante de Origen y otro de Navideño a la vez','Tirar la caja vacía en el contenedor verde','Subir el precio a más del doble del mercado: casi todos se van diciendo que está caro','Bajarlo a menos del mercado: algunos se llevan un sobre de más','Los clientes se ven variados y bonitos, y mueven las piernas al caminar','Al cerrar el día, el resumen dice cuántos se fueron por caro'],
+ pr:['En 📦 Pedidos y precios: pedir una caja de Origen y otra de Navideño','Ver al repartidor llegar con la caja y dejarla en la plataforma de entregas','Cargar una caja: se ve en tus brazos con cuántos sobres trae','Mantener presionado en un estante: los sobres se acomodan uno por uno','Tener un estante de Origen y otro de Navideño a la vez','Tirar la caja vacía en el contenedor verde','Subir el precio a más del doble del mercado: casi todos se van diciendo que está caro','Bajarlo a menos del mercado: algunos se llevan un sobre de más','Los clientes se ven variados y bonitos, y mueven las piernas al caminar','Al cerrar el día, el resumen dice cuántos se fueron por caro'],
  listo:'Lista cuando la tienda se siente igual que la de la web. Surgió de la revisión web vs Roblox del 9 de diciembre; los clientes bonitos los pediste el 9 de diciembre.'},
 {n:'4.5',t:'Botones y menús nuevos',f:'10 dic · en prueba',e:'ahora',
  inc:['Barra de iconos chicos a la izquierda: Tienda, Sobres, Álbum y Gradeo','Renglón de estado arriba: día, hora (9 AM a 9 PM), ABIERTO / CERRADO, ventas de hoy y botón ABRIR TIENDA o CERRAR PUERTAS','Cerrar puertas: ya no entran clientes y el día termina cuando se va el último','Se quitaron los 3 botones grandes de abrir sobres: ahora están en 📦 Sobres','Dinero abajo a la izquierda y avisos chicos abajo a la derecha con barrita de tiempo','Botón de interacción propio: pastilla blanca junto al estante, la caja o la mesa, con barra de llenado al mantener presionado','Primer día guiado: una frase arriba te dice el siguiente paso hasta tu primera venta'],
  pr:['La pantalla se ve más limpia: iconos a la izquierda, estado arriba, dinero abajo','Abrir un sobre desde 📦 Sobres','Abrir la tienda con ABRIR TIENDA y ver la hora avanzar','CERRAR PUERTAS: ya no entra nadie y el día termina al irse el último','Los botones blancos aparecen junto al estante, la caja registradora, la zona de entregas y el contenedor','Mantener presionado en el estante sigue acomodando sobre por sobre','Los avisos salen abajo a la derecha y se van solos','En una cuenta nueva (o con un amigo) aparece el tutorial del primer día'],
  listo:'Lista cuando los botones se sienten fáciles y no estorban, como en My Trading Card Shop. Surgió de la revisión de Emmanuel del 10 de diciembre.'},
-{n:'4.6',t:'Una tienda que parece tienda',f:'17–26 dic',e:'sig',
- inc:['Local más grande con ventanales, puerta de vidrio y mostrador al frente','Plataforma de entregas en la banqueta, con camioneta','Estantes con lugares marcados en verde al surtir y «Tomar uno»','Menú Tienda con pestañas Pedido / Precios y cantidad de cajas','Cobro con «Deshacer», monedas redondas y deslizar la tarjeta'],
- pr:['La tienda se ve como una tienda real','La camioneta deja las cajas afuera','Surtir con los lugares verdes','Pedir varias cajas a la vez','Cobrar con monedas y deslizar la tarjeta'],
- listo:'Lista cuando la tienda se ve y se usa como la de My Trading Card Shop.'},
+{n:'4.6',t:'Una tienda que parece tienda',f:'10 dic · en prueba',e:'ahora',
+ inc:['Local más grande (48 × 40) con ventanales a la calle, toldo naranja y puertas de vidrio que se abren solas','Mostrador al frente, a la derecha de la entrada; la fila se forma frente a él','4 estantes (3 al fondo y 1 a la izquierda) de 16 sobres cada uno','Plataforma de ENTREGA afuera, en la banqueta: llega una camioneta por la calle y el repartidor deja las cajas','Contenedor de reciclaje afuera, junto a la plataforma','Al cargar una caja, los lugares libres del estante se marcan en verde','«Tomar uno» en el letrero de cada estante: abres gratis un sobre de tu propio estante','Menú Tienda con pestañas Pedido (cantidad de cajas con − y +) y Precios','Cobro en efectivo con billetes verdes, monedas redondas y botón Deshacer','Cobro con tarjeta: tecleas el total, tocas Ingresar y deslizas la tarjeta por el lector'],
+ pr:['La tienda se ve más grande, con ventanales y puertas de vidrio que se abren al acercarte','El mostrador está al frente y los clientes hacen fila ahí','Hay 4 estantes','Pedir 2 o 3 cajas a la vez desde Tienda → Pedido','La camioneta llega por la calle y el repartidor deja las cajas en la plataforma de afuera','Al cargar una caja, el estante marca en verde dónde caben los sobres','«Tomar uno» en el letrero del estante abre un sobre gratis de tu estante','Cambiar precios en Tienda → Precios','Dar cambio con monedas y usar Deshacer','Cobrar con tarjeta deslizándola por el lector','El escenario, la mesa y la vitrina siguen funcionando en su nuevo lugar'],
+ listo:'Lista cuando la tienda se ve y se usa como la de My Trading Card Shop. Tu partida conserva todo: estantes, cajas, mesa y vitrina.'},
 {n:'4.7',t:'Abrir sobres frente a la multitud',f:'10 dic · en prueba',e:'ahora',
  inc:['Escenario morado con borde dorado junto a la entrada, con su mesa y letrero 🎤','Botón «Abrir frente a la multitud» en la mesa del escenario: te sube al escenario y llegan 3 a 6 fans (más si la tienda está abierta)','La cámara mira al público y el fondo de la apertura se vuelve transparente para verlos','El público reacciona a cada carta: «Mmm… otra», «¡Ooh!», «¡WOW!» y saltan con las épicas','Propina al final si salió algo bueno: de $0.50 a $1 por fan con una épica, de $2 a $4 con una legendaria','En todas las aperturas: valor del paquete arriba que va sumando, «1 en N cartas» en cada carta, bandeja con las que ya salieron y la última anunciada como la mejor del sobre'],
- pr:['Ver el escenario junto a la entrada','Tocar «Abrir frente a la multitud», elegir un sobre y ver llegar a los fans','La cámara mira al público durante la apertura','Los fans reaccionan a cada carta y saltan con las buenas','Si salió algo bueno, aparece el aviso de la propina','El valor del paquete sube con cada carta','Cada carta dice «1 en N cartas»','Las cartas que ya salieron se quedan abajo en la bandeja','La última dice que es la mejor y en el resumen tiene la etiqueta ⭐ MEJOR','Abrir desde 📦 Sobres (sin escenario) sigue funcionando normal'],
+ pr:['Ver el escenario junto al ventanal izquierdo','Tocar «Abrir frente a la multitud», elegir un sobre y ver llegar a los fans','La cámara mira al público durante la apertura','Los fans reaccionan a cada carta y saltan con las buenas','Si salió algo bueno, aparece el aviso de la propina','El valor del paquete sube con cada carta','Cada carta dice «1 en N cartas»','Las cartas que ya salieron se quedan abajo en la bandeja','La última dice que es la mejor y en el resumen tiene la etiqueta ⭐ MEJOR','Abrir desde 📦 Sobres (sin escenario) sigue funcionando normal'],
  listo:'Lista cuando abrir sobres se siente como un evento. Emmanuel pidió adelantarla el 10 de diciembre; la 4.6 sigue pendiente.'},
 {n:'5',t:'Progreso: niveles, misiones y mejoras',f:'5–17 ene',e:'sig',
  inc:['Niveles con recompensa y confeti','Misiones diarias, racha y logros','Pedidos con carrito y exclusivo del día','Mejoras de la tienda y el empleado que surte'],
@@ -232,18 +240,26 @@ function pinta(){
  <div class="listo">🎯 ${x.listo}</div>
  ${x.e!=='hecha'?`<div class="btns"><button data-r="${i}">📋 Copiar reporte de esta entrega</button></div>`:''}</div></div>`).join('');
  L.querySelectorAll('.eh').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('abierta'));
- L.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();li.classList.toggle('ok')});
  L.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.r,x=E[i];
   const t=`Reporte de la entrega ${x.n} (${x.t}) de Criaturas TCG en Roblox:\n`+x.pr.map((s,j)=>(P[i+'_'+j]?'✅ ':'❌ ')+s).join('\n')+`\n\nDónde lo probé (compu / celular): \nLo que falló o se sintió raro: \n(Te adjunto capturas o video)`;
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   b.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>b.textContent='📋 Copiar reporte de esta entrega',2500)});
+ // Pruebas pendientes de las entregas en curso
+ const D=document.getElementById('pend');let tot=0;
+ D.innerHTML=E.map((x,i)=>{if(x.e!=='ahora')return '';const f=x.pr.map((s,j)=>P[i+'_'+j]?'':`<li data-k="${i}_${j}"><i></i><span>${s}</span></li>`).join('');const n=x.pr.filter((s,j)=>!P[i+'_'+j]).length;tot+=n;
+  return `<div class="ent ahora abierta"><div class="eh"><span class="en">${x.n}</span><div><b>Entrega ${x.n}: ${x.t}</b><small>${n?n+' de '+x.pr.length+' pruebas pendientes':'✅ Todas probadas: avísame para cerrarla'}</small></div></div><div class="eb"><ul class="chk">${f}</ul></div></div>`}).join('')+(tot?'':'<p>🎉 No hay pruebas pendientes.</p>');
+ D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=true;guarda();pinta()});
+ document.getElementById('copiaPend').onclick=async(ev)=>{const t='Pruebas de Criaturas TCG en Roblox:\n'+E.map((x,i)=>x.e!=='ahora'?'':`\nEntrega ${x.n} · ${x.t}\n`+x.pr.map((s,j)=>(P[i+'_'+j]?'✅ ':'❌ ')+s).join('\n')).join('')+'\n\nLo que falló o se sintió raro: \n(Te adjunto capturas o video)';
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  ev.target.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>ev.target.textContent='📋 Copiar todo lo pendiente',2500)};
+ L.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();pinta()});
  const h=E.filter(x=>x.e==='hecha').length+0.5*E.filter(x=>x.e==='ahora').length;
  document.getElementById('pb').style.width=(h/E.length*100)+'%';const act=E.filter(x=>x.e==='ahora').map(x=>x.n).join(' y ');document.getElementById('pt').textContent=`Preparación lista · ${E.slice(1).filter(x=>x.e==='hecha').length} de ${E.length-1} entregas terminadas · entregas ${act} en prueba`;
 }
 pinta();
 // gantt [nombre, inicio semana (decimal), duración semanas, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
-const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['4.5 · Botones y menús',1.4,1,'ahora'],['4.6 · Tienda que parece tienda',2.4,1.4,'sig'],['4.7 · Abrir frente a la multitud',1.5,0.5,'ahora'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
+const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['4.5 · Botones y menús',1.4,1,'ahora'],['4.6 · Tienda que parece tienda',1.5,0.5,'ahora'],['4.7 · Abrir frente a la multitud',1.5,0.5,'ahora'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
 const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,10)-ini)/(7*864e5);
 let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
 for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';

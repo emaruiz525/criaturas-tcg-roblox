@@ -84,11 +84,44 @@ function Cobro.iniciar(gui, Remotos)
 				pantalla.Text = "$" .. (monto == "" and "0" or monto)
 			end)
 		end
-		local bCobrar = boton(zona, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 0, 262), Text = "Cobrar", ZIndex = 42, BackgroundColor3 = VERDE })
+		local bCobrar = boton(zona, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 0, 262), Text = "Ingresar", ZIndex = 42, BackgroundColor3 = VERDE })
 		bCobrar.Activated:Connect(function()
 			if monto == "" then return end
-			local ok = enviar(tonumber(monto) or 0)
-			if not ok then monto = ""; pantalla.Text = "$0"; ayuda.Text = "Monto incorrecto: vuelve a teclear el total"; ayuda.TextColor3 = ROJO end
+			-- Deslizar la tarjeta por el lector (como en My Trading Card Shop)
+			local valor = tonumber(monto) or 0
+			local capaL = Instance.new("Frame"); capaL.Size = UDim2.fromScale(1, 1); capaL.BackgroundColor3 = FONDO; capaL.ZIndex = 50; capaL.Parent = zona
+			texto(capaL, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 10), Text = "Lector de tarjetas · $" .. fmt(valor), TextColor3 = ORO, ZIndex = 51 })
+			local ranura = Instance.new("Frame"); ranura.Size = UDim2.new(1, -20, 0, 90); ranura.Position = UDim2.new(0, 10, 0, 70); ranura.BackgroundColor3 = Color3.fromRGB(40, 40, 50); ranura.ZIndex = 51; ranura.Parent = capaL; redondo(ranura, 14)
+			local raya = Instance.new("Frame"); raya.Size = UDim2.new(1, -30, 0, 6); raya.Position = UDim2.new(0, 15, 0.5, -3); raya.BackgroundColor3 = Color3.fromRGB(20, 20, 25); raya.ZIndex = 52; raya.Parent = ranura
+			local tarjeta = Instance.new("TextButton"); tarjeta.Size = UDim2.new(0, 120, 0, 74); tarjeta.Position = UDim2.new(0, 8, 0.5, -37); tarjeta.Text = "💳"; tarjeta.TextScaled = true
+			tarjeta.BackgroundColor3 = Color3.fromRGB(70, 130, 230); tarjeta.AutoButtonColor = false; tarjeta.ZIndex = 53; tarjeta.Parent = ranura; redondo(tarjeta, 10)
+			local ayudaL = texto(capaL, { Size = UDim2.new(1, 0, 0, 24), Position = UDim2.new(0, 0, 0, 176), Text = "Arrastra la tarjeta hacia la derecha ➜", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 51 })
+			local UIS = game:GetService("UserInputService")
+			local arrastrando, x0, listo = false, 0, false
+			local cambio
+			tarjeta.InputBegan:Connect(function(io)
+				if io.UserInputType == Enum.UserInputType.MouseButton1 or io.UserInputType == Enum.UserInputType.Touch then arrastrando = true; x0 = io.Position.X end
+			end)
+			cambio = UIS.InputChanged:Connect(function(io)
+				if not arrastrando or listo then return end
+				if io.UserInputType == Enum.UserInputType.MouseMovement or io.UserInputType == Enum.UserInputType.Touch then
+					local escala = gui:FindFirstChildWhichIsA("UIScale"); local k = escala and escala.Scale or 1
+					local dx = math.max(0, (io.Position.X - x0) / k)
+					local maxX = ranura.AbsoluteSize.X / k - 136
+					tarjeta.Position = UDim2.new(0, 8 + math.min(dx, maxX), 0.5, -37)
+					if dx >= maxX * 0.9 then
+						listo = true; arrastrando = false; cambio:Disconnect()
+						ayudaL.Text = "Procesando…"; ayudaL.TextColor3 = ORO
+						local ok = enviar(valor)
+						if ok then return end
+						capaL:Destroy()
+						monto = ""; pantalla.Text = "$0"; ayuda.Text = "Rechazada: el monto no era el total. Vuelve a teclear"; ayuda.TextColor3 = ROJO
+					end
+				end
+			end)
+			UIS.InputEnded:Once(function()
+				if not listo and capaL.Parent then arrastrando = false; TweenService:Create(tarjeta, TweenInfo.new(0.2), { Position = UDim2.new(0, 8, 0.5, -37) }):Play() end
+			end)
 		end)
 	end
 
@@ -107,15 +140,28 @@ function Cobro.iniciar(gui, Remotos)
 			lCambio.BackgroundColor3 = exacto and Color3.fromRGB(20, 70, 45) or Color3.fromRGB(60, 50, 20)
 			lCambio.TextColor3 = exacto and VERDE or (cambio > debe and ROJO or ORO)
 		end
-		local valores = { 200, 100, 50, 20, 10, 5, 2, 1, 0.5 }
-		for i, v in ipairs(valores) do
-			local col, fil = (i - 1) % 3, math.floor((i - 1) / 3)
-			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 40), Position = UDim2.new(col * 0.345, 0, 0, 80 + fil * 45), Text = (v < 20 and "🪙 $" or "💵 $") .. fmt(v), ZIndex = 42, BackgroundColor3 = v < 20 and Color3.fromRGB(230, 200, 120) or Color3.fromRGB(140, 220, 160) })
-			b.Activated:Connect(function() cambio = math.floor((cambio + v) * 100 + 0.5) / 100; pintar() end)
+		local historial = {}
+		-- Billetes (verdes, rectangulares)
+		for i, v in ipairs({ 200, 100, 50, 20 }) do
+			local b = boton(zona, { Size = UDim2.new(0.235, 0, 0, 44), Position = UDim2.new((i - 1) * 0.255, 0, 0, 80), Text = "$" .. fmt(v), ZIndex = 42, BackgroundColor3 = Color3.fromRGB(120, 200, 140) })
+			local st = Instance.new("UIStroke"); st.Thickness = 2; st.Color = Color3.fromRGB(40, 120, 70); st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; st.Parent = b
+			b.Activated:Connect(function() table.insert(historial, v); cambio = math.floor((cambio + v) * 100 + 0.5) / 100; pintar() end)
 		end
-		local bBorrar = boton(zona, { Size = UDim2.new(0.31, 0, 0, 44), Position = UDim2.new(0, 0, 0, 218), Text = "↺ Borrar", ZIndex = 42, BackgroundColor3 = ROJO })
-		bBorrar.Activated:Connect(function() cambio = 0; pintar() end)
-		local bDar = boton(zona, { Size = UDim2.new(0.655, 0, 0, 44), Position = UDim2.new(0.345, 0, 0, 218), Text = "Entregar cambio", ZIndex = 42, BackgroundColor3 = VERDE })
+		-- Monedas (redondas, doradas)
+		for i, v in ipairs({ 10, 5, 2, 1, 0.5 }) do
+			local b = boton(zona, { Size = UDim2.new(0, 64, 0, 64), Position = UDim2.new((i - 1) * 0.205, 4, 0, 132), Text = v < 1 and "50¢" or ("$" .. fmt(v)), ZIndex = 42, BackgroundColor3 = v < 1 and Color3.fromRGB(205, 205, 215) or Color3.fromRGB(235, 195, 90) })
+			b:FindFirstChildWhichIsA("UICorner").CornerRadius = UDim.new(0.5, 0)
+			local st = Instance.new("UIStroke"); st.Thickness = 3; st.Color = Color3.fromRGB(150, 110, 30); st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; st.Parent = b
+			b.Activated:Connect(function() table.insert(historial, v); cambio = math.floor((cambio + v) * 100 + 0.5) / 100; pintar() end)
+		end
+		local bDeshacer = boton(zona, { Size = UDim2.new(0.235, 0, 0, 44), Position = UDim2.new(0, 0, 0, 218), Text = "↶ Deshacer", ZIndex = 42, BackgroundColor3 = Color3.fromRGB(200, 190, 240) })
+		bDeshacer.Activated:Connect(function()
+			local v = table.remove(historial)
+			if v then cambio = math.max(0, math.floor((cambio - v) * 100 + 0.5) / 100); pintar() end
+		end)
+		local bBorrar = boton(zona, { Size = UDim2.new(0.235, 0, 0, 44), Position = UDim2.new(0.255, 0, 0, 218), Text = "↺ Borrar", ZIndex = 42, BackgroundColor3 = ROJO })
+		bBorrar.Activated:Connect(function() cambio = 0; historial = {}; pintar() end)
+		local bDar = boton(zona, { Size = UDim2.new(0.49, 0, 0, 44), Position = UDim2.new(0.51, 0, 0, 218), Text = "Dar cambio", ZIndex = 42, BackgroundColor3 = VERDE })
 		bDar.Activated:Connect(function() enviar(cambio) end)
 		pintar()
 	end

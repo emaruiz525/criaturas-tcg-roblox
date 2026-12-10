@@ -31,6 +31,7 @@ local eCancelarCobro = Instance.new("RemoteEvent"); eCancelarCobro.Name = "Cance
 local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"; eAbrirCobro.Parent = remotos
 local eEscenario = Instance.new("RemoteEvent"); eEscenario.Name = "Escenario"; eEscenario.Parent = remotos
 local eShow = Instance.new("RemoteEvent"); eShow.Name = "Show"; eShow.Parent = remotos
+local eTomado = Instance.new("RemoteEvent"); eTomado.Name = "SobreTomado"; eTomado.Parent = remotos
 local fColeccion = Instance.new("RemoteFunction"); fColeccion.Name = "Coleccion"; fColeccion.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
@@ -60,6 +61,17 @@ local function prepararTienda(j, p)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
 	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
 	t.abrirEscenario = function() eEscenario:FireClient(j) end
+	-- «Tomar uno» del estante: se abre gratis (el sobre ya se pagó con la caja)
+	t.abrirTomado = function(tipo)
+		local cartas = Sobres.abrir(tipo, aleatorio)
+		local nuevas = {}
+		for i, k in ipairs(cartas) do
+			nuevas[i] = (p.coleccion[k] or 0) == 0
+			p.coleccion[k] = (p.coleccion[k] or 0) + 1
+		end
+		p.sobresAbiertos += 1
+		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j))
+	end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
 	local function llevar(char)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
@@ -82,11 +94,11 @@ Players.PlayerRemoving:Connect(function(j)
 	if t then t:destruir() end
 end)
 
-fPedirCaja.OnServerInvoke = function(j, tipo)
+fPedirCaja.OnServerInvoke = function(j, tipo, cantidad)
 	local t = Tienda.de(j)
 	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
 	if typeof(tipo) ~= "string" then tipo = "origen" end
-	local ok, err = t:pedirCaja(tipo)
+	local ok, err = t:pedirCaja(tipo, cantidad)
 	t:emitir()
 	return { ok = ok, error = err }
 end

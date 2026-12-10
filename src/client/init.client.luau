@@ -363,6 +363,12 @@ local function mostrarSobres(escenario)
 	capaSobres.Visible = true
 end
 Remotos.Escenario.OnClientEvent:Connect(function() mostrarSobres(true) end)
+-- «Tomar uno» del estante: el servidor ya abrió el sobre, aquí solo se muestra
+Remotos.SobreTomado.OnClientEvent:Connect(function(tipo, cartas, nuevas, perfil)
+	if perfil then pintarPerfil(perfil) end
+	if abriendo then return end
+	task.spawn(apertura, tipo, cartas, nuevas, false)
+end)
 local function botonSobre(sobreId, orden)
 	local d = Sobres.datos.sobres[sobreId]
 	local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 58); f.BackgroundColor3 = Color3.fromRGB(46, 36, 92); f.LayoutOrder = orden; f.ZIndex = 19; f.Parent = capaSobres; redondo(f, 12)

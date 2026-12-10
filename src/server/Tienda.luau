@@ -2,6 +2,7 @@
 -- La tienda de cada jugador: local 3D, estantes, caja en mano, repartidor, clientes y el ciclo del día.
 -- Reglas copiadas de la web (src/game/Game.js): restock, orderBox, decideAtShelf, goToShelf, precios y mercado.
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
@@ -15,7 +16,7 @@ Tienda.__index = Tienda
 
 local CAJA_SOBRES = 10      -- sobres por caja (web: BOX_SIZE)
 local CAP_ESTANTE = 16      -- sobres por estante (web: máximo 16)
-local NUM_ESTANTES = 3      -- estantes del local
+local NUM_ESTANTES = 4      -- estantes del local
 local MAX_CAJAS = 6         -- cajas en la zona de entregas (piso + en camino)
 local DURACION_DIA = 240    -- segundos de un día de tienda
 local PACIENCIA = 45        -- segundos que un cliente espera en la fila
@@ -117,7 +118,10 @@ local function construirEstante(m, cf, i)
 	local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Ver estante"; pr.ObjectText = "Estante " .. i; pr.HoldDuration = 0
 	pr.MaxActivationDistance = 9; pr.RequiresLineOfSight = false; pr.Parent = hit
 	local sobres = Instance.new("Folder"); sobres.Name = "SobresEstante" .. i; sobres.Parent = m
-	return { cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
+	-- «Tomar uno»: abrir un sobre de tu propio estante (como en My Trading Card Shop)
+	local pTomar = Instance.new("ProximityPrompt"); pTomar.Style = Enum.ProximityPromptStyle.Custom; pTomar.ActionText = "Tomar uno"; pTomar.ObjectText = "Abrir un sobre del estante"
+	pTomar.HoldDuration = 0.3; pTomar.MaxActivationDistance = 9; pTomar.RequiresLineOfSight = false; pTomar.Enabled = false; pTomar.Parent = letrero
+	return { pTomar = pTomar, cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
 end
 
 -- ===== Construcción del local =====
@@ -129,92 +133,135 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local m = Instance.new("Model"); m.Name = "Tienda_" .. jugador.Name
 
 	local MADERA = Color3.fromRGB(160, 110, 70)
+	local MORADO = Color3.fromRGB(46, 30, 96)
 	local AFUERA = Vector3.new(0, 0, 1)
-	parte({ Name = "Piso", Size = Vector3.new(40, 1, 36), Position = o + Vector3.new(0, 0.5, 0), Color = Color3.fromRGB(235, 220, 190), Material = Enum.Material.WoodPlanks }, m)
-	parte({ Name = "Banqueta", Size = Vector3.new(40, 0.6, 14), Position = o + Vector3.new(0, 0.3, 25), Color = Color3.fromRGB(150, 150, 160), Material = Enum.Material.Concrete }, m)
+	-- Local de 48 x 40: x de -24 a 24, z de -22 (fondo) a 18 (fachada). Afuera: banqueta y calle.
+	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = Color3.fromRGB(235, 220, 190), Material = Enum.Material.WoodPlanks }, m)
+	parte({ Name = "Banqueta", Size = Vector3.new(56, 0.6, 14), Position = o + Vector3.new(0, 0.3, 25), Color = Color3.fromRGB(165, 165, 175), Material = Enum.Material.Concrete }, m)
+	parte({ Name = "Calle", Size = Vector3.new(70, 0.4, 14), Position = o + Vector3.new(0, 0.2, 39), Color = Color3.fromRGB(55, 55, 62), Material = Enum.Material.Asphalt }, m)
+	for k = -3, 3 do parte({ Name = "Raya", Size = Vector3.new(4, 0.05, 0.4), Position = o + Vector3.new(k * 9, 0.42, 39), Color = Color3.fromRGB(255, 220, 90), CanCollide = false }, m) end
 	local pared = { Color = Color3.fromRGB(255, 240, 220), Material = Enum.Material.SmoothPlastic }
-	local function muro(nombre, tam, pos) local p = parte(pared, m); p.Name = nombre; p.Size = tam; p.Position = o + pos; return p end
-	muro("Fondo", Vector3.new(40, 12, 1), Vector3.new(0, 6.5, -18))
-	muro("Izq", Vector3.new(1, 12, 36), Vector3.new(-20, 6.5, 0))
-	muro("Der", Vector3.new(1, 12, 36), Vector3.new(20, 6.5, 0))
-	muro("FrenteI", Vector3.new(14, 12, 1), Vector3.new(-13, 6.5, 18))
-	muro("FrenteD", Vector3.new(14, 12, 1), Vector3.new(13, 6.5, 18))
-	muro("Dintel", Vector3.new(12, 3, 1), Vector3.new(0, 11, 18))
+	local function muro(nombre, tam, pos, extra) local q = parte(pared, m); q.Name = nombre; q.Size = tam; q.Position = o + pos; for k, v in pairs(extra or {}) do q[k] = v end; return q end
+	muro("Fondo", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, -22))
+	muro("Izq", Vector3.new(1, 12, 40), Vector3.new(-24, 6.5, -2))
+	muro("Der", Vector3.new(1, 12, 40), Vector3.new(24, 6.5, -2))
+	-- Fachada con ventanales: muro bajo, vidrio y muro alto; puerta de vidrio en medio
+	local FACHADA = { Color = Color3.fromRGB(70, 45, 140), Material = Enum.Material.SmoothPlastic }
+	for _, lado in ipairs({ -1, 1 }) do
+		local cx = lado * 15
+		muro("FachadaBaja", Vector3.new(18, 3, 1), Vector3.new(cx, 2.5, 18), FACHADA)
+		muro("FachadaAlta", Vector3.new(18, 2.5, 1), Vector3.new(cx, 11.25, 18), FACHADA)
+		muro("Ventanal", Vector3.new(18, 6, 0.4), Vector3.new(cx, 7, 18), { Color = Color3.fromRGB(190, 225, 255), Transparency = 0.7, CastShadow = false })
+		for _, dx in ipairs({ -9, -3, 3, 9 }) do muro("Marco", Vector3.new(0.4, 6, 0.6), Vector3.new(cx + dx, 7, 18), FACHADA) end
+	end
+	muro("Dintel", Vector3.new(12, 2.5, 1), Vector3.new(0, 11.25, 18), FACHADA)
+	-- Puertas de vidrio corredizas: se abren solas cuando alguien se acerca
+	local puertas = {}
+	for _, lado in ipairs({ -1, 1 }) do
+		local hoja = parte({ Name = "PuertaVidrio", Size = Vector3.new(6, 9, 0.3), Position = o + Vector3.new(lado * 3, 5.5, 18), Color = Color3.fromRGB(190, 225, 255), Transparency = 0.6, CastShadow = false }, m)
+		table.insert(puertas, { hoja = hoja, cerrada = hoja.Position, abierta = hoja.Position + Vector3.new(lado * 5.6, 0, 0) })
+	end
 	local pLetrero = o + Vector3.new(0, 15, 18.6)
-	local letrero = parte({ Name = "Letrero", Size = Vector3.new(22, 4, 0.6), CFrame = CFrame.lookAt(pLetrero, pLetrero + AFUERA), Color = Color3.fromRGB(46, 30, 96) }, m)
+	local letrero = parte({ Name = "Letrero", Size = Vector3.new(26, 4, 0.6), CFrame = CFrame.lookAt(pLetrero, pLetrero + AFUERA), Color = MORADO }, m)
 	cartel(letrero, "Tienda de " .. jugador.DisplayName)
+	local toldo = parte({ Name = "Toldo", Size = Vector3.new(48, 0.4, 3), CFrame = CFrame.new(o + Vector3.new(0, 12.6, 19.4)) * CFrame.Angles(math.rad(-15), 0, 0), Color = Color3.fromRGB(255, 122, 61) }, m)
+	toldo.Material = Enum.Material.Fabric
 
-	-- Estantes: dos en la pared del fondo y uno en la pared izquierda
+	-- Estantes: tres en la pared del fondo y uno en la pared izquierda
 	local estantes = {}
-	local posEst = { { o + Vector3.new(-13, 0, -15.5), Vector3.new(0, 0, 1) }, { o + Vector3.new(-1, 0, -15.5), Vector3.new(0, 0, 1) }, { o + Vector3.new(-17.8, 0, -3), Vector3.new(1, 0, 0) } }
+	local posEst = {
+		{ o + Vector3.new(-16, 0, -19.8), Vector3.new(0, 0, 1) }, { o + Vector3.new(-4, 0, -19.8), Vector3.new(0, 0, 1) },
+		{ o + Vector3.new(8, 0, -19.8), Vector3.new(0, 0, 1) }, { o + Vector3.new(-22, 0, -6), Vector3.new(1, 0, 0) },
+	}
 	for i = 1, NUM_ESTANTES do
 		local pos, mira = posEst[i][1], posEst[i][2]
 		estantes[i] = construirEstante(m, CFrame.lookAt(pos, pos + mira), i)
 	end
 
-	-- Mostrador y caja registradora
-	parte({ Name = "Mostrador", Size = Vector3.new(10, 3.5, 3), Position = o + Vector3.new(10, 2.75, -6), Color = MADERA, Material = Enum.Material.Wood }, m)
-	local registradora = parte({ Name = "Registradora", Size = Vector3.new(2.4, 1.6, 1.8), Position = o + Vector3.new(10, 5.3, -6.5), Color = Color3.fromRGB(60, 60, 70) }, m)
-	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.Style = Enum.ProximityPromptStyle.Custom; pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0.4; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
+	-- Mostrador al frente, a la derecha de la entrada (como una tienda real). El jugador cobra desde atrás.
+	parte({ Name = "Mostrador", Size = Vector3.new(3, 3.5, 10), Position = o + Vector3.new(14, 2.75, 5), Color = MADERA, Material = Enum.Material.Wood }, m)
+	parte({ Name = "Cubierta", Size = Vector3.new(3.4, 0.3, 10.4), Position = o + Vector3.new(14, 4.65, 5), Color = MORADO }, m)
+	local registradora = parte({ Name = "Registradora", Size = Vector3.new(1.8, 1.4, 2.2), Position = o + Vector3.new(14.3, 5.5, 8), Color = Color3.fromRGB(60, 60, 70) }, m)
+	parte({ Name = "PantallaCaja", Size = Vector3.new(0.2, 0.9, 1.4), Position = o + Vector3.new(13.3, 6.4, 8), Color = Color3.fromRGB(61, 220, 151), Material = Enum.Material.Neon, CanCollide = false }, m)
+	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.Style = Enum.ProximityPromptStyle.Custom; pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0.3; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
 
 	-- Mesa de sueltas (a la izquierda, a media tienda)
-	local MX, MZ = -11, 7
+	local MX, MZ = -12, 0
 	parte({ Name = "MesaSueltas", Size = Vector3.new(9, 0.4, 5), Position = o + Vector3.new(MX, 3.3, MZ), Color = Color3.fromRGB(40, 110, 70), Material = Enum.Material.Fabric }, m)
 	for _, d in ipairs({ { -4, -2 }, { 4, -2 }, { -4, 2 }, { 4, 2 } }) do
 		parte({ Name = "Pata", Size = Vector3.new(0.4, 2.8, 0.4), Position = o + Vector3.new(MX + d[1], 1.9, MZ + d[2]), Color = MADERA }, m)
 	end
 	local pMesa = o + Vector3.new(MX, 5.6, MZ - 2.6)
-	local cMesa = parte({ Name = "CartelMesa", Size = Vector3.new(6, 1.2, 0.3), CFrame = CFrame.lookAt(pMesa, pMesa + AFUERA), Color = Color3.fromRGB(46, 30, 96) }, m)
+	local cMesa = parte({ Name = "CartelMesa", Size = Vector3.new(6, 1.2, 0.3), CFrame = CFrame.lookAt(pMesa, pMesa + AFUERA), Color = MORADO }, m)
 	cartel(cMesa, "Cartas sueltas")
 	local cartasMesa = Instance.new("Folder"); cartasMesa.Name = "CartasMesa"; cartasMesa.Parent = m
 
-	-- Vitrina de gradeadas (pared derecha)
-	local VX, VZ = 17.5, 8
-	parte({ Name = "VitrinaBase", Size = Vector3.new(3, 3, 10), Position = o + Vector3.new(VX, 2.5, VZ), Color = Color3.fromRGB(46, 30, 96) }, m)
-	-- Vidrio de plástico: el material Glass esconde lo transparente que tiene detrás (por eso no se veían las gradeadas)
+	-- Vitrina de gradeadas (pared derecha, hacia el fondo)
+	local VX, VZ = 21.5, -7
+	parte({ Name = "VitrinaBase", Size = Vector3.new(3, 3, 10), Position = o + Vector3.new(VX, 2.5, VZ), Color = MORADO }, m)
+	-- Vidrio de plástico: el material Glass esconde lo transparente que tiene detrás
 	parte({ Name = "VitrinaVidrio", Size = Vector3.new(3, 4, 10), Position = o + Vector3.new(VX, 6, VZ), Color = Color3.fromRGB(200, 230, 255), Transparency = 0.85, Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false }, m)
-	local cVit = parte({ Name = "CartelVitrina", Size = Vector3.new(0.3, 1.2, 6), Position = o + Vector3.new(VX - 1.6, 8.8, VZ), Color = Color3.fromRGB(46, 30, 96) }, m)
+	local cVit = parte({ Name = "CartelVitrina", Size = Vector3.new(0.3, 1.2, 6), Position = o + Vector3.new(VX - 1.6, 8.8, VZ), Color = MORADO }, m)
 	cartel(cVit, "Vitrina ✦", Enum.NormalId.Left)
 	local cartasVitrina = Instance.new("Folder"); cartasVitrina.Name = "CartasVitrina"; cartasVitrina.Parent = m
 
-	-- Zona de entregas (amarilla, como en la web) y contenedor de reciclaje, junto a la puerta a la izquierda
-	local ZX, ZZ = -11, 14.6
-	local zona = parte({ Name = "ZonaEntregas", Size = Vector3.new(8.6, 0.06, 4.8), Position = o + Vector3.new(ZX, 1.03, ZZ), Color = Color3.fromRGB(255, 210, 61), Material = Enum.Material.SmoothPlastic, CanCollide = false }, m)
-	cartel(zona, "ENTREGAS", Enum.NormalId.Top).TextColor3 = Color3.fromRGB(120, 90, 0)
-	local pDejar = Instance.new("ProximityPrompt"); pDejar.Style = Enum.ProximityPromptStyle.Custom; pDejar.ActionText = "Dejar caja aquí"; pDejar.ObjectText = "Zona de entregas"; pDejar.HoldDuration = 0.2; pDejar.MaxActivationDistance = 8; pDejar.RequiresLineOfSight = false; pDejar.Enabled = false; pDejar.Parent = zona
+	-- Plataforma de entregas AFUERA, en la banqueta (la camioneta deja ahí las cajas) y contenedor de reciclaje
+	local ZX, ZZ = -14, 25
+	local zona = parte({ Name = "ZonaEntregas", Size = Vector3.new(10, 0.15, 5.4), Position = o + Vector3.new(ZX, 0.68, ZZ), Color = Color3.fromRGB(255, 210, 61), Material = Enum.Material.SmoothPlastic }, m)
+	cartel(zona, "ENTREGA", Enum.NormalId.Top).TextColor3 = Color3.fromRGB(120, 90, 0)
+	local pDejar = Instance.new("ProximityPrompt"); pDejar.Style = Enum.ProximityPromptStyle.Custom; pDejar.ActionText = "Dejar caja aquí"; pDejar.ObjectText = "Entregas"; pDejar.HoldDuration = 0.2; pDejar.MaxActivationDistance = 8; pDejar.RequiresLineOfSight = false; pDejar.Enabled = false; pDejar.Parent = zona
 	local cajasPiso = Instance.new("Folder"); cajasPiso.Name = "CajasPiso"; cajasPiso.Parent = m
-	local BX, BZ = -18.3, 11.4
-	local bote = parte({ Name = "Contenedor", Size = Vector3.new(2.4, 3.2, 2.4), Position = o + Vector3.new(BX, 2.6, BZ), Color = Color3.fromRGB(46, 170, 90), Material = Enum.Material.SmoothPlastic }, m)
-	parte({ Name = "Tapa", Size = Vector3.new(2.6, 0.3, 2.6), Position = o + Vector3.new(BX, 4.35, BZ), Color = Color3.fromRGB(30, 120, 60) }, m)
+	local BX, BZ = -22, 22
+	local bote = parte({ Name = "Contenedor", Size = Vector3.new(2.4, 3.2, 2.4), Position = o + Vector3.new(BX, 2.2, BZ), Color = Color3.fromRGB(46, 170, 90), Material = Enum.Material.SmoothPlastic }, m)
+	parte({ Name = "Tapa", Size = Vector3.new(2.6, 0.3, 2.6), Position = o + Vector3.new(BX, 3.95, BZ), Color = Color3.fromRGB(30, 120, 60) }, m)
 	cartel(bote, "♻️", Enum.NormalId.Right)
 	local pTirar = Instance.new("ProximityPrompt"); pTirar.Style = Enum.ProximityPromptStyle.Custom; pTirar.ActionText = "Tirar caja vacía"; pTirar.ObjectText = "Reciclaje"; pTirar.HoldDuration = 0.2; pTirar.MaxActivationDistance = 9; pTirar.RequiresLineOfSight = false; pTirar.Enabled = false; pTirar.Parent = bote
 
-	-- Escenario para abrir sobres frente a la multitud (mira hacia el fondo de la tienda)
-	local EX, EZ = 4.5, 9.5
+	-- Escenario para abrir sobres frente a la multitud (junto al ventanal izquierdo, mirando hacia adentro)
+	local EX, EZ = -15, 12
 	parte({ Name = "Escenario", Size = Vector3.new(6.4, 0.8, 4.6), Position = o + Vector3.new(EX, 1.4, EZ), Color = Color3.fromRGB(70, 45, 140), Material = Enum.Material.SmoothPlastic }, m)
 	parte({ Name = "BordeEscenario", Size = Vector3.new(6.6, 0.25, 4.8), Position = o + Vector3.new(EX, 1.9, EZ), Color = Color3.fromRGB(255, 210, 61), Material = Enum.Material.Neon, CanCollide = false }, m)
 	parte({ Name = "Escalon", Size = Vector3.new(2.4, 0.4, 1.2), Position = o + Vector3.new(EX, 1.2, EZ - 2.9), Color = Color3.fromRGB(70, 45, 140) }, m)
 	local mesaE = parte({ Name = "MesaEscenario", Size = Vector3.new(2.6, 0.25, 1.4), Position = o + Vector3.new(EX, 4, EZ - 0.9), Color = MADERA, Material = Enum.Material.Wood }, m)
 	parte({ Name = "PataEscenario", Size = Vector3.new(0.4, 2, 0.4), Position = o + Vector3.new(EX, 2.85, EZ - 0.9), Color = MADERA }, m)
 	local pCartelE = o + Vector3.new(EX, 7.2, EZ + 2.1)
-	local cartelE = parte({ Name = "CartelEscenario", Size = Vector3.new(5.6, 1.3, 0.25), CFrame = CFrame.lookAt(pCartelE, pCartelE - AFUERA), Color = Color3.fromRGB(46, 30, 96) }, m)
+	local cartelE = parte({ Name = "CartelEscenario", Size = Vector3.new(5.6, 1.3, 0.25), CFrame = CFrame.lookAt(pCartelE, pCartelE - AFUERA), Color = MORADO }, m)
 	cartel(cartelE, "🎤 ESCENARIO")
-	parte({ Name = "PosteE", Size = Vector3.new(0.3, 5, 0.3), Position = o + Vector3.new(EX - 2.6, 4.3, EZ + 2.1), Color = Color3.fromRGB(46, 30, 96) }, m)
-	parte({ Name = "PosteE", Size = Vector3.new(0.3, 5, 0.3), Position = o + Vector3.new(EX + 2.6, 4.3, EZ + 2.1), Color = Color3.fromRGB(46, 30, 96) }, m)
+	parte({ Name = "PosteE", Size = Vector3.new(0.3, 5, 0.3), Position = o + Vector3.new(EX - 2.6, 4.3, EZ + 2.1), Color = MORADO }, m)
+	parte({ Name = "PosteE", Size = Vector3.new(0.3, 5, 0.3), Position = o + Vector3.new(EX + 2.6, 4.3, EZ + 2.1), Color = MORADO }, m)
 	local pEsc = Instance.new("ProximityPrompt"); pEsc.Style = Enum.ProximityPromptStyle.Custom; pEsc.ActionText = "Abrir frente a la multitud"; pEsc.ObjectText = "Escenario"
 	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
 
-	local spawnJugador = o + Vector3.new(4, 3, 4)
-	local puerta = o + Vector3.new(0, 3, 30)
+	local spawnJugador = o + Vector3.new(4, 3, 2)
+	local puerta = o + Vector3.new(0, 3, 26)
 	local fila = {}
-	for i = 1, 5 do fila[i] = o + Vector3.new(10, 3, -2 + (i - 1) * 3.5) end
+	for i = 1, 5 do fila[i] = o + Vector3.new(10.5, 3, 8 - (i - 1) * 3.5) end
+
+	-- Las puertas se abren cuando alguien (jugador o NPC) está cerca
+	task.spawn(function()
+		local abiertas = false
+		local centroPuerta = o + Vector3.new(0, 3, 18)
+		while m.Parent do
+			local cerca = false
+			for _, h in ipairs(workspace:GetPartBoundsInRadius(centroPuerta, 9)) do
+				if h.Name == "HumanoidRootPart" then cerca = true; break end
+			end
+			if cerca ~= abiertas then
+				abiertas = cerca
+				for _, d in ipairs(puertas) do
+					TweenService:Create(d.hoja, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { Position = cerca and d.abierta or d.cerrada }):Play()
+				end
+			end
+			task.wait(0.25)
+		end
+	end)
 
 	m.Parent = workspace
 
 	local t = setmetatable({ mesaPos = o + Vector3.new(MX, 0, MZ), cartasMesa = cartasMesa, vitrinaPos = o + Vector3.new(VX, 0, VZ), cartasVitrina = cartasVitrina, caja = registradora.Position,
 		jugador = jugador, perfil = perfil, avisar = avisar, modelo = m, lote = lote, o = o,
 		estantes = estantes, pCobrar = pCobrar, pDejar = pDejar, pTirar = pTirar, cajasPiso = cajasPiso, zona = o + Vector3.new(ZX, 0, ZZ),
-		spawn = spawnJugador, puerta = puerta, centro = o + Vector3.new(-2, 3, 1), filaPos = fila,
+		spawn = spawnJugador, puerta = puerta, entrada = o + Vector3.new(0, 3, 15), centro = o + Vector3.new(-2, 3, 4), filaPos = fila,
 		fila = {}, clientes = 0, abierta = false, restante = 0, hoy = { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0 },
 		enCamino = 0,
 	}, Tienda)
@@ -239,6 +286,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		end)
 		e.prompt.TriggerEnded:Connect(function(quien) if quien == jugador then soltado = true end end)
 	end
+	for i, e in ipairs(estantes) do e.pTomar.Triggered:Connect(function(quien) if quien == jugador then t:tomarUno(i) end end) end
 	pDejar.Triggered:Connect(function(quien) if quien == jugador then t:dejarCaja() end end)
 	pTirar.Triggered:Connect(function(quien) if quien == jugador then t:tirarCaja() end end)
 	pCobrar.Triggered:Connect(function(quien)
@@ -314,7 +362,7 @@ function Tienda:estado()
 	local m = self:mano()
 	local piso = 0
 	for _, c in ipairs(ti.cajas) do if not c.mano then piso += 1 end end
-	return { caja = self.caja, duracion = DURACION_DIA, capacidad = CAP_ESTANTE, estantes = est, cajasPiso = piso, enCamino = self.enCamino,
+	return { caja = self.caja, duracion = DURACION_DIA, capacidad = CAP_ESTANTE, estantes = est, cajasPiso = piso, enCamino = self.enCamino, espacio = self:espacioCajas(), maxCajas = MAX_CAJAS,
 		mano = m and { tipo = m.tipo, n = m.n, nombre = defSobre(m.tipo).corto } or nil, tipos = self:tiposInfo(),
 		dia = ti.dia, abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
 end
@@ -344,6 +392,16 @@ function Tienda:pintarEstantes()
 			local y = e.repisas[fila + 1]
 			sobre3D(e.sobres, st.tipo, e.cf * CFrame.new(-4.03 + col * 1.15, y + 0.8, -0.3) * CFrame.Angles(math.rad(8), 0, 0))
 		end
+		-- Con una caja en los brazos: lugares en verde donde caben sus sobres
+		local m = self:mano()
+		if m and m.n > 0 and (not st.tipo or st.n == 0 or st.tipo == m.tipo) then
+			for k = st.n + 1, math.min(CAP_ESTANTE, st.n + m.n) do
+				local fila, col = math.floor((k - 1) / 8), (k - 1) % 8
+				local y = e.repisas[fila + 1]
+				parte({ Name = "Lugar", Size = Vector3.new(1, 1.5, 0.15), CFrame = e.cf * CFrame.new(-4.03 + col * 1.15, y + 0.8, -0.3) * CFrame.Angles(math.rad(8), 0, 0),
+					Color = Color3.fromRGB(61, 220, 151), Material = Enum.Material.Neon, Transparency = 0.6, CanCollide = false, CastShadow = false }, e.sobres)
+			end
+		end
 	end
 	self:pintarPrompts()
 end
@@ -353,6 +411,7 @@ function Tienda:pintarPrompts()
 	for i, e in ipairs(self.estantes) do
 		e.prompt.ActionText = (m and m.n > 0) and string.format("Acomodar %s (%d)", defSobre(m.tipo).corto, m.n) or "Ver estante"
 	end
+	for i, e in ipairs(self.estantes) do e.pTomar.Enabled = m == nil and self.perfil.tienda.estantes[i].n > 0 end
 	self.pDejar.Enabled = m ~= nil and m.n > 0
 	self.pTirar.Enabled = m ~= nil
 	self.pTirar.ActionText = (m and m.n > 0) and "Tirar caja" or "Tirar caja vacía"
@@ -366,7 +425,7 @@ function Tienda:pintarCajas()
 		if not c.mano then
 			k += 1
 			local col, fil = (k - 1) % 3, math.floor((k - 1) / 3)
-			local caja = parte({ Name = "Caja", Size = Vector3.new(2.3, 1.8, 2.1), Position = self.zona + Vector3.new(-2.8 + col * 2.8, 1.95, -1.2 + fil * 2.4), Color = Color3.fromRGB(196, 150, 95), Material = Enum.Material.Cardboard }, self.cajasPiso)
+			local caja = parte({ Name = "Caja", Size = Vector3.new(2.3, 1.8, 2.1), Position = self.zona + Vector3.new(-2.8 + col * 2.8, 1.66, -1.2 + fil * 2.4), Color = Color3.fromRGB(196, 150, 95), Material = Enum.Material.Cardboard }, self.cajasPiso)
 			parte({ Name = "Cinta", Size = Vector3.new(2.32, 0.4, 2.12), Position = caja.Position + Vector3.new(0, 0.3, 0), Color = colorHex(defSobre(c.tipo).color), CanCollide = false }, self.cajasPiso)
 			cartel(caja, string.format("%s\n%d", defSobre(c.tipo).corto, c.n), Enum.NormalId.Top)
 			local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Cargar caja"; pr.ObjectText = string.format("%d sobres %s", c.n, defSobre(c.tipo).corto)
@@ -395,7 +454,19 @@ function Tienda:pintarMano()
 end
 
 function Tienda:cambioCajas()
-	self:pintarCajas(); self:pintarMano(); self:pintarPrompts(); self:emitir()
+	self:pintarCajas(); self:pintarMano(); self:pintarEstantes(); self:emitir()
+end
+
+-- «Tomar uno»: saca un sobre del estante y lo abre el jugador (ya lo pagó al comprar la caja)
+function Tienda:tomarUno(i)
+	local st = self.perfil.tienda.estantes[i]
+	if self:mano() or not st or st.n <= 0 or not st.tipo then return end
+	if not self.abrirTomado then return end
+	local tipo = st.tipo
+	st.n -= 1
+	if st.n == 0 then st.tipo = nil end
+	self:pintarEstantes(); self:emitir()
+	self.abrirTomado(tipo)
 end
 
 -- Carta dibujada en una pieza (su arte recortado de la hoja)
@@ -435,53 +506,89 @@ function Tienda:pintarExhibicion()
 end
 
 -- ===== Mercancía =====
--- Pedir una caja (web: orderBox). La trae el repartidor a la zona de entregas.
-function Tienda:pedirCaja(tipo)
+-- Pedir cajas (web: orderBox). Llegan en camioneta a la plataforma de entregas de afuera.
+function Tienda:espacioCajas()
+	return math.max(0, MAX_CAJAS - #self.perfil.tienda.cajas - self.enCamino)
+end
+
+function Tienda:pedirCaja(tipo, cantidad)
 	local p = self.perfil
 	local d = defSobre(tipo)
 	if not d then return false, "Sobre inválido" end
+	cantidad = math.clamp(math.floor(tonumber(cantidad) or 1), 1, MAX_CAJAS)
 	local ok, motivo = disponible(p, tipo)
 	if not ok then return false, d.corto .. ": " .. motivo end
-	local costo = r2(d.costo * CAJA_SOBRES)
-	if #p.tienda.cajas + self.enCamino >= MAX_CAJAS then return false, "La zona de entregas está llena" end
-	if p.dinero < costo then return false, "No te alcanza: la caja cuesta $" .. Coleccion.fmt(costo) end
+	local libre = self:espacioCajas()
+	if libre <= 0 then return false, "La plataforma de entregas está llena" end
+	if cantidad > libre then return false, string.format("Solo caben %d caja%s más en la plataforma", libre, libre == 1 and "" or "s") end
+	local costo = r2(d.costo * CAJA_SOBRES * cantidad)
+	if p.dinero < costo then return false, "No te alcanza: cuesta $" .. Coleccion.fmt(costo) end
 	p.dinero = r2(p.dinero - costo)
-	self.enCamino += 1
-	table.insert(p.tienda.pendientes, tipo)
+	self.enCamino += cantidad
+	for _ = 1, cantidad do table.insert(p.tienda.pendientes, tipo) end
 	local espera = (p.nivel or 1) >= 2 and 3 or 6 -- web: deliveryDelay
-	self.avisar(string.format("📦 Pedido en camino: caja de %s", d.corto))
-	task.delay(espera, function() self:llegaRepartidor(tipo) end)
+	self.avisar(string.format("🚚 Pedido en camino: %d caja%s de %s", cantidad, cantidad == 1 and "" or "s", d.corto))
+	task.delay(espera, function() self:llegaRepartidor(tipo, cantidad) end)
 	return true
 end
 
-function Tienda:llegaRepartidor(tipo)
+-- Camioneta de reparto (piezas sencillas) que entra por la calle
+local function camioneta(padre, cf)
+	local van = Instance.new("Model"); van.Name = "Camioneta"
+	local function pz(tam, off, color, mat)
+		local q = parte({ Size = tam, CFrame = cf * CFrame.new(off), Color = color, Material = mat or Enum.Material.SmoothPlastic, CanCollide = false }, van)
+		return q
+	end
+	local cuerpo = pz(Vector3.new(12, 5.5, 5.6), Vector3.new(-1, 3.6, 0), Color3.fromRGB(245, 245, 250))
+	pz(Vector3.new(4, 4, 5.6), Vector3.new(6.8, 2.9, 0), Color3.fromRGB(245, 245, 250))
+	pz(Vector3.new(0.3, 2, 4.6), Vector3.new(8.85, 3.6, 0), Color3.fromRGB(120, 170, 220), Enum.Material.Glass)
+	pz(Vector3.new(12.1, 1, 5.7), Vector3.new(-1, 2.3, 0), Color3.fromRGB(255, 122, 61))
+	for _, w in ipairs({ { -5, 2.9 }, { -5, -2.9 }, { 6, 2.9 }, { 6, -2.9 } }) do
+		local r = pz(Vector3.new(2.2, 2.2, 0.8), Vector3.new(w[1], 1.1, w[2]), Color3.fromRGB(30, 30, 35))
+		r.Shape = Enum.PartType.Cylinder; r.Size = Vector3.new(0.8, 2.2, 2.2); r.CFrame = cf * CFrame.new(w[1], 1.1, w[2]) * CFrame.Angles(0, math.rad(90), 0)
+	end
+	cartel(cuerpo, "📦 CRIATURAS EXPRESS", Enum.NormalId.Front).TextColor3 = Color3.fromRGB(46, 30, 96)
+	van.PrimaryPart = cuerpo
+	van.Parent = padre
+	return van
+end
+
+function Tienda:llegaRepartidor(tipo, cantidad)
+	cantidad = cantidad or 1
 	if not self.modelo.Parent then return end
-	local function entregar()
+	local function entregarUna()
 		local pend = self.perfil.tienda.pendientes
 		local i = table.find(pend, tipo); if i then table.remove(pend, i) end
 		self.enCamino = math.max(0, self.enCamino - 1)
 		table.insert(self.perfil.tienda.cajas, { tipo = tipo, n = CAJA_SOBRES })
 		self:cambioCajas()
-		self.avisar("📦 ¡Llegó tu caja! Está en la zona amarilla de entregas")
 	end
-	local npc, hum = Personas.repartidor(self.puerta + Vector3.new(-3, 0, 4), colorHex(defSobre(tipo).color):Lerp(Color3.fromRGB(196, 150, 95), 0.6))
-	if not npc then return entregar() end
-	local cabeza = npc:FindFirstChild("Head")
+	-- La camioneta llega por la calle y se estaciona frente a la plataforma
+	local destino = CFrame.new(self.o + Vector3.new(-14, 0.4, 37))
+	local van = camioneta(self.modelo, CFrame.new(self.o + Vector3.new(-60, 0.4, 37)))
+	local cfv = Instance.new("CFrameValue"); cfv.Value = van:GetPivot()
+	cfv.Changed:Connect(function(v) if van.Parent then van:PivotTo(v) end end)
+	TweenService:Create(cfv, TweenInfo.new(2.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Value = destino }):Play()
 	task.spawn(function()
-		self:caminar(hum, self.o + Vector3.new(-4, 3, 20), 8)
-		self:caminar(hum, self.zona + Vector3.new(4, 3, 0), 8)
-		local enBrazos = npc:FindFirstChild("CajaEnBrazos"); if enBrazos then enBrazos:Destroy() end
-		globo(cabeza, "¡Paquete! 📦", 2.5)
-		entregar()
+		task.wait(2.5)
+		local npc, hum = Personas.repartidor(self.o + Vector3.new(-14, 3, 33), colorHex(defSobre(tipo).color):Lerp(Color3.fromRGB(196, 150, 95), 0.6))
+		if npc then
+			self:caminar(hum, self.zona + Vector3.new(0, 3, 3.6), 6)
+			local enBrazos = npc:FindFirstChild("CajaEnBrazos"); if enBrazos then enBrazos:Destroy() end
+			globo(npc:FindFirstChild("Head"), "¡Paquete! 📦", 2.5)
+		end
+		for k = 1, cantidad do entregarUna(); if k < cantidad then task.wait(0.35) end end
+		self.avisar(string.format("📦 ¡Llegó%s tu%s caja%s! Está%s en la plataforma de ENTREGA, afuera", cantidad > 1 and "ron" or "", cantidad > 1 and "s" or "", cantidad > 1 and "s" or "", cantidad > 1 and "n" or ""))
 		task.wait(1)
-		self:caminar(hum, self.o + Vector3.new(-4, 3, 20), 8)
-		self:caminar(hum, self.puerta + Vector3.new(-3, 0, 6), 8)
-		npc:Destroy()
+		if npc then self:caminar(hum, self.o + Vector3.new(-14, 3, 33), 6); npc:Destroy() end
+		TweenService:Create(cfv, TweenInfo.new(2.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Value = CFrame.new(self.o + Vector3.new(40, 0.4, 37)) }):Play()
+		task.wait(2.3)
+		van:Destroy(); cfv:Destroy()
 	end)
 end
 
 function Tienda:cargarCaja(c)
-	if self:mano() then self.avisar("Ya llevas una caja: acomódala o déjala en la zona de entregas"); return end
+	if self:mano() then self.avisar("Ya llevas una caja: acomódala o déjala en la plataforma de entregas"); return end
 	if not table.find(self.perfil.tienda.cajas, c) then return end
 	c.mano = true
 	self.avisar(string.format("📦 Llevas %d sobres %s: ve a un estante y mantén presionado para acomodar", c.n, defSobre(c.tipo).corto))
@@ -498,7 +605,7 @@ end
 function Tienda:tirarCaja()
 	local m = self:mano()
 	if not m then return end
-	if m.n > 0 then self.avisar(string.format("Aún tiene %d sobres: acomódalos o déjala en la zona de entregas", m.n)); return end
+	if m.n > 0 then self.avisar(string.format("Aún tiene %d sobres: acomódalos o déjala en la plataforma de entregas", m.n)); return end
 	table.remove(self.perfil.tienda.cajas, table.find(self.perfil.tienda.cajas, m))
 	self.avisar("♻️ Caja reciclada")
 	self:cambioCajas()
@@ -512,7 +619,7 @@ function Tienda:acomodar(i, primero)
 	if not m or m.n <= 0 then
 		if primero then
 			if st.tipo and st.n > 0 then self.avisar(string.format("Estante %d: %d sobres %s a $%s", i, st.n, defSobre(st.tipo).corto, Coleccion.fmt(p.precios[st.tipo])))
-			else self.avisar("Estante vacío: carga una caja de la zona amarilla de entregas 📦") end
+			else self.avisar("Estante vacío: carga una caja de la plataforma de ENTREGA, afuera 📦") end
 		end
 		return false
 	end
@@ -597,7 +704,7 @@ function Tienda:decidirEnEstante(i, nino)
 	n = math.min(n, st.n)
 	st.n -= n
 	local tipo = st.tipo
-	if st.n == 0 then self.avisar(string.format("⚠️ ¡Se vació un estante de %s! Súrtelo con una caja de la zona amarilla", defSobre(tipo).corto)) end
+	if st.n == 0 then self.avisar(string.format("⚠️ ¡Se vació un estante de %s! Súrtelo con una caja de la plataforma de entregas", defSobre(tipo).corto)) end
 	self:pintarEstantes()
 	local lineas = {}
 	for _ = 1, n do table.insert(lineas, { nombre = "Sobre " .. defSobre(tipo).corto, precio = precio, tipo = tipo }) end
