@@ -127,7 +127,7 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			local opciones = { { 0.8, "Barato" }, { 1, "Justo" }, { 1.3, "Caro" } }
 			for i, o in ipairs(opciones) do
 				local precio = math.max(0.5, math.floor(valor * o[1] * 2 + 0.5) / 2)
-				local prob = math.clamp((1.6 - precio / valor) / 0.7, 0, 1)
+				local prob = math.clamp((1.6 - precio / math.max(valor, 0.5)) / 0.7, 0.1, 1)
 				local b = boton(zEsc, { Size = UDim2.new(0, 140, 0, 56), Position = UDim2.new(0, x + (i - 1) * 150, 0, 376), ZIndex = 56,
 					Text = string.format("%s $%s\nse vende %d%%", o[2], fmt(precio), math.floor(prob * 100 + 0.5)), BackgroundColor3 = prob >= 0.7 and VERDE or (prob >= 0.35 and ORO or ROJO) })
 				b.Activated:Connect(function()

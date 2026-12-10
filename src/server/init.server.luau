@@ -61,6 +61,9 @@ local function prepararTienda(j, p)
 	local function llevar(char)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
 		if raiz then task.wait(0.2); char:PivotTo(CFrame.new(t.spawn)) end
+		-- Sin saltos: en una tienda no hace falta y así nadie se sube a los muebles (también quita el botón de saltar del celular)
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then hum.UseJumpPower = false; hum.JumpHeight = 0 end
 	end
 	if j.Character then task.spawn(llevar, j.Character) end
 	j.CharacterAdded:Connect(llevar)

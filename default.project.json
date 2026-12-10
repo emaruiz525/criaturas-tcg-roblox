@@ -17,6 +17,10 @@
         "Cliente": {
           "$path": "src/client"
         }
+      },
+      "$properties": {
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 0
       }
     },
     "Workspace": {

@@ -171,7 +171,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	-- Vitrina de gradeadas (pared derecha)
 	local VX, VZ = 17.5, 8
 	parte({ Name = "VitrinaBase", Size = Vector3.new(3, 3, 10), Position = o + Vector3.new(VX, 2.5, VZ), Color = Color3.fromRGB(46, 30, 96) }, m)
-	parte({ Name = "VitrinaVidrio", Size = Vector3.new(3, 4, 10), Position = o + Vector3.new(VX, 6, VZ), Color = Color3.fromRGB(200, 230, 255), Transparency = 0.75, Material = Enum.Material.Glass, CanCollide = false }, m)
+	-- Vidrio de plástico: el material Glass esconde lo transparente que tiene detrás (por eso no se veían las gradeadas)
+	parte({ Name = "VitrinaVidrio", Size = Vector3.new(3, 4, 10), Position = o + Vector3.new(VX, 6, VZ), Color = Color3.fromRGB(200, 230, 255), Transparency = 0.85, Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false }, m)
 	local cVit = parte({ Name = "CartelVitrina", Size = Vector3.new(0.3, 1.2, 6), Position = o + Vector3.new(VX - 1.6, 8.8, VZ), Color = Color3.fromRGB(46, 30, 96) }, m)
 	cartel(cVit, "Vitrina ✦", Enum.NormalId.Left)
 	local cartasVitrina = Instance.new("Folder"); cartasVitrina.Name = "CartasVitrina"; cartasVitrina.Parent = m
@@ -399,15 +400,16 @@ function Tienda:pintarExhibicion()
 	self.cartasMesa:ClearAllChildren()
 	for i, m in ipairs(p.mesa) do
 		local col, fil = (i - 1) % 4, math.floor((i - 1) / 4)
-		local c = parte({ Name = "Suelta", Size = Vector3.new(1.5, 0.05, 2.1), Position = self.mesaPos + Vector3.new(-3 + col * 2, 3.53, -1.2 + fil * 2.5), CanCollide = false, Transparency = 1 }, self.cartasMesa)
+		local c = parte({ Name = "Suelta", Size = Vector3.new(1.3, 0.05, 1.8), Position = self.mesaPos + Vector3.new(-3.3 + col * 2.2, 3.53, -1.55 + fil * 2.5), CanCollide = false, Transparency = 1 }, self.cartasMesa)
 		cartaEnPieza(c, m.clave, Enum.NormalId.Top)
-		local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 60, 0, 22); et.StudsOffset = Vector3.new(0, 0.8, 0); et.MaxDistance = 25; et.Parent = c
-		local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(255, 210, 61); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = "$" .. Coleccion.fmt(m.precio); tl.Parent = et
+		-- etiqueta de precio plana sobre la mesa, abajo de la carta (antes flotaba y se encimaban)
+		local tag = parte({ Name = "Precio", Size = Vector3.new(1.3, 0.05, 0.45), Position = c.Position + Vector3.new(0, 0.01, 1.15), CanCollide = false, Color = Color3.fromRGB(255, 210, 61) }, self.cartasMesa)
+		cartel(tag, "$" .. Coleccion.fmt(m.precio), Enum.NormalId.Top).TextColor3 = Color3.fromRGB(27, 21, 56)
 	end
 	self.cartasVitrina:ClearAllChildren()
 	for i, g in ipairs(p.vitrina) do
 		if type(g) == "table" then
-			local c = parte({ Name = "Gradeada", Size = Vector3.new(0.1, 2.4, 1.7), Position = self.vitrinaPos + Vector3.new(-0.2, 5.6, -3.75 + (i - 1) * 1.5), CanCollide = false, Color = Color3.fromRGB(230, 240, 255), Transparency = 0.2 }, self.cartasVitrina)
+			local c = parte({ Name = "Gradeada", Size = Vector3.new(0.12, 2.2, 1.45), Position = self.vitrinaPos + Vector3.new(-0.3, 5.3, -4 + (i - 1) * 1.6), CanCollide = false, Color = Color3.fromRGB(230, 240, 255) }, self.cartasVitrina)
 			cartaEnPieza(c, g.clave, Enum.NormalId.Left)
 			local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 46, 0, 22); et.StudsOffset = Vector3.new(0, 1.6, 0); et.MaxDistance = 25; et.Parent = c
 			local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(176, 108, 255); tl.TextColor3 = Color3.new(1, 1, 1); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = g.nota .. "/10"; tl.Parent = et

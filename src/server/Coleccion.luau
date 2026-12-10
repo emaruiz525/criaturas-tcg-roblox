@@ -20,7 +20,7 @@ Coleccion.ETIQUETA = { [10] = "Gema perfecta", [9] = "Impecable", [8] = "Casi im
 local PROB_NOTA = { { 10, 0.06 }, { 9, 0.2 }, { 8, 0.28 }, { 7, 0.2 }, { 6, 0.12 }, { 5, 0.07 }, { 4, 0.04 }, { 3, 0.02 }, { 2, 0.007 }, { 1, 0.003 } }
 Coleccion.VENTA_RAPIDA = 0.55
 Coleccion.MAX_GRADEO = 5
-Coleccion.MAX_MESA = 6
+Coleccion.MAX_MESA = 8
 Coleccion.MAX_VITRINA = 6
 
 local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
@@ -39,7 +39,8 @@ end
 function Coleccion.valorSuelta(clave) return math.max(0.1, math.floor(Sobres.info(clave).valor * 10 + 0.5) / 10) end
 function Coleccion.valorGradeada(clave, nota) return math.floor(Sobres.info(clave).valor * (Coleccion.MULT[nota] or 1) * 10 + 0.5) / 10 end
 function Coleccion.ventaRapida(v) return math.max(0.5, math.floor(v * Coleccion.VENTA_RAPIDA * 2) / 2) end
-function Coleccion.probVenta(precio, valor) return math.clamp((1.6 - precio / math.max(valor, 0.01)) / 0.7, 0, 1) end
+-- Toda carta se puede vender: el precio mínimo es $0.50, así que se compara contra al menos $0.50, y la peor probabilidad es 10 %
+function Coleccion.probVenta(precio, valor) return math.clamp((1.6 - precio / math.max(valor, 0.5)) / 0.7, 0.1, 1) end
 
 local function asegurar(p)
 	p.gradeando = p.gradeando or {}
@@ -142,7 +143,7 @@ end
 
 function Coleccion.ponerEnMesa(p, clave, mult)
 	asegurar(p)
-	if #p.mesa >= Coleccion.MAX_MESA then return false, "La mesa ya tiene 6 cartas" end
+	if #p.mesa >= Coleccion.MAX_MESA then return false, "La mesa ya está llena (" .. Coleccion.MAX_MESA .. "): quita una o espera a que se vendan" end
 	if mult ~= 0.8 and mult ~= 1 and mult ~= 1.3 then return false, "Precio inválido" end
 	if Sobres.info(clave).rareza == "trofeo" then return false, "Los trofeos no se venden" end
 	if not quitarCopia(p, clave) then return false, "No tienes esa carta" end

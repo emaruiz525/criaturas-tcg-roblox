@@ -52,7 +52,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 			local raiz = jugador.Character and jugador.Character:FindFirstChild("HumanoidRootPart")
 			local t = estadoActual
 			local cerca = raiz and t and t.caja and (raiz.Position - t.caja).Magnitude < 18
-			bCobrar.Visible = (cerca and t.fila > 0) and true or false
+			bCobrar.Visible = false -- se cobra con el botón chico de la caja (más limpio, como My Trading Card Shop)
 			if t then bCobrar.Text = "💳 Cobrar" .. (t.fila > 1 and (" (" .. t.fila .. ")") or "") end
 		end
 	end)

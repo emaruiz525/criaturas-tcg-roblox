@@ -124,18 +124,22 @@ function Cobro.iniciar(gui, Remotos)
 	mostrarTicket = function(tk, enFila)
 		ticket = tk; limpiar(); panel.Visible = true
 		local n = #tk.lineas
-		titulo.Text = string.format("🧾 Escanea %d artículo%s%s", n, n > 1 and "s" or "", enFila and enFila > 1 and ("  ·  🧍 " .. enFila .. " en fila") or "")
+		titulo.Text = string.format("🧾 Toca cada artículo (%d)%s", n, enFila and enFila > 1 and ("  ·  🧍 " .. enFila .. " en fila") or "")
 		local lTotal = texto(zona, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 200), Text = "Total: $0", TextColor3 = ORO, ZIndex = 42 })
 		local escaneados, total = 0, 0
+		-- Lista de artículos (como una caja real): cabe cualquier cantidad, se desliza si son muchos
+		local lista = Instance.new("ScrollingFrame"); lista.Size = UDim2.new(1, 0, 0, 192); lista.BackgroundTransparency = 1; lista.BorderSizePixel = 0
+		lista.ScrollBarThickness = 6; lista.AutomaticCanvasSize = Enum.AutomaticSize.Y; lista.CanvasSize = UDim2.new(); lista.ZIndex = 42; lista.Parent = zona
+		local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 6); lay.Parent = lista
 		for i, l in ipairs(tk.lineas) do
 			local esSobre = l.clave == nil
-			local s = boton(zona, { Size = UDim2.new(0, 120, 0, 170), Position = UDim2.new(0.5, (i - 1 - (n - 1) / 2) * 136 - 60, 0, 10),
-				Text = (esSobre and "CRIATURAS\nOrigen" or ((l.gradeada and "🏅\n" or "🃏\n") .. l.nombre)) .. "\n$" .. fmt(l.precio) .. "\n\n📡 Toca", ZIndex = 42,
+			local s = boton(lista, { Size = UDim2.new(1, -10, 0, 44), LayoutOrder = i, TextXAlignment = Enum.TextXAlignment.Left,
+				Text = string.format("  %s %s   ·   $%s", esSobre and "📦" or (l.gradeada and "🏅" or "🃏"), l.nombre, fmt(l.precio)), ZIndex = 43,
 				BackgroundColor3 = esSobre and Color3.fromRGB(255, 122, 61) or Color3.fromRGB(120, 90, 220), TextColor3 = Color3.new(1, 1, 1) })
 			s.Activated:Connect(function()
 				if s:GetAttribute("listo") then return end
 				s:SetAttribute("listo", true)
-				s.BackgroundColor3 = VERDE; s.Text = "✓\nEscaneado\n$" .. fmt(l.precio)
+				s.BackgroundColor3 = VERDE; s.Text = string.format("  ✓ %s   ·   $%s", l.nombre, fmt(l.precio))
 				escaneados += 1; total = math.floor((total + l.precio) * 100 + 0.5) / 100
 				lTotal.Text = "Total: $" .. fmt(total)
 				if escaneados == n then
