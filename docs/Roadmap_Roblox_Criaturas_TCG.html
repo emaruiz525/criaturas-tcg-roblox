@@ -143,6 +143,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
   <div class="regla"><b>Studio cerrado al publicar.</b> Con la Creación en equipo prendida, si Studio está abierto Roblox responde «servidor ocupado» y no me deja publicar la versión nueva.</div>
   <div class="regla"><b>El diagnóstico del arte.</b> Solo a ti te aparece debajo del botón verde un texto «Arte: X/21 hojas cargadas». Si algún día las cartas salen en blanco, ese número dice si es un problema de permisos.</div>
   <div class="regla"><b>Antes de programar, leer la web.</b> Cada sistema se copia primero de la versión web (sus números y su flujo) y luego se adapta a Roblox. La revisión del 9 de diciembre encontró 23 diferencias que ya se corrigieron; ver <code>Revision_Web_vs_Roblox.html</code>.</div>
+  <div class="regla"><b>La ropa de los clientes sale del catálogo gratuito de Roblox.</b> Solo usamos prendas hechas por Roblox y gratis (pelo, camisas, pantalones, gorras, lentes), así que no necesitan tu permiso como el arte de las cartas.</div>
   <div class="regla"><b>Las explosiones solo salen con cartas raras o mejores</b> (o brillantes), igual que en la web. Un sobre de puras comunes solo voltea las cartas.</div>
 </section>
 
@@ -173,14 +174,14 @@ const E=[
  inc:['El local en 3D: estantes, mesa de sueltas, caja registradora, letrero y contenedor','Pedir cajas, recibirlas con el repartidor y acomodar los sobres en los estantes','Clientes que entran, esquivan los muebles, eligen y hacen fila','Cobrar: escanear, terminal de tarjeta y cambio en efectivo','Ciclo de día y noche, con resumen al cerrar'],
  pr:['Comprar una caja y que llegue el repartidor','Acomodar sobres en un estante','Los clientes compran y no se atoran en los muebles','Cobrar con tarjeta y con efectivo','Al final del día sale el resumen de ventas','Controles cómodos en celular'],
  listo:'Terminada el 9 de diciembre: cajas, estante, clientes, cobro con escaneo, tarjeta y efectivo, reloj y resumen del día. Pendiente para más adelante: repartidor caminando y animación de los clientes.'},
-{n:'4',t:'Álbum, gradeo y vitrina',f:'9 dic · en prueba',e:'ahora',
+{n:'4',t:'Álbum, gradeo y vitrina',f:'9 dic · 4 de 8 pruebas pasaron',e:'ahora',ok:[0,1,2,6],
  inc:['Álbum tipo carpeta a pantalla completa: Set Origen y Navidad, filtros por «tengo / me faltan» y por elemento, valor en cada carta','Gradeo como en la web: Económico $2 / 3 días, Estándar $4 / 2 días, Exprés $10 / 1 día (nivel 4); notas 1 a 10','Al regresar: «A la vitrina» o «Vender ya» al 55 %','Vitrina en la tienda (6) y coleccionistas que compran la más valiosa si les alcanza','Mesa de sueltas (6) con precio barato / justo / caro y su probabilidad de venta','Cobro alineado a la web: centavos, billetes de $20 a $500, cambio de $200 a $0.50'],
  pr:['Botón 📒 Álbum: carpeta de 2 hojas de 9, con Set Origen y 🎄 Navidad','Filtros Todas / Tengo / Me faltan y por elemento; pasar hojas con ◀ ▶','Tocar una carta: se abre en grande con cuántas tienes y su valor','Gradear una rara o mejor con el servicio Estándar ($4): aparece en 🏅 Gradeo con «Regresa el Día N»','Abrir 2 días: al abrir avisa que regresó; elige «A la vitrina» o «Vender ya»','La gradeada se ve en la vitrina de la tienda con su nota','Poner una carta en la mesa: un cliente de sueltas la compra si está a buen precio','En el cobro aparece la carta junto a los sobres; el cambio puede llevar $0.50'],
- listo:'Lista cuando el álbum se siente igual que en la web, o mejor.'},
-{n:'3.5',t:'La tienda como en la web',f:'10–16 dic',e:'sig',
- inc:['Precio de los sobres que tú pones; si está caro, el cliente se puede ir (como en la web)','Varios estantes, cada uno con su tipo de sobre: Origen, Premium y Navideño','La caja en mano: la cargas, la abres y acomodas sobre por sobre','El repartidor que trae la caja caminando','Clientes caminando con animación'],
- pr:['Cambiar el precio del sobre y ver que con precio alto algunos clientes se van','Tener estantes de Origen y Navideño a la vez','Cargar una caja, abrirla junto al estante y acomodar sobre por sobre','Ver llegar al repartidor con la caja','Los clientes mueven las piernas al caminar'],
- listo:'Lista cuando la tienda se siente igual que la de la web. Surgió de la revisión web vs Roblox del 9 de diciembre.'},
+ listo:'Probado el 9 de diciembre: el álbum, los filtros, la carta en grande y la mesa con sus 3 precios funcionan. Algunas cartas cargan borrosas un instante (Roblox baja primero una versión ligera). Faltan: gradear, el regreso de la gradeada, la vitrina y un cambio con $0.50.'},
+{n:'3.5',t:'La tienda como en la web',f:'10 dic · en prueba',e:'ahora',
+ inc:['Precio de cada sobre con − y + de $0.50; el mercado cambia cada día. Si cobras más que el mercado, el cliente se puede ir (mismas probabilidades que la web)','3 estantes de 16 sobres, cada uno con su tipo: Origen, Navideño (en temporada) y Premium (nivel 3)','Pedidos por tipo de sobre; el repartidor entra caminando con la caja y la deja en la zona amarilla','La caja en los brazos: la cargas, mantienes presionado en el estante y acomodas sobre por sobre','Caja vacía al contenedor verde ♻️; si aún tiene sobres, la puedes dejar en la zona de entregas','Clientes más bonitos: ropa, peinados, gorras, lentes y collares del catálogo de Roblox, distintos tonos de piel y niños','Clientes y repartidor caminan con animación','Resumen del día con cuántos se fueron porque les pareció caro'],
+ pr:['En 📦 Pedidos y precios: pedir una caja de Origen y otra de Navideño','Ver al repartidor entrar caminando con la caja y dejarla en la zona amarilla','Cargar una caja: se ve en tus brazos con cuántos sobres trae','Mantener presionado en un estante: los sobres se acomodan uno por uno','Tener un estante de Origen y otro de Navideño a la vez','Tirar la caja vacía en el contenedor verde','Subir el precio a más del doble del mercado: casi todos se van diciendo que está caro','Bajarlo a menos del mercado: algunos se llevan un sobre de más','Los clientes se ven variados y bonitos, y mueven las piernas al caminar','Al cerrar el día, el resumen dice cuántos se fueron por caro'],
+ listo:'Lista cuando la tienda se siente igual que la de la web. Surgió de la revisión web vs Roblox del 9 de diciembre; los clientes bonitos los pediste el 9 de diciembre.'},
 {n:'5',t:'Progreso: niveles, misiones y mejoras',f:'5–17 ene',e:'sig',
  inc:['Niveles con recompensa y confeti','Misiones diarias, racha y logros','Pedidos con carrito y exclusivo del día','Mejoras de la tienda y el empleado que surte'],
  pr:['Subir de nivel y recibir la recompensa','Completar una misión diaria','Cobrar un logro','Comprar una mejora y que se note','Contratar al empleado'],
@@ -207,6 +208,7 @@ const E=[
  listo:'Lista cuando Roblox lo abre a todas las edades. ◆ Hito estimado: inicios de marzo.'},
 ];
 const K='roadmap_roblox_pruebas';let P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+for(let i=0;i<E.length;i++)for(const j of (E[i].ok||[]))if(P[i+'_'+j]===undefined)P[i+'_'+j]=true;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
 const etq={hecha:['e-hecha','✅ Hecha'],ahora:['e-ahora','🔨 En curso'],sig:['e-sig','Por hacer']};
 function pinta(){
@@ -224,13 +226,13 @@ function pinta(){
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   b.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>b.textContent='📋 Copiar reporte de esta entrega',2500)});
  const h=E.filter(x=>x.e==='hecha').length+0.5*E.filter(x=>x.e==='ahora').length;
- document.getElementById('pb').style.width=(h/E.length*100)+'%';const act=E.find(x=>x.e==='ahora');document.getElementById('pt').textContent=`Preparación lista · ${E.slice(1).filter(x=>x.e==='hecha').length} de ${E.length-1} entregas terminadas · entrega ${act?act.n:''} en prueba`;
+ document.getElementById('pb').style.width=(h/E.length*100)+'%';const act=E.filter(x=>x.e==='ahora').map(x=>x.n).join(' y ');document.getElementById('pt').textContent=`Preparación lista · ${E.slice(1).filter(x=>x.e==='hecha').length} de ${E.length-1} entregas terminadas · entregas ${act} en prueba`;
 }
 pinta();
 // gantt [nombre, inicio semana (decimal), duración semanas, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
-const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.4+0.6,1,'sig'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
-const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,9)-ini)/(7*864e5);
+const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
+const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,10)-ini)/(7*864e5);
 let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
 for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';
  if(Math.floor(a)===w){const off=(a-w)*100;if(e==='hito')c=`<span class="hito" style="left:calc(${off}% + 4px)"></span>`;else c=`<span class="bar" style="left:calc(${off}% + 3px);width:calc(${Math.min(d,15-a)*100}% - 6px);background:${C[e]}">${d>=1?d+' sem':''}</span>`}

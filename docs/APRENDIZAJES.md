@@ -6,3 +6,6 @@
 - **Explosiones** solo para rara o mejor (o brillante), igual que la web.
 - **Rojo y posiciones:** en default.project.json la posición de una pieza va como `"CFrame": {"CFrame": {"position": [...], "orientation": [[1,0,0],[0,1,0],[0,0,1]]}}`. Rojo ignora `Position`, y eso dejó el piso base 10 studs más alto y la tienda enterrada.
 - **Antes de programar, leer la web.** Cada sistema se copia de la versión web (números y flujo) y después se adapta. La revisión del 9 dic encontró 23 diferencias (gradeo, vitrina, mesa, cobro, álbum); ver docs/Revision_Web_vs_Roblox.html.
+- **Letreros al revés.** La cara «Front» de una pieza mira hacia -Z. Para que un letrero o un sobre se vea desde el pasillo, la pieza se orienta con `CFrame.lookAt(pos, pos + haciaDondeMira)`. Los letreros del estante viejo y el de la entrada miraban hacia la pared.
+- **Ropa de NPC:** solo prendas gratuitas creadas por Roblox (se buscan con catalog.roblox.com, CreatorName=Roblox, MaxPrice=0). No necesitan permiso. Si una no carga, el cliente sale sin ropa en vez de no salir.
+- **Animar NPC en el servidor:** el script «Animate» del modelo es LocalScript y no corre en un NPC; se cargan las animaciones R15 de Roblox (caminar 507777826, quieto 507766388) en el Animator desde el servidor.

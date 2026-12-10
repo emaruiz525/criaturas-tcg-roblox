@@ -20,6 +20,7 @@ local fObtener = Instance.new("RemoteFunction"); fObtener.Name = "ObtenerPerfil"
 local fAbrir = Instance.new("RemoteFunction"); fAbrir.Name = "ComprarYAbrir"; fAbrir.Parent = remotos
 local fPrueba = Instance.new("RemoteFunction"); fPrueba.Name = "DineroPrueba"; fPrueba.Parent = remotos
 local fPedirCaja = Instance.new("RemoteFunction"); fPedirCaja.Name = "PedirCaja"; fPedirCaja.Parent = remotos
+local fPrecio = Instance.new("RemoteFunction"); fPrecio.Name = "Precio"; fPrecio.Parent = remotos
 local fAbrirTienda = Instance.new("RemoteFunction"); fAbrirTienda.Name = "AbrirTienda"; fAbrirTienda.Parent = remotos
 local eEstado = Instance.new("RemoteEvent"); eEstado.Name = "Estado"; eEstado.Parent = remotos
 local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent = remotos
@@ -75,12 +76,18 @@ Players.PlayerRemoving:Connect(function(j)
 	if t then t:destruir() end
 end)
 
-fPedirCaja.OnServerInvoke = function(j)
+fPedirCaja.OnServerInvoke = function(j, tipo)
 	local t = Tienda.de(j)
 	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
-	local ok, err = t:pedirCaja()
+	if typeof(tipo) ~= "string" then tipo = "origen" end
+	local ok, err = t:pedirCaja(tipo)
 	t:emitir()
 	return { ok = ok, error = err }
+end
+fPrecio.OnServerInvoke = function(j, tipo, delta)
+	local t = Tienda.de(j)
+	if not t or typeof(tipo) ~= "string" or typeof(delta) ~= "number" then return false end
+	return t:cambiarPrecio(tipo, delta)
 end
 -- Álbum, gradeo, mesa y vitrina: una sola función con la acción
 fColeccion.OnServerInvoke = function(j, accion, a, b)
