@@ -103,7 +103,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 
 <section id="pendientes">
   <h2>🧪 Pruebas pendientes</h2>
-  <p class="sub">Todo lo que falta probar de las entregas en curso. Toca una prueba para marcarla como hecha; se guarda en este navegador.</p>
+  <p class="sub">Todo lo que falta probar de las entregas en curso. Toca una prueba para marcarla (se queda palomeada); vuelve a tocarla para desmarcarla. Se guarda en este navegador.</p>
   <div id="pend"></div>
   <div class="btns"><button id="copiaPend">📋 Copiar todo lo pendiente</button></div>
 </section>
@@ -246,9 +246,9 @@ function pinta(){
   b.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>b.textContent='📋 Copiar reporte de esta entrega',2500)});
  // Pruebas pendientes de las entregas en curso
  const D=document.getElementById('pend');let tot=0;
- D.innerHTML=E.map((x,i)=>{if(x.e!=='ahora')return '';const f=x.pr.map((s,j)=>P[i+'_'+j]?'':`<li data-k="${i}_${j}"><i></i><span>${s}</span></li>`).join('');const n=x.pr.filter((s,j)=>!P[i+'_'+j]).length;tot+=n;
+ D.innerHTML=E.map((x,i)=>{if(x.e!=='ahora')return '';const f=x.pr.map((s,j)=>`<li data-k="${i}_${j}" class="${P[i+'_'+j]?'ok':''}"><i></i><span>${s}</span></li>`).join('');const n=x.pr.filter((s,j)=>!P[i+'_'+j]).length;tot+=n;
   return `<div class="ent ahora abierta"><div class="eh"><span class="en">${x.n}</span><div><b>Entrega ${x.n}: ${x.t}</b><small>${n?n+' de '+x.pr.length+' pruebas pendientes':'✅ Todas probadas: avísame para cerrarla'}</small></div></div><div class="eb"><ul class="chk">${f}</ul></div></div>`}).join('')+(tot?'':'<p>🎉 No hay pruebas pendientes.</p>');
- D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=true;guarda();pinta()});
+ D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();pinta()});
  document.getElementById('copiaPend').onclick=async(ev)=>{const t='Pruebas de Criaturas TCG en Roblox:\n'+E.map((x,i)=>x.e!=='ahora'?'':`\nEntrega ${x.n} · ${x.t}\n`+x.pr.map((s,j)=>(P[i+'_'+j]?'✅ ':'❌ ')+s).join('\n')).join('')+'\n\nLo que falló o se sintió raro: \n(Te adjunto capturas o video)';
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   ev.target.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>ev.target.textContent='📋 Copiar todo lo pendiente',2500)};

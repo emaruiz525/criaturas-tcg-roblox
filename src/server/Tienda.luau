@@ -158,7 +158,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	-- Puertas de vidrio corredizas: se abren solas cuando alguien se acerca
 	local puertas = {}
 	for _, lado in ipairs({ -1, 1 }) do
-		local hoja = parte({ Name = "PuertaVidrio", Size = Vector3.new(6, 9, 0.3), Position = o + Vector3.new(lado * 3, 5.5, 18), Color = Color3.fromRGB(190, 225, 255), Transparency = 0.6, CastShadow = false }, m)
+		local hoja = parte({ Name = "PuertaVidrio", Size = Vector3.new(6, 9, 0.3), Position = o + Vector3.new(lado * 3, 5.5, 18), Color = Color3.fromRGB(190, 225, 255), Transparency = 0.6, CastShadow = false, CanCollide = false }, m) -- nunca estorban el paso; solo se deslizan de adorno
 		table.insert(puertas, { hoja = hoja, cerrada = hoja.Position, abierta = hoja.Position + Vector3.new(lado * 5.6, 0, 0) })
 	end
 	local pLetrero = o + Vector3.new(0, 15, 18.6)
@@ -241,7 +241,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	task.spawn(function()
 		local abiertas = false
 		local centroPuerta = o + Vector3.new(0, 3, 18)
-		while m.Parent do
+		task.wait(1) -- espera a que el local ya esté en el mundo
+	while m.Parent do
 			local cerca = false
 			for _, h in ipairs(workspace:GetPartBoundsInRadius(centroPuerta, 9)) do
 				if h.Name == "HumanoidRootPart" then cerca = true; break end
