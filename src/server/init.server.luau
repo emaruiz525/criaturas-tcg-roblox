@@ -92,12 +92,10 @@ fColeccion.OnServerInvoke = function(j, accion, a, b)
 		ultimaAccion[j] = now
 	end
 	local ok, extra = true, nil
-	if accion == "gradear" then ok, extra = Coleccion.gradear(p, a)
-	elseif accion == "recoger" then ok, extra = Coleccion.recoger(p, tonumber(a))
+	if accion == "gradear" then ok, extra = Coleccion.gradear(p, a, b)
+	elseif accion == "resolver" then ok, extra = Coleccion.resolver(p, tonumber(a), b)
 	elseif accion == "mesa" then ok, extra = Coleccion.ponerEnMesa(p, a, tonumber(b))
 	elseif accion == "quitarMesa" then ok, extra = Coleccion.quitarDeMesa(p, tonumber(a))
-	elseif accion == "vitrina" then ok, extra = Coleccion.ponerEnVitrina(p, tonumber(a))
-	elseif accion == "quitarVitrina" then ok, extra = Coleccion.quitarDeVitrina(p, tonumber(a))
 	end
 	local t = Tienda.de(j)
 	if t and accion ~= "ver" then t:pintarExhibicion() end

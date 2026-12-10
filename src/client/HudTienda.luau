@@ -3,6 +3,8 @@
 local TweenService = game:GetService("TweenService")
 
 local HudTienda = {}
+local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
+
 
 local ORO = Color3.fromRGB(255, 210, 61)
 local FONDO = Color3.fromRGB(27, 21, 56)
@@ -85,7 +87,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 		local mm, ss = math.floor(t.restante / 60), t.restante % 60
 		lDia.Text = t.abierta and string.format("Día %d · %d:%02d", t.dia, mm, ss) or string.format("Día %d · cerrada", t.dia)
 		lStock.Text = string.format("Estante %d/%d · Bodega %d", t.estante, t.capacidad, t.bodega)
-		lHoy.Text = string.format("Hoy: %d ventas · $%d%s", t.hoy.ventas, t.hoy.ingresos, t.fila > 0 and (" · 🧍 " .. t.fila .. " en caja") or "")
+		lHoy.Text = string.format("Hoy: %d ventas · $%s%s", t.hoy.ventas, fmt(t.hoy.ingresos), t.fila > 0 and (" · 🧍 " .. t.fila .. " en caja") or "")
 		bAbrir.Visible = not t.abierta
 		bCaja.Size = t.abierta and UDim2.new(0.94, 0, 0, 44) or UDim2.new(0.46, 0, 0, 44)
 	end
@@ -108,7 +110,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 	bLuego.Activated:Connect(function() capa.Visible = false end)
 	Remotos.ResumenDia.OnClientEvent:Connect(function(r)
 		tTit.Text = "🌙 Fin del día " .. r.dia
-		tCuerpo.Text = string.format("💰 Ventas: <b>%d sobres</b>\n🃏 Cartas vendidas: <b>%d</b>\n💵 Ingresos: <b>$%d</b>\n😞 Se fueron sin comprar: <b>%d</b>\n😠 Se cansaron de esperar: <b>%d</b>", r.ventas, r.cartas or 0, r.ingresos, r.sinStock, r.enojados)
+		tCuerpo.Text = string.format("💰 Ventas: <b>%d sobres</b>\n🃏 Cartas vendidas: <b>%d</b>\n💵 Ingresos: <b>$%s</b>\n😞 Se fueron sin comprar: <b>%d</b>\n😠 Se cansaron de esperar: <b>%d</b>", r.ventas, r.cartas or 0, fmt(r.ingresos), r.sinStock, r.enojados)
 		capa.Visible = true
 	end)
 

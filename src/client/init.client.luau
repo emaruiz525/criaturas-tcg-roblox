@@ -16,6 +16,7 @@ local ORO = Color3.fromRGB(255, 210, 61)
 local FONDO = Color3.fromRGB(27, 21, 56)
 local CW, CH = 240, 336 -- carta grande
 
+local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
 local function hex(h: string) return Color3.fromHex((string.gsub(h, "#", ""))) end
 local function redondo(obj, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 12); c.Parent = obj; return c end
 local function tw(obj, t, props, estilo, dir)
@@ -110,7 +111,7 @@ local function mostrarAviso(msg)
 	task.delay(2.5, function() if aviso.Text == msg then aviso.Visible = false end end)
 end
 local function pintarPerfil(p)
-	lDinero.Text = "$ " .. tostring(p.dinero)
+	lDinero.Text = "$ " .. fmt(p.dinero)
 	lAlbum.Text = string.format("📒 %d / %d · Nv %d", p.unicas, TOTAL_SET, p.nivel)
 end
 

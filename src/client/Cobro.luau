@@ -4,6 +4,8 @@
 local TweenService = game:GetService("TweenService")
 
 local Cobro = {}
+local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
+
 
 local ORO = Color3.fromRGB(255, 210, 61)
 local FONDO = Color3.fromRGB(27, 21, 56)
@@ -26,7 +28,7 @@ end
 
 function Cobro.iniciar(gui, Remotos)
 	local panel = Instance.new("Frame")
-	panel.Size = UDim2.new(0, 460, 0, 380); panel.Position = UDim2.new(0.5, -230, 1, -400)
+	panel.Size = UDim2.new(0, 460, 0, 400); panel.Position = UDim2.new(0.5, -230, 1, -420)
 	panel.BackgroundColor3 = FONDO; panel.Visible = false; panel.ZIndex = 40; panel.Parent = gui; redondo(panel, 18)
 	local borde = Instance.new("UIStroke"); borde.Thickness = 3; borde.Color = ORO; borde.Parent = panel
 	local titulo = texto(panel, { Size = UDim2.new(1, -60, 0, 32), Position = UDim2.new(0, 16, 0, 10), Text = "", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 41 })
@@ -49,69 +51,72 @@ function Cobro.iniciar(gui, Remotos)
 
 	local function enviar(valor)
 		local r = Remotos.TerminarCobro:InvokeServer(ticket.id, valor)
-		if not r then return end
+		if not r then return false end
 		if not r.ok then
 			msg.Text = "⚠️ " .. (r.error or "Intenta de nuevo"); task.spawn(sacudir)
-			return
+			if r.error == "El cliente se cansó y se fue" or r.error == "Ese cliente ya no está en la fila" then task.wait(1); panel.Visible = false; ticket = nil end
+			return false
 		end
 		if r.siguiente then
 			mostrarTicket(r.siguiente, r.quedan)
 		else
 			panel.Visible = false; ticket = nil
 		end
+		return true
 	end
 
-	-- Fase 2a: tarjeta → teclear el total en la terminal
+	-- Fase 2a: tarjeta → teclear el total en la terminal (web: teclear / cobrarTarjeta)
 	local function faseTarjeta()
 		limpiar()
-		titulo.Text = string.format("💳 Paga con tarjeta · Total $%d", ticket.total)
-		local pantalla = texto(zona, { Size = UDim2.new(1, 0, 0, 52), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
+		titulo.Text = "💳 Paga con tarjeta · Total $" .. fmt(ticket.total)
+		local pantalla = texto(zona, { Size = UDim2.new(1, 0, 0, 48), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
 		redondo(pantalla, 10)
-		texto(zona, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 56), Text = "Teclea el total en la terminal y toca Cobrar", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
+		local ayuda = texto(zona, { Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 0, 52), Text = "Teclea el total en la terminal y toca Cobrar", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
 		local monto = ""
-		local teclas = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK" }
+		local teclas = { "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫" }
 		for i, k in ipairs(teclas) do
 			local col, fil = (i - 1) % 3, math.floor((i - 1) / 3)
-			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 46), Position = UDim2.new(col * 0.345, 0, 0, 86 + fil * 52), Text = k == "OK" and "Cobrar" or k, ZIndex = 42,
-				BackgroundColor3 = k == "OK" and VERDE or (k == "⌫" and ROJO or Color3.fromRGB(235, 230, 255)) })
+			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 40), Position = UDim2.new(col * 0.345, 0, 0, 78 + fil * 45), Text = k, ZIndex = 42, BackgroundColor3 = k == "⌫" and ROJO or Color3.fromRGB(235, 230, 255) })
 			b.Activated:Connect(function()
 				if k == "⌫" then monto = string.sub(monto, 1, -2)
-				elseif k == "OK" then if monto ~= "" then enviar(tonumber(monto)) end; return
-				elseif #monto < 4 then monto ..= k end
+				elseif k == "." then if not string.find(monto, ".", 1, true) then monto = (monto == "" and "0" or monto) .. "." end
+				elseif #monto < 7 and not string.match(monto, "%.%d%d$") then monto ..= k end
 				pantalla.Text = "$" .. (monto == "" and "0" or monto)
 			end)
 		end
+		local bCobrar = boton(zona, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 0, 262), Text = "Cobrar", ZIndex = 42, BackgroundColor3 = VERDE })
+		bCobrar.Activated:Connect(function()
+			if monto == "" then return end
+			local ok = enviar(tonumber(monto) or 0)
+			if not ok then monto = ""; pantalla.Text = "$0"; ayuda.Text = "Monto incorrecto: vuelve a teclear el total"; ayuda.TextColor3 = ROJO end
+		end)
 	end
 
-	-- Fase 2b: efectivo → juntar el cambio correcto
+	-- Fase 2b: efectivo → dar el cambio con billetes y monedas (web: DENOMS y confirmCobro)
 	local function faseEfectivo()
 		limpiar()
-		local debe = ticket.pago - ticket.total
-		titulo.Text = string.format("💵 Pagó con $%d · Total $%d", ticket.pago, ticket.total)
-		texto(zona, { Size = UDim2.new(1, 0, 0, 34), Text = string.format("Dale $%d de cambio", debe), TextColor3 = ORO, ZIndex = 42 })
+		local debe = ticket.cambio
+		titulo.Text = string.format("💵 Pagó con $%s · Total $%s", fmt(ticket.pago), fmt(ticket.total))
+		texto(zona, { Size = UDim2.new(1, 0, 0, 30), Text = "Dale $" .. fmt(debe) .. " de cambio", TextColor3 = ORO, ZIndex = 42 })
 		local cambio = 0
-		local lCambio = texto(zona, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 0, 40), Text = "", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(60, 50, 20), TextColor3 = ORO, ZIndex = 42 })
+		local lCambio = texto(zona, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 34), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(60, 50, 20), TextColor3 = ORO, ZIndex = 42 })
 		redondo(lCambio, 10)
-		local bDar
 		local function pintar()
-			lCambio.Text = "$" .. cambio .. (cambio == debe and "  ✓" or (cambio > debe and "  · te pasaste" or ""))
-			lCambio.BackgroundColor3 = cambio == debe and Color3.fromRGB(20, 70, 45) or Color3.fromRGB(60, 50, 20)
-			lCambio.TextColor3 = cambio == debe and VERDE or (cambio > debe and ROJO or ORO)
-			if bDar then bDar.BackgroundColor3 = cambio == debe and VERDE or Color3.fromRGB(110, 110, 130) end
+			local exacto = math.abs(cambio - debe) < 0.001
+			lCambio.Text = "$" .. fmt(cambio) .. (exacto and "  ✓" or (cambio > debe and "  · te pasaste" or ""))
+			lCambio.BackgroundColor3 = exacto and Color3.fromRGB(20, 70, 45) or Color3.fromRGB(60, 50, 20)
+			lCambio.TextColor3 = exacto and VERDE or (cambio > debe and ROJO or ORO)
 		end
-		local valores = { 1, 2, 5, 10, 20, 50 }
+		local valores = { 200, 100, 50, 20, 10, 5, 2, 1, 0.5 }
 		for i, v in ipairs(valores) do
 			local col, fil = (i - 1) % 3, math.floor((i - 1) / 3)
-			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 46), Position = UDim2.new(col * 0.345, 0, 0, 92 + fil * 52), Text = (v < 10 and "🪙 $" or "💵 $") .. v, ZIndex = 42, BackgroundColor3 = v < 10 and Color3.fromRGB(230, 200, 120) or Color3.fromRGB(140, 220, 160) })
-			b.Activated:Connect(function() cambio += v; pintar() end)
+			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 40), Position = UDim2.new(col * 0.345, 0, 0, 80 + fil * 45), Text = (v < 20 and "🪙 $" or "💵 $") .. fmt(v), ZIndex = 42, BackgroundColor3 = v < 20 and Color3.fromRGB(230, 200, 120) or Color3.fromRGB(140, 220, 160) })
+			b.Activated:Connect(function() cambio = math.floor((cambio + v) * 100 + 0.5) / 100; pintar() end)
 		end
-		local bBorrar = boton(zona, { Size = UDim2.new(0.31, 0, 0, 46), Position = UDim2.new(0, 0, 0, 200), Text = "↺ Borrar", ZIndex = 42, BackgroundColor3 = ROJO })
+		local bBorrar = boton(zona, { Size = UDim2.new(0.31, 0, 0, 44), Position = UDim2.new(0, 0, 0, 218), Text = "↺ Borrar", ZIndex = 42, BackgroundColor3 = ROJO })
 		bBorrar.Activated:Connect(function() cambio = 0; pintar() end)
-		bDar = boton(zona, { Size = UDim2.new(0.655, 0, 0, 46), Position = UDim2.new(0.345, 0, 0, 200), Text = "Entregar cambio", ZIndex = 42 })
-		bDar.Activated:Connect(function()
-			if cambio ~= debe then msg.Text = string.format("⚠️ Junta exactamente $%d", debe); task.spawn(sacudir); return end
-			enviar(cambio)
-		end)
+		local bDar = boton(zona, { Size = UDim2.new(0.655, 0, 0, 44), Position = UDim2.new(0.345, 0, 0, 218), Text = "Entregar cambio", ZIndex = 42, BackgroundColor3 = VERDE })
+		bDar.Activated:Connect(function() enviar(cambio) end)
 		pintar()
 	end
 
@@ -125,17 +130,19 @@ function Cobro.iniciar(gui, Remotos)
 		for i, l in ipairs(tk.lineas) do
 			local esSobre = l.clave == nil
 			local s = boton(zona, { Size = UDim2.new(0, 120, 0, 170), Position = UDim2.new(0.5, (i - 1 - (n - 1) / 2) * 136 - 60, 0, 10),
-				Text = (esSobre and "CRIATURAS\nOrigen" or ("🃏\n" .. l.nombre)) .. "\n$" .. l.precio .. "\n\n📡 Toca", ZIndex = 42,
+				Text = (esSobre and "CRIATURAS\nOrigen" or ((l.gradeada and "🏅\n" or "🃏\n") .. l.nombre)) .. "\n$" .. fmt(l.precio) .. "\n\n📡 Toca", ZIndex = 42,
 				BackgroundColor3 = esSobre and Color3.fromRGB(255, 122, 61) or Color3.fromRGB(120, 90, 220), TextColor3 = Color3.new(1, 1, 1) })
 			s.Activated:Connect(function()
 				if s:GetAttribute("listo") then return end
 				s:SetAttribute("listo", true)
-				s.BackgroundColor3 = VERDE; s.Text = "✓\nEscaneado\n$" .. l.precio
-				escaneados += 1; total += l.precio
-				lTotal.Text = "Total: $" .. total
+				s.BackgroundColor3 = VERDE; s.Text = "✓\nEscaneado\n$" .. fmt(l.precio)
+				escaneados += 1; total = math.floor((total + l.precio) * 100 + 0.5) / 100
+				lTotal.Text = "Total: $" .. fmt(total)
 				if escaneados == n then
 					task.wait(0.4)
-					if tk.metodo == "tarjeta" then faseTarjeta() else faseEfectivo() end
+					if tk.metodo == "tarjeta" then faseTarjeta()
+					elseif tk.cambio == 0 then enviar(0) -- pagó exacto
+					else faseEfectivo() end
 				end
 			end)
 		end

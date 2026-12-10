@@ -52,7 +52,15 @@ local FRASES = {
 	compra = { "¡Me llevo uno!", "¿Me saldrá una mítica?", "Uno para la colección", "¡Este sobre se ve bueno!" },
 	vacio = { "No hay sobres 😞", "¿Y los sobres?", "Vuelvo otro día…" },
 	gracias = { "¡Gracias!", "¡Nos vemos!", "¡Qué buen servicio!" },
-	enojo = { "¡Qué lento! 😠", "Mejor me voy…" },
+	enojo = { "Me cansé 😤", "Nadie atiende aquí", "Qué lento… adiós" },
+	coleccionistaMira = { "🧐 Veamos la vitrina…", "¿Tienen gradeadas?", "Busco algo para mi colección" },
+	coleccionistaCompra = { "¡Un %d/10! 🤩", "¡Esta la quiero!", "Esta va directo a mi colección" },
+	coleccionistaNo = { "Fuera de presupuesto", "Muy cara para mí…", "Regreso cuando ahorre" },
+	sueltasCompra = { "¡Justo la que me faltaba!", "A ese precio me la llevo", "Esta va a mi carpeta" },
+	sueltasNo = { "Muy caras las sueltas…", "No está la que busco", "Mejor abro sobres" },
+	tarjeta = { "Pago con tarjeta 💳", "Con tarjeta, porfa" },
+	exacto = { "¡Exacto, gracias!", "Cuentas claras 👌", "¡Qué rápido!" },
+	deMas = { "¿Me diste de más? 😏", "¡Uy, gracias!" },
 }
 local function frase(tipo) local l = FRASES[tipo]; return l[math.random(1, #l)] end
 
@@ -189,23 +197,22 @@ end
 -- Mesa de sueltas y vitrina de gradeadas
 function Tienda:pintarExhibicion()
 	local p = self.perfil
-	p.mesa = p.mesa or {}; p.vitrina = p.vitrina or {}; p.gradeadas = p.gradeadas or {}
+	Coleccion.asegurar(p)
 	self.cartasMesa:ClearAllChildren()
 	for i, m in ipairs(p.mesa) do
 		local col, fil = (i - 1) % 4, math.floor((i - 1) / 4)
 		local c = parte({ Name = "Suelta", Size = Vector3.new(1.5, 0.05, 2.1), Position = self.mesaPos + Vector3.new(-3 + col * 2, 3.53, -1.2 + fil * 2.5), CanCollide = false, Transparency = 1 }, self.cartasMesa)
 		cartaEnPieza(c, m.clave, Enum.NormalId.Top)
 		local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 60, 0, 22); et.StudsOffset = Vector3.new(0, 0.8, 0); et.MaxDistance = 25; et.Parent = c
-		local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(255, 210, 61); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = "$" .. m.precio; tl.Parent = et
+		local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(255, 210, 61); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = "$" .. Coleccion.fmt(m.precio); tl.Parent = et
 	end
 	self.cartasVitrina:ClearAllChildren()
-	for i, id in ipairs(p.vitrina) do
-		local g = Coleccion.gradeadaPorId(p, id)
-		if g then
+	for i, g in ipairs(p.vitrina) do
+		if type(g) == "table" then
 			local c = parte({ Name = "Gradeada", Size = Vector3.new(0.1, 2.4, 1.7), Position = self.vitrinaPos + Vector3.new(-0.2, 5.6, -3.75 + (i - 1) * 1.5), CanCollide = false, Color = Color3.fromRGB(230, 240, 255), Transparency = 0.2 }, self.cartasVitrina)
 			cartaEnPieza(c, g.clave, Enum.NormalId.Left)
 			local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 46, 0, 22); et.StudsOffset = Vector3.new(0, 1.6, 0); et.MaxDistance = 25; et.Parent = c
-			local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(176, 108, 255); tl.TextColor3 = Color3.new(1, 1, 1); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = "⭐" .. g.nota; tl.Parent = et
+			local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(176, 108, 255); tl.TextColor3 = Color3.new(1, 1, 1); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = g.nota .. "/10"; tl.Parent = et
 		end
 	end
 end
@@ -293,86 +300,103 @@ end
 
 function Tienda:nuevoCliente()
 	if not self.abierta or self.clientes >= 6 then return end
+	local p = self.perfil
+	Coleccion.asegurar(p)
+	-- Tipo de cliente, como en la web (spawnCustomer): coleccionista, de sueltas o normal (sobres)
+	local r = math.random()
+	local coleccionista = #p.vitrina > 0 and r < ((p.nivel or 1) >= 8 and 0.28 or 0.2)
+	local sueltas = not coleccionista and #p.mesa > 0 and r < 0.45
 	local npc, hum = crearCliente(self.puerta + Vector3.new(math.random(-4, 4), 0, 6))
 	if not npc then return end
 	self.clientes += 1
+	local cabeza = npc:FindFirstChild("Head") or npc.PrimaryPart
 	local function irse(texto)
-		if texto then globo(npc:FindFirstChild("Head") or npc.PrimaryPart, texto, 3) end
+		if texto then globo(cabeza, texto, 3) end
 		caminar(hum, self.puerta + Vector3.new(math.random(-3, 3), 0, 10), 10)
 		npc:Destroy(); self.clientes -= 1
 	end
 	task.spawn(function()
 		caminar(hum, self.puerta, 8)
-		caminar(hum, self.frenteEstante + Vector3.new(math.random(-3, 3), 0, 0), 10)
-		task.wait(1 + math.random())
-		local ti = self.perfil.tienda
-		local lleva = math.min(ti.estante, math.random(1, 2))
-		-- además de sobres, a veces se antoja una suelta de la mesa o una gradeada de la vitrina
-		local compra = self.abierta and Coleccion.elegirCompra(self.perfil, math.random() < 0.25) or nil
-		if compra then
-			caminar(hum, (compra.tipo == "mesa" and self.mesaPos or self.vitrinaPos) + Vector3.new(compra.tipo == "mesa" and 0 or -4, 3, compra.tipo == "mesa" and -4 or 0), 8)
-			task.wait(0.8)
-			if not Coleccion.apartar(self.perfil, compra) then compra = nil end
+		local c = { npc = npc, hum = hum, cobrado = false, items = 0, compra = nil }
+		if coleccionista then
+			globo(cabeza, frase("coleccionistaMira"), 2.5)
+			caminar(hum, self.vitrinaPos + Vector3.new(-4, 3, 0), 10)
+			task.wait(1.2)
+			local compra, motivo = Coleccion.compraColeccionista(p)
 			self:pintarExhibicion()
-			if compra then
-				local info = Sobres.info(compra.clave)
-				globo(npc:FindFirstChild("Head") or npc.PrimaryPart, compra.tipo == "vitrina" and ("¡Me llevo la " .. info.carta.nombre .. " ⭐" .. compra.nota .. "!") or ("¡Quiero la " .. info.carta.nombre .. "!"), 3)
+			if not compra then return irse(motivo == "vacia" and "Vitrina vacía…" or frase("coleccionistaNo")) end
+			c.compra = compra
+			globo(cabeza, string.format(frase("coleccionistaCompra"), compra.g.nota), 3)
+		elseif sueltas then
+			caminar(hum, self.mesaPos + Vector3.new(0, 3, -4), 10)
+			task.wait(1.2)
+			local compra = Coleccion.compraSueltas(p)
+			self:pintarExhibicion()
+			if not compra then return irse(frase("sueltasNo")) end
+			c.compra = compra
+			globo(cabeza, frase("sueltasCompra"), 2.5)
+		else
+			caminar(hum, self.frenteEstante + Vector3.new(math.random(-3, 3), 0, 0), 10)
+			task.wait(1 + math.random())
+			local ti = p.tienda
+			if ti.estante <= 0 or not self.abierta then
+				self.hoy.sinStock += 1
+				self.avisar("😞 Un cliente se fue: no había sobres en el estante")
+				return irse(frase("vacio"))
 			end
+			local lleva = math.min(ti.estante, 1 + math.floor(math.random() * 3)) -- web: 1 a 3 sobres
+			ti.estante -= lleva; self:pintarEstante()
+			c.items = lleva
+			globo(cabeza, frase("compra"), 2.5)
 		end
-		if (lleva <= 0 or not self.abierta) and not compra then
-			self.hoy.sinStock += 1
-			self.avisar("😞 Un cliente se fue: no había sobres en el estante")
-			return irse(frase("vacio"))
-		end
-		ti.estante -= lleva; self:pintarEstante()
-		if not compra then globo(npc:FindFirstChild("Head") or npc.PrimaryPart, frase("compra"), 2.5) end
-		local c = { npc = npc, hum = hum, cobrado = false, items = lleva, compra = compra }
 		table.insert(self.fila, c)
 		self:acomodarFila()
 		self:emitir()
 		local t0 = os.clock()
-		while not c.cobrado and npc.Parent do
+		while not c.cobrado and npc.Parent and not c.sale do
 			if c.enCobro then t0 = os.clock() end -- mientras le cobras, no se desespera
 			if os.clock() - t0 >= PACIENCIA then break end
 			task.wait(0.25)
 		end
 		if not c.cobrado then
 			local i = table.find(self.fila, c); if i then table.remove(self.fila, i) end
-			ti.estante = math.min(CAP_ESTANTE, ti.estante + c.items); self:pintarEstante() -- devuelve los sobres
-			if c.compra then Coleccion.devolver(self.perfil, c.compra); self:pintarExhibicion() end
+			p.tienda.estante = math.min(CAP_ESTANTE, p.tienda.estante + c.items); self:pintarEstante() -- devuelve los sobres
+			Coleccion.devolver(p, c.compra); self:pintarExhibicion()
 			self.hoy.enojados += 1
-			self.avisar("😠 Un cliente se cansó de esperar en la caja")
+			self.avisar(c.sale and "😠 El cliente se fue molesto por el cobro" or "😠 Un cliente se cansó de esperar en la caja")
 			self:acomodarFila(); self:emitir()
 			return irse(frase("enojo"))
 		end
-		irse(frase("gracias"))
+		globo(cabeza, c.despedida or frase("gracias"), 2.5)
+		irse(nil)
 	end)
 end
 
-local PRECIO = 5 -- precio de mercado del Sobre Origen (web: PACKS.origen.market)
-local BILLETES = { 10, 20, 50, 100, 200, 500 }
+local PRECIO = 5 -- precio del Sobre Origen (web: S.prices.origen, que empieza en 5)
+local BILLETES = { 20, 50, 100, 200, 500 } -- web: BILLS
+local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
 
--- Abre el cobro del primer cliente de la fila: qué lleva, cuánto es y cómo paga
+-- Abre el cobro del primer cliente de la fila: qué lleva, cuánto es y cómo paga (web: checkout)
 function Tienda:iniciarCobro()
 	local c = self.fila[1]
 	if not c then return nil end
 	if not c.ticket then
 		local lineas = {}
 		for _ = 1, c.items do table.insert(lineas, { nombre = "Sobre Origen", precio = PRECIO }) end
-		if c.compra then
-			local info = Sobres.info(c.compra.clave)
-			table.insert(lineas, { nombre = info.carta.nombre .. (c.compra.nota and (" ⭐" .. c.compra.nota) or ""), precio = c.compra.precio, clave = c.compra.clave })
-		end
+		if c.compra then table.insert(lineas, { nombre = c.compra.nombre, precio = c.compra.precio, clave = c.compra.clave, gradeada = c.compra.tipo == "vitrina" }) end
 		local total = 0
-		for _, l in ipairs(lineas) do total += l.precio end
-		local metodo = math.random() < 0.5 and "tarjeta" or "efectivo"
-		local pago = nil
+		for _, l in ipairs(lineas) do total = r2(total + l.precio) end
+		local metodo = math.random() < 0.3 and "tarjeta" or "efectivo" -- web: 30 % tarjeta
+		local pago
 		if metodo == "efectivo" then
-			local opciones = {}
-			for _, b in ipairs(BILLETES) do if b > total then table.insert(opciones, b) end end
-			pago = #opciones > 0 and opciones[math.random(1, math.min(2, #opciones))] or (total - total % 100 + 100)
+			local i = nil
+			for k, b in ipairs(BILLETES) do if b >= total then i = k; break end end
+			i = i or #BILLETES
+			if i < #BILLETES and math.random() < 0.4 then i += 1 end
+			pago = total > BILLETES[i] and math.ceil(total / 500) * 500 or BILLETES[i]
 		end
-		c.ticket = { id = tostring(math.random(100000, 999999)), lineas = lineas, total = total, metodo = metodo, pago = pago }
+		c.ticket = { id = tostring(math.random(100000, 999999)), lineas = lineas, total = total, metodo = metodo, pago = pago, cambio = pago and r2(pago - total) or 0 }
+		if metodo == "tarjeta" then globo(c.npc:FindFirstChild("Head") or c.npc.PrimaryPart, frase("tarjeta"), 2.5) end
 	end
 	c.enCobro = true
 	return c.ticket, #self.fila
@@ -383,23 +407,35 @@ function Tienda:cancelarCobro()
 	if c then c.enCobro = false end
 end
 
--- Termina el cobro si el monto (tarjeta) o el cambio (efectivo) son correctos
+-- Tarjeta: el monto tecleado debe ser exacto (3 errores y el cliente se va).
+-- Efectivo: hay que dar al menos el cambio; lo que des de más se pierde (web: confirmCobro).
 function Tienda:terminarCobro(id, valor)
 	local c = self.fila[1]
 	if not c or not c.ticket or c.ticket.id ~= id then return false, "Ese cliente ya no está en la fila" end
 	local tk = c.ticket
-	if typeof(valor) ~= "number" then return false, "Monto inválido" end
-	if tk.metodo == "tarjeta" and valor ~= tk.total then
-		return false, string.format("La terminal dice $%d, pero son $%d", valor, tk.total)
-	elseif tk.metodo == "efectivo" and valor ~= tk.pago - tk.total then
-		return false, string.format("Diste $%d de cambio; revisa la cuenta", valor)
+	if typeof(valor) ~= "number" or valor ~= valor then return false, "Monto inválido" end
+	valor = r2(valor)
+	local neto, extra = tk.total, 0
+	if tk.metodo == "tarjeta" then
+		if math.abs(valor - tk.total) > 0.001 then
+			c.errores = (c.errores or 0) + 1
+			globo(c.npc:FindFirstChild("Head") or c.npc.PrimaryPart, valor > tk.total and "¡Oiga, me está cobrando de más! 😠" or "Eh… ese no es el total 🤨", 2.5)
+			if c.errores >= 3 then c.sale = true; return false, "El cliente se cansó y se fue" end
+			return false, "Monto incorrecto: vuelve a teclear el total"
+		end
+		c.despedida = "¡Aprobado! Gracias 💳"
+	else
+		if valor < tk.cambio - 0.001 then return false, string.format("Te falta dar $%s de cambio", Coleccion.fmt(r2(tk.cambio - valor))) end
+		extra = r2(valor - tk.cambio)
+		neto = r2(tk.pago - valor)
+		c.despedida = extra > 0 and frase("deMas") or frase("exacto")
 	end
 	table.remove(self.fila, 1)
 	c.cobrado = true
-	self.perfil.dinero += tk.total
-	self.hoy.ventas += c.items; self.hoy.ingresos += tk.total
+	self.perfil.dinero = r2(self.perfil.dinero + neto)
+	self.hoy.ventas += c.items; self.hoy.ingresos = r2(self.hoy.ingresos + neto)
 	if c.compra then self.hoy.cartas = (self.hoy.cartas or 0) + 1 end
-	self.avisar(string.format("💰 +$%d · %d artículo%s (%s)", tk.total, #tk.lineas, #tk.lineas > 1 and "s" or "", tk.metodo))
+	self.avisar(extra > 0 and string.format("⚠️ Diste $%s de más de cambio", Coleccion.fmt(extra)) or string.format("💰 +$%s", Coleccion.fmt(neto)))
 	self:acomodarFila()
 	self:emitir()
 	return true
@@ -411,6 +447,8 @@ function Tienda:abrir()
 	self.abierta = true; self.restante = DURACION_DIA
 	self.hoy = { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0 }
 	self.avisar("🔓 ¡Abriste la tienda! Día " .. self.perfil.tienda.dia)
+	local n = Coleccion.revisar(self.perfil)
+	if n > 0 then self.avisar(string.format("📬 ¡Regres%s %d carta%s de gradeo! Revísala%s en 🏅 Gradeo", n > 1 and "aron" or "ó", n, n > 1 and "s" or "", n > 1 and "s" or "")) end
 	self:emitir()
 	task.spawn(function()
 		local siguiente = 3

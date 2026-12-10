@@ -1,29 +1,83 @@
 --!nocheck
--- Colección del jugador fuera de los sobres: gradeo, cartas gradeadas, vitrina y mesa de sueltas.
--- Mismos números que la web: gradeo $8 y 60 s; notas 6–10 con multiplicador de valor.
+-- Colección fuera de los sobres: gradeo, vitrina y mesa de sueltas.
+-- Reglas copiadas de la versión web (fase3.js y Game.js) para que el juego se sienta igual:
+--   · Gradeo por servicio: Económico $2 / 3 días, Estándar $4 / 2 días, Exprés $10 / 1 día (nivel 4).
+--   · Nota de 1 a 10 con las mismas probabilidades y multiplicadores; no se gradean comunes ni trofeos; máximo 5 a la vez.
+--   · Al regresar: «A la vitrina» (máximo 6) o «Vender ya» al 55 %.
+--   · Mesa de sueltas: máximo 6, precio redondeado a $0.50.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Sobres = require(ReplicatedStorage:WaitForChild("Compartido"):WaitForChild("Sobres"))
 
 local Coleccion = {}
 
-Coleccion.COSTO_GRADEO = 8
-Coleccion.TIEMPO_GRADEO = 60
-Coleccion.MULT = { [6] = 1, [7] = 1.2, [8] = 1.6, [9] = 2.5, [10] = 5 }
-Coleccion.MAX_MESA = 8
+Coleccion.SERVICIOS = {
+	{ id = "eco", nombre = "Económico", icono = "🐢", costo = 2, dias = 3 },
+	{ id = "std", nombre = "Estándar", icono = "📬", costo = 4, dias = 2 },
+	{ id = "exp", nombre = "Exprés", icono = "⚡", costo = 10, dias = 1, nivel = 4 },
+}
+Coleccion.MULT = { [1] = 0.4, [2] = 0.5, [3] = 0.6, [4] = 0.75, [5] = 0.85, [6] = 1, [7] = 1.2, [8] = 1.6, [9] = 2.5, [10] = 5 }
+Coleccion.ETIQUETA = { [10] = "Gema perfecta", [9] = "Impecable", [8] = "Casi impecable", [7] = "Excelente", [6] = "Muy buena", [5] = "Buena", [4] = "Aceptable", [3] = "Usada", [2] = "Maltratada", [1] = "Dañada" }
+local PROB_NOTA = { { 10, 0.06 }, { 9, 0.2 }, { 8, 0.28 }, { 7, 0.2 }, { 6, 0.12 }, { 5, 0.07 }, { 4, 0.04 }, { 3, 0.02 }, { 2, 0.007 }, { 1, 0.003 } }
+Coleccion.VENTA_RAPIDA = 0.55
+Coleccion.MAX_GRADEO = 5
+Coleccion.MAX_MESA = 6
 Coleccion.MAX_VITRINA = 6
+
+local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
+local function r05(v) return math.max(0.5, math.floor(v * 2 + 0.5) / 2) end
+Coleccion.r2, Coleccion.r05 = r2, r05
+-- $5 → "5", $0.5 → "0.50", $12.3 → "12.30"
+function Coleccion.fmt(v) if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
+
+local function notaAlAzar()
+	local r, acc = math.random(), 0
+	for _, par in ipairs(PROB_NOTA) do acc += par[2]; if r < acc then return par[1] end end
+	return 8
+end
+
+-- Valor de la carta suelta (web: singleValue, sin los efectos de mercado que llegan después)
+function Coleccion.valorSuelta(clave) return math.max(0.1, math.floor(Sobres.info(clave).valor * 10 + 0.5) / 10) end
+function Coleccion.valorGradeada(clave, nota) return math.floor(Sobres.info(clave).valor * (Coleccion.MULT[nota] or 1) * 10 + 0.5) / 10 end
+function Coleccion.ventaRapida(v) return math.max(0.5, math.floor(v * Coleccion.VENTA_RAPIDA * 2) / 2) end
+function Coleccion.probVenta(precio, valor) return math.clamp((1.6 - precio / math.max(valor, 0.01)) / 0.7, 0, 1) end
 
 local function asegurar(p)
 	p.gradeando = p.gradeando or {}
-	p.gradeadas = p.gradeadas or {}
+	p.gradeListas = p.gradeListas or {}
 	p.mesa = p.mesa or {}
 	p.vitrina = p.vitrina or {}
 	p.sigId = p.sigId or 1
+	p.tienda = p.tienda or { estante = 0, bodega = 0, dia = 1 }
+	-- Datos de la prueba anterior (gradeo por minutos y lista «gradeadas»): se pasan al formato nuevo
+	if p.gradeadas then
+		local enVit = {}
+		for _, v in ipairs(p.vitrina) do if type(v) == "number" then enVit[v] = true end end
+		local nuevaVit = {}
+		for _, v in ipairs(p.vitrina) do if type(v) == "table" then table.insert(nuevaVit, v) end end
+		for _, g in ipairs(p.gradeadas) do
+			local item = { id = g.id, clave = g.clave, nota = g.nota, valor = Coleccion.valorGradeada(g.clave, g.nota) }
+			if enVit[g.id] and #nuevaVit < Coleccion.MAX_VITRINA then table.insert(nuevaVit, item) else table.insert(p.gradeListas, item) end
+		end
+		p.vitrina = nuevaVit
+		p.gradeadas = nil
+	end
+	for _, g in ipairs(p.gradeando) do
+		if g.fin and not g.listoDia then g.listoDia = p.tienda.dia; g.tier = "std"; g.fin = nil end
+	end
+	for i = #p.mesa, 1, -1 do
+		local m = p.mesa[i]
+		m.precio = r05(m.precio or Coleccion.valorSuelta(m.clave))
+	end
 end
+Coleccion.asegurar = asegurar
 
-local function notaAlAzar()
-	local r = math.random()
-	if r < 0.08 then return 10 elseif r < 0.3 then return 9 elseif r < 0.62 then return 8 elseif r < 0.85 then return 7 end
-	return 6
+function Coleccion.estado(p)
+	asegurar(p)
+	return {
+		coleccion = p.coleccion, gradeando = p.gradeando, gradeListas = p.gradeListas, mesa = p.mesa, vitrina = p.vitrina,
+		dia = p.tienda.dia, nivel = p.nivel, servicios = Coleccion.SERVICIOS, etiquetas = Coleccion.ETIQUETA, mult = Coleccion.MULT,
+		maxVitrina = Coleccion.MAX_VITRINA, maxMesa = Coleccion.MAX_MESA, maxGradeo = Coleccion.MAX_GRADEO,
+	}
 end
 
 local function quitarCopia(p, clave)
@@ -33,134 +87,108 @@ local function quitarCopia(p, clave)
 	return true
 end
 
--- Valor de una carta suelta (en dólares enteros para cobrar fácil, mínimo $1)
-function Coleccion.valorSuelta(clave) return Sobres.info(clave).valor end
-function Coleccion.valorGradeada(g) return Sobres.info(g.clave).valor * (Coleccion.MULT[g.nota] or 1) end
-
--- Probabilidad de que un cliente compre una carta a cierto precio (igual que la web: probVenta)
-function Coleccion.probVenta(precio, valor)
-	return math.clamp((1.6 - precio / math.max(valor, 0.01)) / 0.7, 0, 1)
-end
-
-function Coleccion.estado(p)
-	asegurar(p)
-	local ahora = os.time()
-	local gradeando = {}
-	for i, g in ipairs(p.gradeando) do gradeando[i] = { clave = g.clave, restante = math.max(0, g.fin - ahora) } end
-	return { coleccion = p.coleccion, gradeando = gradeando, gradeadas = p.gradeadas, mesa = p.mesa, vitrina = p.vitrina, costoGradeo = Coleccion.COSTO_GRADEO }
-end
-
-function Coleccion.gradear(p, clave)
+function Coleccion.gradear(p, clave, servicio)
 	asegurar(p)
 	if typeof(clave) ~= "string" then return false, "Carta inválida" end
-	if #p.gradeando >= 3 then return false, "Ya tienes 3 cartas gradeándose" end
-	if p.dinero < Coleccion.COSTO_GRADEO then return false, "El gradeo cuesta $" .. Coleccion.COSTO_GRADEO end
+	local s
+	for _, x in ipairs(Coleccion.SERVICIOS) do if x.id == servicio then s = x end end
+	if not s then return false, "Elige un servicio" end
+	local r = Sobres.info(clave).rareza
+	if r == "comun" or r == "trofeo" then return false, "Las comunes y los trofeos no se gradean" end
+	if #p.gradeando >= Coleccion.MAX_GRADEO then return false, "Ya tienes 5 cartas en gradeo" end
+	if s.nivel and (p.nivel or 1) < s.nivel then return false, "El servicio Exprés se desbloquea en el nivel " .. s.nivel end
+	if p.dinero < s.costo then return false, "No te alcanza" end
 	if not quitarCopia(p, clave) then return false, "No tienes esa carta" end
-	p.dinero -= Coleccion.COSTO_GRADEO
-	table.insert(p.gradeando, { clave = clave, fin = os.time() + Coleccion.TIEMPO_GRADEO })
-	return true
+	p.dinero = r2(p.dinero - s.costo)
+	table.insert(p.gradeando, { clave = clave, listoDia = p.tienda.dia + s.dias, tier = s.id })
+	return true, { dia = p.tienda.dia + s.dias, nombre = s.nombre }
 end
 
-function Coleccion.recoger(p, i)
+-- Al abrir el día regresan los gradeos listos (con su nota)
+function Coleccion.revisar(p)
 	asegurar(p)
-	local g = p.gradeando[i]
-	if not g then return false, "No hay nada que recoger" end
-	if os.time() < g.fin then return false, "Todavía no está lista" end
-	table.remove(p.gradeando, i)
-	local nueva = { id = p.sigId, clave = g.clave, nota = notaAlAzar() }
-	p.sigId += 1
-	table.insert(p.gradeadas, nueva)
-	return true, nueva
+	local n = 0
+	for i = #p.gradeando, 1, -1 do
+		local g = p.gradeando[i]
+		if g.listoDia <= p.tienda.dia then
+			table.remove(p.gradeando, i)
+			local nota = notaAlAzar()
+			table.insert(p.gradeListas, { id = p.sigId, clave = g.clave, nota = nota, valor = Coleccion.valorGradeada(g.clave, nota) })
+			p.sigId += 1; n += 1
+		end
+	end
+	return n
 end
 
--- Mesa de sueltas: precio en dólares enteros a partir del valor (×0.8, ×1 o ×1.3)
+-- Decidir qué hacer con una gradeada que regresó
+function Coleccion.resolver(p, id, decision)
+	asegurar(p)
+	local idx
+	for i, g in ipairs(p.gradeListas) do if g.id == id then idx = i end end
+	if not idx then return false, "Esa carta ya no está" end
+	local g = p.gradeListas[idx]
+	if decision == "vitrina" then
+		if #p.vitrina >= Coleccion.MAX_VITRINA then return false, "La vitrina ya está llena" end
+		table.remove(p.gradeListas, idx); table.insert(p.vitrina, g)
+		return true, { texto = "🏅 A la vitrina: los coleccionistas vienen por ella" }
+	elseif decision == "vender" then
+		table.remove(p.gradeListas, idx)
+		local v = Coleccion.ventaRapida(g.valor)
+		p.dinero = r2(p.dinero + v)
+		return true, { texto = string.format("💰 Vendida al momento por $%s", tostring(v)) }
+	end
+	return false, "Decisión inválida"
+end
+
 function Coleccion.ponerEnMesa(p, clave, mult)
 	asegurar(p)
-	if #p.mesa >= Coleccion.MAX_MESA then return false, "La mesa ya tiene " .. Coleccion.MAX_MESA .. " cartas" end
+	if #p.mesa >= Coleccion.MAX_MESA then return false, "La mesa ya tiene 6 cartas" end
 	if mult ~= 0.8 and mult ~= 1 and mult ~= 1.3 then return false, "Precio inválido" end
+	if Sobres.info(clave).rareza == "trofeo" then return false, "Los trofeos no se venden" end
 	if not quitarCopia(p, clave) then return false, "No tienes esa carta" end
-	local precio = math.max(1, math.floor(Coleccion.valorSuelta(clave) * mult + 0.5))
-	table.insert(p.mesa, { clave = clave, precio = precio })
+	table.insert(p.mesa, { clave = clave, precio = r05(Coleccion.valorSuelta(clave) * mult) })
 	return true
 end
 
 function Coleccion.quitarDeMesa(p, i)
 	asegurar(p)
 	local m = table.remove(p.mesa, i)
-	if not m then return false end
+	if not m then return false, "Esa carta ya no está" end
 	p.coleccion[m.clave] = (p.coleccion[m.clave] or 0) + 1
 	return true
 end
 
-function Coleccion.ponerEnVitrina(p, id)
+-- Coleccionista (web: decideAtVitrina): elige la gradeada más valiosa; si cabe en su presupuesto, se la lleva
+function Coleccion.compraColeccionista(p)
 	asegurar(p)
-	if #p.vitrina >= Coleccion.MAX_VITRINA then return false, "La vitrina ya está llena" end
-	if table.find(p.vitrina, id) then return false, "Ya está en la vitrina" end
-	for _, g in ipairs(p.gradeadas) do
-		if g.id == id then table.insert(p.vitrina, id); return true end
-	end
-	return false, "No encontré esa carta"
+	if #p.vitrina == 0 then return nil, "vacia" end
+	local mejor, idx = nil, nil
+	for i, g in ipairs(p.vitrina) do if not mejor or g.valor > mejor.valor then mejor, idx = g, i end end
+	local presupuesto = (20 + math.random() * 300) * ((p.nivel or 1) >= 8 and 1.6 or 1)
+	if mejor.valor > presupuesto then return nil, "cara" end
+	table.remove(p.vitrina, idx)
+	return { tipo = "vitrina", g = mejor, precio = mejor.valor, nombre = Sobres.info(mejor.clave).carta.nombre .. " " .. mejor.nota .. "/10", clave = mejor.clave }
 end
 
-function Coleccion.quitarDeVitrina(p, id)
+-- Cliente de sueltas (web: decideAtMesa): acepta las que estén a buen precio y se lleva una al azar
+function Coleccion.compraSueltas(p)
 	asegurar(p)
-	local i = table.find(p.vitrina, id)
-	if i then table.remove(p.vitrina, i) end
-	return true
-end
-
-function Coleccion.gradeadaPorId(p, id)
-	asegurar(p)
-	for i, g in ipairs(p.gradeadas) do if g.id == id then return g, i end end
-end
-
--- Lo que un cliente podría comprar además de sobres: una suelta de la mesa o una gradeada de la vitrina
-function Coleccion.elegirCompra(p, esColeccionista)
-	asegurar(p)
-	if esColeccionista and #p.vitrina > 0 then
-		local id = p.vitrina[math.random(1, #p.vitrina)]
-		local g = Coleccion.gradeadaPorId(p, id)
-		if g then
-			local precio = math.max(1, math.floor(Coleccion.valorGradeada(g) + 0.5))
-			if math.random() < 0.55 then return { tipo = "vitrina", id = id, precio = precio, clave = g.clave, nota = g.nota } end
-		end
+	if #p.mesa == 0 then return nil end
+	local opciones = {}
+	for i, m in ipairs(p.mesa) do
+		if m.precio <= Coleccion.valorSuelta(m.clave) * (0.9 + math.random() * 0.7) then table.insert(opciones, i) end
 	end
-	if #p.mesa > 0 and math.random() < 0.6 then
-		local i = math.random(1, #p.mesa)
-		local m = p.mesa[i]
-		if math.random() < Coleccion.probVenta(m.precio, Coleccion.valorSuelta(m.clave)) then
-			return { tipo = "mesa", indice = i, precio = m.precio, clave = m.clave }
-		end
-	end
-	return nil
+	if #opciones == 0 then return nil end
+	local i = opciones[math.random(1, #opciones)]
+	local m = table.remove(p.mesa, i)
+	return { tipo = "mesa", m = m, precio = m.precio, nombre = Sobres.info(m.clave).carta.nombre, clave = m.clave }
 end
 
--- Aparta lo que eligió el cliente (sale de la mesa o vitrina hasta que pague)
-function Coleccion.apartar(p, compra)
-	if compra.tipo == "mesa" then
-		for i, m in ipairs(p.mesa) do
-			if m.clave == compra.clave and m.precio == compra.precio then table.remove(p.mesa, i); return true end
-		end
-	elseif compra.tipo == "vitrina" then
-		local g, i = Coleccion.gradeadaPorId(p, compra.id)
-		if g then
-			table.remove(p.gradeadas, i)
-			Coleccion.quitarDeVitrina(p, compra.id)
-			compra.gradeada = g
-			return true
-		end
-	end
-	return false
-end
-
--- Si el cliente se va sin pagar, la carta regresa
+-- Si el cliente se va sin pagar, la carta regresa a su lugar
 function Coleccion.devolver(p, compra)
-	if compra.tipo == "mesa" then
-		table.insert(p.mesa, { clave = compra.clave, precio = compra.precio })
-	elseif compra.tipo == "vitrina" and compra.gradeada then
-		table.insert(p.gradeadas, compra.gradeada)
-		if #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, compra.gradeada.id) end
-	end
+	if not compra then return end
+	if compra.tipo == "mesa" then table.insert(p.mesa, compra.m)
+	elseif compra.tipo == "vitrina" then table.insert(p.vitrina, compra.g) end
 end
 
 return Coleccion
