@@ -50,7 +50,7 @@ local function resumen(p, j)
 	local hoy = os.date("!*t")
 	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
 	local t = Tienda.de(j)
-	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }
+	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil }
 end
 
 local function prepararTienda(j, p)
@@ -134,10 +134,12 @@ eCancelarCobro.OnServerEvent:Connect(function(j)
 	if t then t:cancelarCobro() end
 end)
 
-fAbrirTienda.OnServerInvoke = function(j)
+fAbrirTienda.OnServerInvoke = function(j, accion)
 	local t = Tienda.de(j)
 	if not t then return false end
-	t:abrir()
+	if accion == "cerrar" then t:cerrarPuertas()
+	elseif accion == "tutorial" then t.perfil.tutorial = true
+	else t:abrir() end
 	return true
 end
 

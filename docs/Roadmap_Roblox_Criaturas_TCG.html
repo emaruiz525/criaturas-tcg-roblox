@@ -89,7 +89,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 
 <section id="resumen">
   <h2>📌 Resumen</h2>
-  <p>Construimos el juego de Roblox en <b>11 entregas</b> (la 3.5 se agregó tras la revisión contra la web). Cada una se publica en el juego privado y se puede jugar desde la app de Roblox, el navegador o el celular. Al terminar cada entrega te aviso qué probar. Tú lo juegas, marcas la lista de pruebas de esa entrega y me mandas el reporte con un botón.</p>
+  <p>Construimos el juego de Roblox en <b>14 entregas</b> (la 3.5 se agregó tras la revisión contra la web; la 4.5, 4.6 y 4.7, tras comparar con My Trading Card Shop). Cada una se publica en el juego privado y se puede jugar desde la app de Roblox, el navegador o el celular. Al terminar cada entrega te aviso qué probar. Tú lo juegas, marcas la lista de pruebas de esa entrega y me mandas el reporte con un botón.</p>
   <div class="prog"><div id="pb"></div><span id="pt"></span></div>
   <div class="kpis">
     <div class="kpi"><b>19 ene</b><span>versión jugable privada para ti, Emmanuel y tus amigos (entrega 5)</span></div>
@@ -174,14 +174,26 @@ const E=[
  inc:['El local en 3D: estantes, mesa de sueltas, caja registradora, letrero y contenedor','Pedir cajas, recibirlas con el repartidor y acomodar los sobres en los estantes','Clientes que entran, esquivan los muebles, eligen y hacen fila','Cobrar: escanear, terminal de tarjeta y cambio en efectivo','Ciclo de día y noche, con resumen al cerrar'],
  pr:['Comprar una caja y que llegue el repartidor','Acomodar sobres en un estante','Los clientes compran y no se atoran en los muebles','Cobrar con tarjeta y con efectivo','Al final del día sale el resumen de ventas','Controles cómodos en celular'],
  listo:'Terminada el 9 de diciembre: cajas, estante, clientes, cobro con escaneo, tarjeta y efectivo, reloj y resumen del día. Pendiente para más adelante: repartidor caminando y animación de los clientes.'},
-{n:'4',t:'Álbum, gradeo y vitrina',f:'9 dic · 4 de 8 pruebas pasaron',e:'ahora',ok:[0,1,2,6],
+{n:'4',t:'Álbum, gradeo y vitrina',f:'9 dic · 4 de 8 pruebas pasaron',e:'ahora',ok:[0,1,2,3,4,6],
  inc:['Álbum tipo carpeta a pantalla completa: Set Origen y Navidad, filtros por «tengo / me faltan» y por elemento, valor en cada carta','Gradeo como en la web: Económico $2 / 3 días, Estándar $4 / 2 días, Exprés $10 / 1 día (nivel 4); notas 1 a 10','Al regresar: «A la vitrina» o «Vender ya» al 55 %','Vitrina en la tienda (6) y coleccionistas que compran la más valiosa si les alcanza','Mesa de sueltas (6) con precio barato / justo / caro y su probabilidad de venta','Cobro alineado a la web: centavos, billetes de $20 a $500, cambio de $200 a $0.50'],
  pr:['Botón 📒 Álbum: carpeta de 2 hojas de 9, con Set Origen y 🎄 Navidad','Filtros Todas / Tengo / Me faltan y por elemento; pasar hojas con ◀ ▶','Tocar una carta: se abre en grande con cuántas tienes y su valor','Gradear una rara o mejor con el servicio Estándar ($4): aparece en 🏅 Gradeo con «Regresa el Día N»','Abrir 2 días: al abrir avisa que regresó; elige «A la vitrina» o «Vender ya»','La gradeada se ve en la vitrina de la tienda con su nota','Poner una carta en la mesa: un cliente de sueltas la compra si está a buen precio','En el cobro aparece la carta junto a los sobres; el cambio puede llevar $0.50'],
  listo:'Probado el 9 de diciembre: el álbum, los filtros, la carta en grande y la mesa con sus 3 precios funcionan. Algunas cartas cargan borrosas un instante (Roblox baja primero una versión ligera). Faltan: gradear, el regreso de la gradeada, la vitrina y un cambio con $0.50.'},
-{n:'3.5',t:'La tienda como en la web',f:'10 dic · en prueba',e:'ahora',
+{n:'3.5',t:'La tienda como en la web',f:'10 dic · en prueba',e:'ahora',ok:[0,2,8],
  inc:['Precio de cada sobre con − y + de $0.50; el mercado cambia cada día. Si cobras más que el mercado, el cliente se puede ir (mismas probabilidades que la web)','3 estantes de 16 sobres, cada uno con su tipo: Origen, Navideño (en temporada) y Premium (nivel 3)','Pedidos por tipo de sobre; el repartidor entra caminando con la caja y la deja en la zona amarilla','La caja en los brazos: la cargas, mantienes presionado en el estante y acomodas sobre por sobre','Caja vacía al contenedor verde ♻️; si aún tiene sobres, la puedes dejar en la zona de entregas','Clientes más bonitos: ropa, peinados, gorras, lentes y collares del catálogo de Roblox, distintos tonos de piel y niños','Clientes y repartidor caminan con animación','Resumen del día con cuántos se fueron porque les pareció caro'],
  pr:['En 📦 Pedidos y precios: pedir una caja de Origen y otra de Navideño','Ver al repartidor entrar caminando con la caja y dejarla en la zona amarilla','Cargar una caja: se ve en tus brazos con cuántos sobres trae','Mantener presionado en un estante: los sobres se acomodan uno por uno','Tener un estante de Origen y otro de Navideño a la vez','Tirar la caja vacía en el contenedor verde','Subir el precio a más del doble del mercado: casi todos se van diciendo que está caro','Bajarlo a menos del mercado: algunos se llevan un sobre de más','Los clientes se ven variados y bonitos, y mueven las piernas al caminar','Al cerrar el día, el resumen dice cuántos se fueron por caro'],
  listo:'Lista cuando la tienda se siente igual que la de la web. Surgió de la revisión web vs Roblox del 9 de diciembre; los clientes bonitos los pediste el 9 de diciembre.'},
+{n:'4.5',t:'Botones y menús nuevos',f:'10 dic · en prueba',e:'ahora',
+ inc:['Barra de iconos chicos a la izquierda: Tienda, Sobres, Álbum y Gradeo','Renglón de estado arriba: día, hora (9 AM a 9 PM), ABIERTO / CERRADO, ventas de hoy y botón ABRIR TIENDA o CERRAR PUERTAS','Cerrar puertas: ya no entran clientes y el día termina cuando se va el último','Se quitaron los 3 botones grandes de abrir sobres: ahora están en 📦 Sobres','Dinero abajo a la izquierda y avisos chicos abajo a la derecha con barrita de tiempo','Botón de interacción propio: pastilla blanca junto al estante, la caja o la mesa, con barra de llenado al mantener presionado','Primer día guiado: una frase arriba te dice el siguiente paso hasta tu primera venta'],
+ pr:['La pantalla se ve más limpia: iconos a la izquierda, estado arriba, dinero abajo','Abrir un sobre desde 📦 Sobres','Abrir la tienda con ABRIR TIENDA y ver la hora avanzar','CERRAR PUERTAS: ya no entra nadie y el día termina al irse el último','Los botones blancos aparecen junto al estante, la caja registradora, la zona de entregas y el contenedor','Mantener presionado en el estante sigue acomodando sobre por sobre','Los avisos salen abajo a la derecha y se van solos','En una cuenta nueva (o con un amigo) aparece el tutorial del primer día'],
+ listo:'Lista cuando los botones se sienten fáciles y no estorban, como en My Trading Card Shop. Surgió de la revisión de Emmanuel del 10 de diciembre.'},
+{n:'4.6',t:'Una tienda que parece tienda',f:'17–26 dic',e:'sig',
+ inc:['Local más grande con ventanales, puerta de vidrio y mostrador al frente','Plataforma de entregas en la banqueta, con camioneta','Estantes con lugares marcados en verde al surtir y «Tomar uno»','Menú Tienda con pestañas Pedido / Precios y cantidad de cajas','Cobro con «Deshacer», monedas redondas y deslizar la tarjeta'],
+ pr:['La tienda se ve como una tienda real','La camioneta deja las cajas afuera','Surtir con los lugares verdes','Pedir varias cajas a la vez','Cobrar con monedas y deslizar la tarjeta'],
+ listo:'Lista cuando la tienda se ve y se usa como la de My Trading Card Shop.'},
+{n:'4.7',t:'Abrir sobres frente a la multitud',f:'29 dic – 3 ene',e:'sig',
+ inc:['Escenario dentro de la tienda: los clientes se juntan a ver y celebran','Valor del paquete arriba y fila de cartas abajo','«1 en N» en cada carta según su rareza','La mejor carta del sobre al final'],
+ pr:['Abrir un sobre en el escenario y ver a los clientes reaccionar','Ver el «1 en N» de cada carta','Ver la mejor carta al final'],
+ listo:'Lista cuando abrir sobres se siente como un evento.'},
 {n:'5',t:'Progreso: niveles, misiones y mejoras',f:'5–17 ene',e:'sig',
  inc:['Niveles con recompensa y confeti','Misiones diarias, racha y logros','Pedidos con carrito y exclusivo del día','Mejoras de la tienda y el empleado que surte'],
  pr:['Subir de nivel y recibir la recompensa','Completar una misión diaria','Cobrar un logro','Comprar una mejora y que se note','Contratar al empleado'],
@@ -191,7 +203,7 @@ const E=[
  pr:['Entrar con Emmanuel al mismo servidor','Visitar su tienda','Intercambiar una carta (los dos confirman)','Jugar un duelo'],
  listo:'Lista cuando dos o más jugadores pueden jugar juntos sin errores.'},
 {n:'7',t:'Card Shows y temporadas',f:'26 ene – 8 feb',e:'sig',
- inc:['Card Shows como lugar aparte, con las 9 sedes','Temporadas con su sobre y sus criaturas, como Navidad'],
+ inc:['Card Shows como lugar aparte, con las 9 sedes','Temporadas con su sobre y sus criaturas, como Navidad','Colecciones nuevas que eliges al empezar: estilo anime y fútbol americano, con personajes y jugadores inventados (por definir)'],
  pr:['Viajar a un Card Show y regresar','Participar en un torneo del show','La temporada activa muestra su sobre'],
  listo:'Lista cuando los shows y la temporada funcionan de principio a fin.'},
 {n:'8',t:'Pagos e idiomas',f:'9–15 feb',e:'sig',
@@ -231,7 +243,7 @@ function pinta(){
 pinta();
 // gantt [nombre, inicio semana (decimal), duración semanas, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
-const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
+const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['4.5 · Botones y menús',1.4,1,'ahora'],['4.6 · Tienda que parece tienda',2.4,1.4,'sig'],['4.7 · Abrir frente a la multitud',3.8,1,'sig'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
 const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,10)-ini)/(7*864e5);
 let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
 for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';

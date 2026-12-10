@@ -95,24 +95,11 @@ end
 ajustarEscala()
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustarEscala)
 
-local barra = Instance.new("Frame")
-barra.Size = UDim2.new(0, 420, 0, 52); barra.Position = UDim2.new(0.5, -210, 0, 58)
-barra.BackgroundColor3 = FONDO; barra.BackgroundTransparency = 0.1; barra.Parent = gui; redondo(barra, 16)
-local lDinero = texto(barra, { Size = UDim2.new(0.45, 0, 0.7, 0), Position = UDim2.new(0.03, 0, 0.15, 0), TextColor3 = ORO, Text = "$ …", TextXAlignment = Enum.TextXAlignment.Left })
-local lAlbum = texto(barra, { Size = UDim2.new(0.5, 0, 0.6, 0), Position = UDim2.new(0.47, 0, 0.2, 0), Text = "📒 …", TextXAlignment = Enum.TextXAlignment.Right })
-local aviso = texto(gui, { Size = UDim2.new(0, 420, 0, 34), Position = UDim2.new(0.5, -210, 0, 200), Text = "", TextColor3 = Color3.fromRGB(255, 122, 122), Visible = false })
+local ui = require(script:WaitForChild("Interfaz")).iniciar(gui)
 
-local fila = Instance.new("Frame")
-fila.Size = UDim2.new(0, 660, 0, 70); fila.Position = UDim2.new(0.5, -330, 1, -96); fila.BackgroundTransparency = 1; fila.Parent = gui
-local lista = Instance.new("UIListLayout"); lista.FillDirection = Enum.FillDirection.Horizontal; lista.HorizontalAlignment = Enum.HorizontalAlignment.Center; lista.Padding = UDim.new(0, 12); lista.Parent = fila
-
-local function mostrarAviso(msg)
-	aviso.Text = msg; aviso.Visible = true
-	task.delay(2.5, function() if aviso.Text == msg then aviso.Visible = false end end)
-end
+local function mostrarAviso(msg) ui.aviso(msg, "error") end
 local function pintarPerfil(p)
-	lDinero.Text = "$ " .. fmt(p.dinero)
-	lAlbum.Text = string.format("📒 %d / %d · Nv %d", p.unicas, TOTAL_SET, p.nivel)
+	ui.dinero("$ " .. fmt(p.dinero), string.format("📒 %d / %d", p.unicas, TOTAL_SET))
 end
 
 -- ===== Apertura =====
@@ -313,10 +300,25 @@ local function abrir(sobreId)
 	task.spawn(apertura, sobreId, res.cartas, res.nuevas)
 end
 
-local function botonSobre(sobreId)
+-- Panel «Sobres»: abrir un sobre (antes eran 3 botones grandes abajo)
+local capaSobres = Instance.new("Frame"); capaSobres.Size = UDim2.new(0, 420, 0, 0); capaSobres.AutomaticSize = Enum.AutomaticSize.Y; capaSobres.Position = UDim2.new(0.5, -210, 0.5, -150)
+capaSobres.BackgroundColor3 = FONDO; capaSobres.Visible = false; capaSobres.ZIndex = 18; capaSobres.Parent = gui; redondo(capaSobres, 18)
+do
+	local pd = Instance.new("UIPadding"); pd.PaddingTop = UDim.new(0, 12); pd.PaddingBottom = UDim.new(0, 14); pd.PaddingLeft = UDim.new(0, 14); pd.PaddingRight = UDim.new(0, 14); pd.Parent = capaSobres
+	local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 8); l.SortOrder = Enum.SortOrder.LayoutOrder; l.Parent = capaSobres
+	local cab = Instance.new("Frame"); cab.Size = UDim2.new(1, 0, 0, 34); cab.BackgroundTransparency = 1; cab.LayoutOrder = 0; cab.ZIndex = 19; cab.Parent = capaSobres
+	texto(cab, { Size = UDim2.new(1, -40, 1, 0), Text = "📦 Abrir un sobre", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 19 })
+	local x = Instance.new("TextButton"); x.Size = UDim2.new(0, 34, 0, 34); x.Position = UDim2.new(1, -34, 0, 0); x.Text = "X"; x.Font = Enum.Font.FredokaOne; x.TextScaled = true; x.BackgroundTransparency = 1; x.TextColor3 = Color3.new(1, 1, 1); x.ZIndex = 19; x.Parent = cab
+	x.Activated:Connect(function() capaSobres.Visible = false end)
+end
+local function botonSobre(sobreId, orden)
 	local d = Sobres.datos.sobres[sobreId]
-	local b = boton(fila, { Size = UDim2.new(0, 200, 1, 0), BackgroundColor3 = hex(d.color), TextColor3 = Color3.new(1, 1, 1), Text = "Abrir " .. d.corto .. " · $" .. d.costo })
-	b.Activated:Connect(function() abrir(sobreId) end)
+	local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 58); f.BackgroundColor3 = Color3.fromRGB(46, 36, 92); f.LayoutOrder = orden; f.ZIndex = 19; f.Parent = capaSobres; redondo(f, 12)
+	local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 34, 0, 46); cinta.Position = UDim2.new(0, 8, 0.5, -23); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 20; cinta.Parent = f; redondo(cinta, 6)
+	texto(f, { Size = UDim2.new(1, -190, 0, 24), Position = UDim2.new(0, 52, 0, 8), Text = "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 20 })
+	texto(f, { Size = UDim2.new(1, -190, 0, 16), Position = UDim2.new(0, 52, 0, 34), Text = (d.desbloqueo or 1) > 1 and ("Desde el nivel " .. d.desbloqueo) or "5 cartas", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 20 })
+	local b = boton(f, { Size = UDim2.new(0, 120, 0, 44), Position = UDim2.new(1, -128, 0.5, -22), BackgroundColor3 = hex(d.color), TextColor3 = Color3.new(1, 1, 1), Text = "Abrir · $" .. d.costo, ZIndex = 20 })
+	b.Activated:Connect(function() capaSobres.Visible = false; abrir(sobreId) end)
 end
 
 -- Precarga de las hojas de cartas (se lanza abajo, cuando ya sabemos si es probador) para que la primera apertura no salga en blanco
@@ -337,20 +339,19 @@ end
 local p = Remotos.ObtenerPerfil:InvokeServer()
 if p then
 	pintarPerfil(p)
-	local pintarTienda = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil)
-	pintarTienda(p.tienda)
+	local hud = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil, ui, p)
+	hud.pintar(p.tienda)
 	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
-	local bAbrirAlbum = boton(gui, { Size = UDim2.new(0, 150, 0, 48), Position = UDim2.new(0, 16, 0, 282), Text = "📒 Álbum", BackgroundColor3 = Color3.fromRGB(176, 108, 255), TextColor3 = Color3.new(1, 1, 1) })
-	bAbrirAlbum.Activated:Connect(function() abrirAlbumFn("album") end)
-	local bGradeo = boton(gui, { Size = UDim2.new(0, 150, 0, 48), Position = UDim2.new(0, 16, 0, 338), Text = "🏅 Gradeo", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
-	bGradeo.Activated:Connect(function() abrirAlbumFn("gradeo") end)
-	botonSobre("origen")
-	if p.temporada then botonSobre(p.temporada) end
-	botonSobre("premium")
+	ui.icono("🏪", "Tienda", Color3.fromRGB(196, 150, 95), hud.abrirPedidos)
+	ui.icono("📦", "Sobres", Color3.fromRGB(255, 122, 61), function() capaSobres.Visible = not capaSobres.Visible end)
+	ui.icono("📒", "Álbum", Color3.fromRGB(176, 108, 255), function() abrirAlbumFn("album") end)
+	ui.icono("🏅", "Gradeo", Color3.fromRGB(70, 130, 230), function() abrirAlbumFn("gradeo") end)
+	botonSobre("origen", 1)
+	if p.temporada then botonSobre(p.temporada, 2) end
+	botonSobre("premium", 3)
 	if p.probador then -- botón y diagnóstico solo para pruebas: aparecen únicamente al dueño del juego
-		diag = texto(gui, { Size = UDim2.new(0, 360, 0, 22), Position = UDim2.new(1, -380, 0, 110), Text = "Arte: cargando…", TextColor3 = Color3.fromRGB(61, 220, 151), TextXAlignment = Enum.TextXAlignment.Right })
-		local b = boton(gui, { Size = UDim2.new(0, 170, 0, 40), Position = UDim2.new(1, -190, 0, 64), Text = "🧪 +$100 de prueba", BackgroundColor3 = Color3.fromRGB(61, 220, 151) })
-		b.Activated:Connect(function()
+		diag = texto(gui, { AnchorPoint = Vector2.new(1, 0), Size = UDim2.new(0, 200, 0, 14), Position = UDim2.new(1, -12, 0, 14), Text = "Arte: cargando…", TextColor3 = Color3.fromRGB(61, 220, 151), TextXAlignment = Enum.TextXAlignment.Right })
+		ui.icono("🧪", "+$100", Color3.fromRGB(46, 170, 90), function()
 			local r = Remotos.DineroPrueba:InvokeServer()
 			if r then pintarPerfil(r) end
 		end)

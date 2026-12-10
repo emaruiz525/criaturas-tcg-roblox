@@ -23,64 +23,21 @@ local function boton(padre, props)
 	return b
 end
 
-function HudTienda.iniciar(gui, Remotos, pintarPerfil)
-	-- Panel de la tienda (arriba a la izquierda, debajo de los botones de Roblox)
-	local panel = Instance.new("Frame")
-	panel.Size = UDim2.new(0, 260, 0, 176); panel.Position = UDim2.new(0, 16, 0, 120); panel.BackgroundColor3 = FONDO; panel.BackgroundTransparency = 0.1; panel.Parent = gui; redondo(panel, 14)
-	local lDia = texto(panel, { Size = UDim2.new(0.92, 0, 0, 26), Position = UDim2.new(0.04, 0, 0, 8), Text = "Día 1 · cerrada", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left })
-	local lStock = texto(panel, { Size = UDim2.new(0.92, 0, 0, 18), Position = UDim2.new(0.04, 0, 0, 38), Text = "", TextXAlignment = Enum.TextXAlignment.Left })
-	local lCajas = texto(panel, { Size = UDim2.new(0.92, 0, 0, 18), Position = UDim2.new(0.04, 0, 0, 60), Text = "", TextXAlignment = Enum.TextXAlignment.Left })
-	local lHoy = texto(panel, { Size = UDim2.new(0.92, 0, 0, 18), Position = UDim2.new(0.04, 0, 0, 82), Text = "Hoy: 0 ventas · $0", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left })
-	local bCaja = boton(panel, { Size = UDim2.new(0.46, 0, 0, 44), Position = UDim2.new(0.03, 0, 1, -54), Text = "📦 Pedidos y precios", BackgroundColor3 = Color3.fromRGB(196, 150, 95) })
-	local bAbrir = boton(panel, { Size = UDim2.new(0.46, 0, 0, 44), Position = UDim2.new(0.51, 0, 1, -54), Text = "🔓 Abrir", BackgroundColor3 = Color3.fromRGB(61, 220, 151) })
-
-	-- Reloj grande del día (arriba, debajo del dinero)
-	local reloj = Instance.new("Frame"); reloj.Size = UDim2.new(0, 320, 0, 34); reloj.Position = UDim2.new(0.5, -160, 0, 116); reloj.BackgroundColor3 = FONDO; reloj.BackgroundTransparency = 0.1; reloj.Parent = gui; redondo(reloj, 12)
-	local relleno = Instance.new("Frame"); relleno.Size = UDim2.fromScale(0, 1); relleno.BackgroundColor3 = Color3.fromRGB(61, 220, 151); relleno.BackgroundTransparency = 0.35; relleno.Parent = reloj; redondo(relleno, 12)
-	local lReloj = texto(reloj, { Size = UDim2.new(1, -16, 1, -8), Position = UDim2.new(0, 8, 0, 4), Text = "🔒 Tienda cerrada · toca Abrir", ZIndex = 2 })
-
-	-- Botón grande de cobrar (arriba del botón de brincar)
-	local bCobrar = boton(gui, { Size = UDim2.new(0, 170, 0, 62), Position = UDim2.new(1, -200, 1, -250), Text = "💳 Cobrar", BackgroundColor3 = Color3.fromRGB(61, 220, 151), Visible = false })
+function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 	local abrirCobro = require(script.Parent:WaitForChild("Cobro")).iniciar(gui, Remotos)
-	bCobrar.Activated:Connect(abrirCobro)
 	local estadoActual = nil
 	local capaPed, pintarPedidos
-	task.spawn(function()
-		local jugador = game:GetService("Players").LocalPlayer
-		while true do
-			task.wait(0.3)
-			local raiz = jugador.Character and jugador.Character:FindFirstChild("HumanoidRootPart")
-			local t = estadoActual
-			local cerca = raiz and t and t.caja and (raiz.Position - t.caja).Magnitude < 18
-			bCobrar.Visible = false -- se cobra con el botón chico de la caja (más limpio, como My Trading Card Shop)
-			if t then bCobrar.Text = "💳 Cobrar" .. (t.fila > 1 and (" (" .. t.fila .. ")") or "") end
-		end
-	end)
-
-	-- Avisos que aparecen y se van
-	local pila = Instance.new("Frame"); pila.Size = UDim2.new(0, 420, 0, 200); pila.Position = UDim2.new(0.5, -210, 0, 158); pila.BackgroundTransparency = 1; pila.Parent = gui
-	local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 6); l.HorizontalAlignment = Enum.HorizontalAlignment.Center; l.Parent = pila
-	local function aviso(msg)
-		local f = texto(pila, { Size = UDim2.new(0, 400, 0, 30), Text = msg, BackgroundTransparency = 0.15, BackgroundColor3 = FONDO })
-		redondo(f, 10)
-		local pd = Instance.new("UIPadding"); pd.PaddingLeft = UDim.new(0, 10); pd.PaddingRight = UDim.new(0, 10); pd.PaddingTop = UDim.new(0, 4); pd.PaddingBottom = UDim.new(0, 4); pd.Parent = f
-		if #pila:GetChildren() > 5 then for _, h in ipairs(pila:GetChildren()) do if h:IsA("TextLabel") then h:Destroy(); break end end end
-		task.delay(3.5, function()
-			if f.Parent then
-				TweenService:Create(f, TweenInfo.new(0.4), { TextTransparency = 1, BackgroundTransparency = 1 }):Play()
-				task.wait(0.45); f:Destroy()
-			end
-		end)
-	end
+	local function aviso(msg) ui.aviso(msg, string.find(msg, "^⚠️") and "error" or nil) end
 	Remotos.Aviso.OnClientEvent:Connect(aviso)
 
 	-- Pedidos y precios (web: teléfono → Pedidos y Precios)
-	capaPed = Instance.new("Frame"); capaPed.Size = UDim2.new(0, 470, 0, 330); capaPed.Position = UDim2.new(0.5, -235, 0.5, -150); capaPed.BackgroundColor3 = FONDO; capaPed.Visible = false; capaPed.ZIndex = 20; capaPed.Parent = gui; redondo(capaPed, 18)
-	texto(capaPed, { Size = UDim2.new(1, -60, 0, 34), Position = UDim2.new(0, 16, 0, 10), Text = "📦 Pedidos y precios", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
+	capaPed = Instance.new("Frame"); capaPed.Size = UDim2.new(0, 470, 0, 362); capaPed.Position = UDim2.new(0.5, -235, 0.5, -170); capaPed.BackgroundColor3 = FONDO; capaPed.Visible = false; capaPed.ZIndex = 20; capaPed.Parent = gui; redondo(capaPed, 18)
+	texto(capaPed, { Size = UDim2.new(1, -60, 0, 34), Position = UDim2.new(0, 16, 0, 10), Text = "🏪 Tienda · pedidos y precios", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
 	texto(capaPed, { Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 16, 0, 44), Text = "Si cobras más que el mercado, algunos clientes se van sin comprar", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
 	local bCerrarPed = Instance.new("TextButton"); bCerrarPed.Size = UDim2.new(0, 36, 0, 36); bCerrarPed.Position = UDim2.new(1, -46, 0, 8); bCerrarPed.Text = "X"; bCerrarPed.TextScaled = true; bCerrarPed.Font = Enum.Font.FredokaOne; bCerrarPed.BackgroundTransparency = 1; bCerrarPed.TextColor3 = Color3.new(1, 1, 1); bCerrarPed.ZIndex = 21; bCerrarPed.Parent = capaPed
 	bCerrarPed.Activated:Connect(function() capaPed.Visible = false end)
-	local filas = Instance.new("Frame"); filas.Size = UDim2.new(1, -24, 1, -78); filas.Position = UDim2.new(0, 12, 0, 70); filas.BackgroundTransparency = 1; filas.ZIndex = 21; filas.Parent = capaPed
+	local lInv = texto(capaPed, { Size = UDim2.new(1, -32, 0, 18), Position = UDim2.new(0, 16, 0, 66), Text = "", TextColor3 = Color3.new(1, 1, 1), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 21 })
+	local filas = Instance.new("Frame"); filas.Size = UDim2.new(1, -24, 1, -104); filas.Position = UDim2.new(0, 12, 0, 96); filas.BackgroundTransparency = 1; filas.ZIndex = 21; filas.Parent = capaPed
 	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 8); lay.Parent = filas
 	local function color(h) h = string.gsub(h or "#ff7a3d", "#", ""); return Color3.fromRGB(tonumber(string.sub(h, 1, 2), 16), tonumber(string.sub(h, 3, 4), 16), tonumber(string.sub(h, 5, 6), 16)) end
 	local function demanda(precio, mercado)
@@ -94,6 +51,12 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 	local ultimaFirma = ""
 	pintarPedidos = function(t)
 		if not capaPed.Visible or not t.tipos then return end
+		local partes = {}
+		for i, e in ipairs(t.estantes or {}) do table.insert(partes, e.nombre and e.n > 0 and (e.nombre .. " " .. e.n .. "/" .. (t.capacidad or 16)) or "vacío") end
+		local cj = string.format("📦 %d en entregas", t.cajasPiso or 0)
+		if (t.enCamino or 0) > 0 then cj ..= string.format(" · %d en camino", t.enCamino) end
+		if t.mano then cj ..= string.format(" · cargas %s %d", t.mano.nombre, t.mano.n) end
+		lInv.Text = "🗄️ " .. table.concat(partes, " · ") .. "   " .. cj
 		local firma = ""
 		for _, ti in ipairs(t.tipos) do firma ..= ti.id .. ti.precio .. "/" .. ti.mercado .. tostring(ti.ok) .. ";" end
 		if firma == ultimaFirma and #filas:GetChildren() > 1 then return end
@@ -127,36 +90,55 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 		end
 	end
 
+	-- Tutorial del primer día: una frase arriba que cambia según lo que ya hiciste
+	local tutorialListo = perfil and perfil.tutorial
+	local primeraVenta = false
+	local function terminarTutorial()
+		tutorialListo = true; ui.pista(nil)
+		task.spawn(function() Remotos.AbrirTienda:InvokeServer("tutorial") end)
+	end
+	local function pasoTutorial(t)
+		if tutorialListo then return end
+		local hayStock = false
+		for _, e in ipairs(t.estantes or {}) do if e.n > 0 then hayStock = true end end
+		local msg
+		if t.hoy and t.hoy.ventas > 0 then
+			if not primeraVenta then primeraVenta = true; ui.pista("🎉 ¡Primera venta! Ya sabes atender tu tienda"); task.delay(4, terminarTutorial) end
+			return
+		elseif t.mano and t.mano.n > 0 then msg = "👉 Ve a un estante y mantén presionado para acomodar"
+		elseif t.mano then msg = "👉 Tira la caja vacía en el contenedor verde ♻️"
+		elseif t.abierta and t.fila > 0 then msg = "👉 Un cliente espera: ve a la caja registradora y cobra"
+		elseif t.abierta then msg = "👉 Espera a tus clientes… o abre un sobre en 📦 Sobres"
+		elseif hayStock then msg = "👉 Toca ABRIR TIENDA arriba para recibir clientes"
+		elseif (t.cajasPiso or 0) > 0 then msg = "👉 Ve a la zona amarilla de ENTREGAS y carga la caja"
+		elseif (t.enCamino or 0) > 0 then msg = "🚚 Tu caja viene en camino…"
+		else msg = "👉 Toca 🏪 Tienda y pide una caja de sobres" end
+		ui.pista(msg, terminarTutorial)
+	end
+
+	local function hora(t)
+		local frac = t.abierta and (1 - math.clamp(t.restante / (t.duracion or 240), 0, 1)) or 0
+		local min = 9 * 60 + math.floor(frac * 12 * 60 / 10) * 10 -- de 9:00 AM a 9:00 PM, en pasos de 10 min
+		local h, m = math.floor(min / 60), min % 60
+		local h12 = h % 12; if h12 == 0 then h12 = 12 end
+		return string.format("%d:%02d %s", h12, m, h < 12 and "AM" or "PM")
+	end
+
 	local function pintar(t)
 		if not t then return end
 		estadoActual = t
-		if t.abierta then
-			local mm, ss = math.floor(t.restante / 60), t.restante % 60
-			lReloj.Text = string.format("☀️ Día %d · quedan %d:%02d", t.dia, mm, ss)
-			relleno.Size = UDim2.fromScale(math.clamp(t.restante / (t.duracion or 240), 0, 1), 1)
-			relleno.BackgroundColor3 = t.restante <= 30 and Color3.fromRGB(255, 122, 122) or Color3.fromRGB(61, 220, 151)
+		local linea2 = string.format("Nivel %d · hoy %d ventas · $%s%s", (perfil and perfil.nivel) or 1, t.hoy.ventas, fmt(t.hoy.ingresos), t.fila > 0 and (" · 🧍 " .. t.fila .. " en caja") or "")
+		if t.abierta and t.puertasCerradas then
+			ui.estado(string.format("Día %d · %s · CERRANDO", t.dia, hora(t)), linea2, "cerrando")
+		elseif t.abierta then
+			ui.estado(string.format("Día %d · %s · ABIERTO", t.dia, hora(t)), linea2, "abierto", function() Remotos.AbrirTienda:InvokeServer("cerrar") end)
 		else
-			lReloj.Text = string.format("🔒 Día %d · tienda cerrada", t.dia)
-			relleno.Size = UDim2.fromScale(0, 1)
+			ui.estado(string.format("Día %d · CERRADO", t.dia), linea2, "cerrado", function() Remotos.AbrirTienda:InvokeServer() end)
 		end
-		local mm, ss = math.floor(t.restante / 60), t.restante % 60
-		lDia.Text = t.abierta and string.format("Día %d · %d:%02d", t.dia, mm, ss) or string.format("Día %d · cerrada", t.dia)
-		local partes = {}
-		for _, e in ipairs(t.estantes or {}) do table.insert(partes, e.nombre and e.n > 0 and (e.nombre .. " " .. e.n) or "vacío") end
-		lStock.Text = "🗄️ " .. table.concat(partes, " · ")
-		local cj = string.format("📦 %d en zona", t.cajasPiso or 0)
-		if (t.enCamino or 0) > 0 then cj ..= string.format(" · %d en camino", t.enCamino) end
-		if t.mano then cj ..= string.format(" · cargas %s %d", t.mano.nombre, t.mano.n) end
-		lCajas.Text = cj
 		pintarPedidos(t)
-		lHoy.Text = string.format("Hoy: %d ventas · $%s%s", t.hoy.ventas, fmt(t.hoy.ingresos), t.fila > 0 and (" · 🧍 " .. t.fila .. " en caja") or "")
-		bAbrir.Visible = not t.abierta
-		bCaja.Size = t.abierta and UDim2.new(0.94, 0, 0, 44) or UDim2.new(0.46, 0, 0, 44)
+		pasoTutorial(t)
 	end
-	Remotos.Estado.OnClientEvent:Connect(function(p) pintarPerfil(p); pintar(p.tienda) end)
-
-	bCaja.Activated:Connect(function() capaPed.Visible = not capaPed.Visible; if estadoActual then pintarPedidos(estadoActual) end end)
-	bAbrir.Activated:Connect(function() Remotos.AbrirTienda:InvokeServer() end)
+	Remotos.Estado.OnClientEvent:Connect(function(p) if p.nivel then perfil = perfil or {}; perfil.nivel = p.nivel end pintarPerfil(p); pintar(p.tienda) end)
 
 	-- Resumen al cerrar el día
 	local capa = Instance.new("Frame"); capa.Size = UDim2.fromScale(1, 1); capa.BackgroundColor3 = Color3.new(0, 0, 0); capa.BackgroundTransparency = 0.35; capa.Visible = false; capa.ZIndex = 30; capa.Parent = gui
@@ -173,7 +155,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 		capa.Visible = true
 	end)
 
-	return pintar
+	return { pintar = pintar, abrirPedidos = function() capaPed.Visible = not capaPed.Visible; if estadoActual then pintarPedidos(estadoActual) end end }
 end
 
 return HudTienda

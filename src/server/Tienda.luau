@@ -114,7 +114,7 @@ local function construirEstante(m, cf, i)
 	local hit = pz("Estante" .. i, Vector3.new(10, 7, 3.4), Vector3.new(0, 4.5, -0.2), { Transparency = 1, CanCollide = false })
 	local letrero = pz("CartelEstante", Vector3.new(8, 1.3, 0.2), Vector3.new(0, 7.4, 1.05), { Color = Color3.fromRGB(46, 30, 96), Material = Enum.Material.SmoothPlastic })
 	local tLetrero = cartel(letrero, "")
-	local pr = Instance.new("ProximityPrompt"); pr.ActionText = "Ver estante"; pr.ObjectText = "Estante " .. i; pr.HoldDuration = 0
+	local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Ver estante"; pr.ObjectText = "Estante " .. i; pr.HoldDuration = 0
 	pr.MaxActivationDistance = 9; pr.RequiresLineOfSight = false; pr.Parent = hit
 	local sobres = Instance.new("Folder"); sobres.Name = "SobresEstante" .. i; sobres.Parent = m
 	return { cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
@@ -155,7 +155,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	-- Mostrador y caja registradora
 	parte({ Name = "Mostrador", Size = Vector3.new(10, 3.5, 3), Position = o + Vector3.new(10, 2.75, -6), Color = MADERA, Material = Enum.Material.Wood }, m)
 	local registradora = parte({ Name = "Registradora", Size = Vector3.new(2.4, 1.6, 1.8), Position = o + Vector3.new(10, 5.3, -6.5), Color = Color3.fromRGB(60, 60, 70) }, m)
-	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0.4; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
+	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.Style = Enum.ProximityPromptStyle.Custom; pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0.4; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
 
 	-- Mesa de sueltas (a la izquierda, a media tienda)
 	local MX, MZ = -11, 7
@@ -181,13 +181,13 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local ZX, ZZ = -11, 14.6
 	local zona = parte({ Name = "ZonaEntregas", Size = Vector3.new(8.6, 0.06, 4.8), Position = o + Vector3.new(ZX, 1.03, ZZ), Color = Color3.fromRGB(255, 210, 61), Material = Enum.Material.SmoothPlastic, CanCollide = false }, m)
 	cartel(zona, "ENTREGAS", Enum.NormalId.Top).TextColor3 = Color3.fromRGB(120, 90, 0)
-	local pDejar = Instance.new("ProximityPrompt"); pDejar.ActionText = "Dejar caja aquí"; pDejar.ObjectText = "Zona de entregas"; pDejar.HoldDuration = 0.2; pDejar.MaxActivationDistance = 8; pDejar.RequiresLineOfSight = false; pDejar.Enabled = false; pDejar.Parent = zona
+	local pDejar = Instance.new("ProximityPrompt"); pDejar.Style = Enum.ProximityPromptStyle.Custom; pDejar.ActionText = "Dejar caja aquí"; pDejar.ObjectText = "Zona de entregas"; pDejar.HoldDuration = 0.2; pDejar.MaxActivationDistance = 8; pDejar.RequiresLineOfSight = false; pDejar.Enabled = false; pDejar.Parent = zona
 	local cajasPiso = Instance.new("Folder"); cajasPiso.Name = "CajasPiso"; cajasPiso.Parent = m
 	local BX, BZ = -18.3, 11.4
 	local bote = parte({ Name = "Contenedor", Size = Vector3.new(2.4, 3.2, 2.4), Position = o + Vector3.new(BX, 2.6, BZ), Color = Color3.fromRGB(46, 170, 90), Material = Enum.Material.SmoothPlastic }, m)
 	parte({ Name = "Tapa", Size = Vector3.new(2.6, 0.3, 2.6), Position = o + Vector3.new(BX, 4.35, BZ), Color = Color3.fromRGB(30, 120, 60) }, m)
 	cartel(bote, "♻️", Enum.NormalId.Right)
-	local pTirar = Instance.new("ProximityPrompt"); pTirar.ActionText = "Tirar caja vacía"; pTirar.ObjectText = "Reciclaje"; pTirar.HoldDuration = 0.2; pTirar.MaxActivationDistance = 9; pTirar.RequiresLineOfSight = false; pTirar.Enabled = false; pTirar.Parent = bote
+	local pTirar = Instance.new("ProximityPrompt"); pTirar.Style = Enum.ProximityPromptStyle.Custom; pTirar.ActionText = "Tirar caja vacía"; pTirar.ObjectText = "Reciclaje"; pTirar.HoldDuration = 0.2; pTirar.MaxActivationDistance = 9; pTirar.RequiresLineOfSight = false; pTirar.Enabled = false; pTirar.Parent = bote
 
 	local spawnJugador = o + Vector3.new(4, 3, 4)
 	local puerta = o + Vector3.new(0, 3, 30)
@@ -299,7 +299,7 @@ function Tienda:estado()
 	for _, c in ipairs(ti.cajas) do if not c.mano then piso += 1 end end
 	return { caja = self.caja, duracion = DURACION_DIA, capacidad = CAP_ESTANTE, estantes = est, cajasPiso = piso, enCamino = self.enCamino,
 		mano = m and { tipo = m.tipo, n = m.n, nombre = defSobre(m.tipo).corto } or nil, tipos = self:tiposInfo(),
-		dia = ti.dia, abierta = self.abierta, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
+		dia = ti.dia, abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
 end
 
 -- Un sobre 3D (para estantes y cajas)
@@ -352,7 +352,7 @@ function Tienda:pintarCajas()
 			local caja = parte({ Name = "Caja", Size = Vector3.new(2.3, 1.8, 2.1), Position = self.zona + Vector3.new(-2.8 + col * 2.8, 1.95, -1.2 + fil * 2.4), Color = Color3.fromRGB(196, 150, 95), Material = Enum.Material.Cardboard }, self.cajasPiso)
 			parte({ Name = "Cinta", Size = Vector3.new(2.32, 0.4, 2.12), Position = caja.Position + Vector3.new(0, 0.3, 0), Color = colorHex(defSobre(c.tipo).color), CanCollide = false }, self.cajasPiso)
 			cartel(caja, string.format("%s\n%d", defSobre(c.tipo).corto, c.n), Enum.NormalId.Top)
-			local pr = Instance.new("ProximityPrompt"); pr.ActionText = "Cargar caja"; pr.ObjectText = string.format("%d sobres %s", c.n, defSobre(c.tipo).corto)
+			local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Cargar caja"; pr.ObjectText = string.format("%d sobres %s", c.n, defSobre(c.tipo).corto)
 			pr.HoldDuration = 0.25; pr.MaxActivationDistance = 8; pr.RequiresLineOfSight = false; pr.Parent = caja
 			pr.Triggered:Connect(function(quien) if quien == self.jugador then self:cargarCaja(c) end end)
 		end
@@ -744,7 +744,7 @@ end
 -- ===== El día =====
 function Tienda:abrir()
 	if self.abierta then return end
-	self.abierta = true; self.restante = DURACION_DIA
+	self.abierta = true; self.restante = DURACION_DIA; self.puertasCerradas = false
 	self.hoy = { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0 }
 	self.avisar("🔓 ¡Abriste la tienda! Día " .. self.perfil.tienda.dia)
 	-- El mercado se mueve cada día (web: round05(market · (0.8 + rng · 0.45)))
@@ -770,7 +770,10 @@ function Tienda:abrir()
 			task.wait(1)
 			self.restante -= 1
 			siguiente -= 1
-			if siguiente <= 0 then
+			if self.puertasCerradas then
+				-- con las puertas cerradas ya no entra nadie; el día termina cuando se va el último cliente
+				if self.clientes <= 0 then self:cerrar(); break end
+			elseif siguiente <= 0 then
 				self:nuevoCliente()
 				siguiente = math.random(7, 13)
 			end
@@ -779,6 +782,14 @@ function Tienda:abrir()
 			if self.restante <= 0 then self:cerrar() end
 		end
 	end)
+end
+
+-- «Cerrar puertas» (como en My Trading Card Shop): no entran más clientes y el día acaba al irse el último
+function Tienda:cerrarPuertas()
+	if not self.abierta or self.puertasCerradas then return end
+	self.puertasCerradas = true
+	self.avisar(self.clientes > 0 and "🚪 Puertas cerradas: atiende a los que quedan" or "🚪 Puertas cerradas")
+	self:emitir()
 end
 
 function Tienda:cerrar()
