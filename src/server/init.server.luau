@@ -11,13 +11,18 @@ local Perfiles = require(script.Perfiles)
 local remotos = Instance.new("Folder"); remotos.Name = "Remotos"
 local fObtener = Instance.new("RemoteFunction"); fObtener.Name = "ObtenerPerfil"; fObtener.Parent = remotos
 local fAbrir = Instance.new("RemoteFunction"); fAbrir.Name = "ComprarYAbrir"; fAbrir.Parent = remotos
+local fPrueba = Instance.new("RemoteFunction"); fPrueba.Name = "DineroPrueba"; fPrueba.Parent = remotos
 remotos.Parent = ReplicatedStorage
+
+-- Solo mientras probamos: quienes pueden darse dinero con el botón de prueba (dueño del juego)
+local PROBADORES = { [12143870341] = true }
+local function esProbador(j) return PROBADORES[j.UserId] == true or j.UserId == game.CreatorId end
 
 local rng = Random.new()
 local function aleatorio() return rng:NextNumber() end
 local ultimaAccion: { [Player]: number } = {}
 
-local function resumen(p)
+local function resumen(p, j)
 	local vistas, unicas, total = {}, 0, 0
 	for clave, cant in pairs(p.coleccion) do
 		total += cant
@@ -26,18 +31,25 @@ local function resumen(p)
 	end
 	local hoy = os.date("!*t")
 	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
-	return { dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }
+	return { probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }
 end
 
 Players.PlayerAdded:Connect(function(j)
 	Perfiles.cargar(j)
 end)
 
+fPrueba.OnServerInvoke = function(j)
+	local p = Perfiles.cargados[j]
+	if not p or not esProbador(j) then return nil end
+	p.dinero += 100
+	return resumen(p, j)
+end
+
 fObtener.OnServerInvoke = function(j)
 	local p = Perfiles.cargados[j]
 	local espera = 0
 	while not p and espera < 15 do task.wait(0.25); espera += 0.25; p = Perfiles.cargados[j] end
-	return p and resumen(p) or nil
+	return p and resumen(p, j) or nil
 end
 
 fAbrir.OnServerInvoke = function(j, sobreId)
@@ -63,7 +75,7 @@ fAbrir.OnServerInvoke = function(j, sobreId)
 		p.coleccion[k] = (p.coleccion[k] or 0) + 1
 	end
 	p.sobresAbiertos += 1
-	return { ok = true, cartas = cartas, nuevas = nuevas, perfil = resumen(p) }
+	return { ok = true, cartas = cartas, nuevas = nuevas, perfil = resumen(p, j) }
 end
 
 Players.PlayerRemoving:Connect(function(j) ultimaAccion[j] = nil end)

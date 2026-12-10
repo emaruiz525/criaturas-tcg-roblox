@@ -313,6 +313,13 @@ if p then
 	botonSobre("origen")
 	if p.temporada then botonSobre(p.temporada) end
 	botonSobre("premium")
+	if p.probador then -- botón solo para pruebas: aparece únicamente al dueño del juego
+		local b = boton(gui, { Size = UDim2.new(0, 170, 0, 40), Position = UDim2.new(1, -190, 0, 64), Text = "🧪 +$100 de prueba", BackgroundColor3 = Color3.fromRGB(61, 220, 151) })
+		b.Activated:Connect(function()
+			local r = Remotos.DineroPrueba:InvokeServer()
+			if r then pintarPerfil(r) end
+		end)
+	end
 else
 	mostrarAviso("No se pudo cargar tu partida")
 end
