@@ -65,11 +65,9 @@ function Cobro.iniciar(gui, Remotos)
 	local function faseTarjeta()
 		limpiar()
 		titulo.Text = string.format("💳 Paga con tarjeta · Total $%d", ticket.total)
-		local pantalla = texto(zona, { Size = UDim2.new(0.62, 0, 0, 52), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
+		local pantalla = texto(zona, { Size = UDim2.new(1, 0, 0, 52), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
 		redondo(pantalla, 10)
-		local cobra = texto(zona, { Size = UDim2.new(0.36, 0, 0, 52), Position = UDim2.new(0.64, 0, 0, 0), Text = "Cobra $" .. ticket.total, BackgroundTransparency = 0, BackgroundColor3 = ORO, TextColor3 = FONDO, ZIndex = 42 })
-		redondo(cobra, 10)
-		texto(zona, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 56), Text = "Teclea $" .. ticket.total .. " en la terminal y toca Cobrar", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
+		texto(zona, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 56), Text = "Teclea el total en la terminal y toca Cobrar", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
 		local monto = ""
 		local teclas = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK" }
 		for i, k in ipairs(teclas) do
@@ -90,18 +88,15 @@ function Cobro.iniciar(gui, Remotos)
 		limpiar()
 		local debe = ticket.pago - ticket.total
 		titulo.Text = string.format("💵 Pagó con $%d · Total $%d", ticket.pago, ticket.total)
-		local lDebe = texto(zona, { Size = UDim2.new(1, 0, 0, 34), Text = string.format("Dale $%d de cambio", debe), BackgroundTransparency = 0, BackgroundColor3 = ORO, TextColor3 = FONDO, ZIndex = 42 })
-		redondo(lDebe, 10)
+		texto(zona, { Size = UDim2.new(1, 0, 0, 34), Text = string.format("Dale $%d de cambio", debe), TextColor3 = ORO, ZIndex = 42 })
 		local cambio = 0
 		local lCambio = texto(zona, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 0, 40), Text = "", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(60, 50, 20), TextColor3 = ORO, ZIndex = 42 })
 		redondo(lCambio, 10)
 		local bDar
 		local function pintar()
-			if cambio == debe then
-				lCambio.Text = string.format("✓ Llevas $%d de $%d", cambio, debe); lCambio.BackgroundColor3 = Color3.fromRGB(20, 70, 45); lCambio.TextColor3 = VERDE
-			else
-				lCambio.Text = string.format("Llevas $%d de $%d%s", cambio, debe, cambio > debe and " · ¡te pasaste!" or ""); lCambio.BackgroundColor3 = Color3.fromRGB(60, 50, 20); lCambio.TextColor3 = cambio > debe and ROJO or ORO
-			end
+			lCambio.Text = "$" .. cambio .. (cambio == debe and "  ✓" or (cambio > debe and "  · te pasaste" or ""))
+			lCambio.BackgroundColor3 = cambio == debe and Color3.fromRGB(20, 70, 45) or Color3.fromRGB(60, 50, 20)
+			lCambio.TextColor3 = cambio == debe and VERDE or (cambio > debe and ROJO or ORO)
 			if bDar then bDar.BackgroundColor3 = cambio == debe and VERDE or Color3.fromRGB(110, 110, 130) end
 		end
 		local valores = { 1, 2, 5, 10, 20, 50 }
@@ -123,19 +118,22 @@ function Cobro.iniciar(gui, Remotos)
 	-- Fase 1: escanear cada sobre
 	mostrarTicket = function(tk, enFila)
 		ticket = tk; limpiar(); panel.Visible = true
-		titulo.Text = string.format("🧾 Escanea %d sobre%s%s", tk.items, tk.items > 1 and "s" or "", enFila and enFila > 1 and ("  ·  🧍 " .. enFila .. " en fila") or "")
+		local n = #tk.lineas
+		titulo.Text = string.format("🧾 Escanea %d artículo%s%s", n, n > 1 and "s" or "", enFila and enFila > 1 and ("  ·  🧍 " .. enFila .. " en fila") or "")
 		local lTotal = texto(zona, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 200), Text = "Total: $0", TextColor3 = ORO, ZIndex = 42 })
 		local escaneados, total = 0, 0
-		for i = 1, tk.items do
-			local s = boton(zona, { Size = UDim2.new(0, 120, 0, 170), Position = UDim2.new(0.5, (i - 1 - (tk.items - 1) / 2) * 140 - 60, 0, 10), Text = "CRIATURAS\nOrigen\n$" .. tk.precio .. "\n\n📡 Toca", ZIndex = 42,
-				BackgroundColor3 = Color3.fromRGB(255, 122, 61), TextColor3 = Color3.new(1, 1, 1) })
+		for i, l in ipairs(tk.lineas) do
+			local esSobre = l.clave == nil
+			local s = boton(zona, { Size = UDim2.new(0, 120, 0, 170), Position = UDim2.new(0.5, (i - 1 - (n - 1) / 2) * 136 - 60, 0, 10),
+				Text = (esSobre and "CRIATURAS\nOrigen" or ("🃏\n" .. l.nombre)) .. "\n$" .. l.precio .. "\n\n📡 Toca", ZIndex = 42,
+				BackgroundColor3 = esSobre and Color3.fromRGB(255, 122, 61) or Color3.fromRGB(120, 90, 220), TextColor3 = Color3.new(1, 1, 1) })
 			s.Activated:Connect(function()
 				if s:GetAttribute("listo") then return end
 				s:SetAttribute("listo", true)
-				s.BackgroundColor3 = VERDE; s.Text = "✓\nEscaneado"
-				escaneados += 1; total += tk.precio
+				s.BackgroundColor3 = VERDE; s.Text = "✓\nEscaneado\n$" .. l.precio
+				escaneados += 1; total += l.precio
 				lTotal.Text = "Total: $" .. total
-				if escaneados == tk.items then
+				if escaneados == n then
 					task.wait(0.4)
 					if tk.metodo == "tarjeta" then faseTarjeta() else faseEfectivo() end
 				end

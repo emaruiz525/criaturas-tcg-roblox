@@ -298,7 +298,8 @@ local function apertura(sobreId, cartas, nuevas)
 	end
 	mostrarResumen()
 end
-bAlbum.Activated:Connect(function() capa.Visible = false; limpiar(); abriendo = false end)
+local abrirAlbumFn = nil
+bAlbum.Activated:Connect(function() capa.Visible = false; limpiar(); abriendo = false; if abrirAlbumFn then abrirAlbumFn("album") end end)
 
 local ocupado = false
 local function abrir(sobreId)
@@ -337,6 +338,11 @@ if p then
 	pintarPerfil(p)
 	local pintarTienda = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil)
 	pintarTienda(p.tienda)
+	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
+	local bAbrirAlbum = boton(gui, { Size = UDim2.new(0, 150, 0, 48), Position = UDim2.new(0, 16, 0, 282), Text = "📒 Álbum", BackgroundColor3 = Color3.fromRGB(176, 108, 255), TextColor3 = Color3.new(1, 1, 1) })
+	bAbrirAlbum.Activated:Connect(function() abrirAlbumFn("album") end)
+	local bGradeo = boton(gui, { Size = UDim2.new(0, 150, 0, 48), Position = UDim2.new(0, 16, 0, 338), Text = "🏅 Gradeo", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+	bGradeo.Activated:Connect(function() abrirAlbumFn("gradeo") end)
 	botonSobre("origen")
 	if p.temporada then botonSobre(p.temporada) end
 	botonSobre("premium")

@@ -7,6 +7,7 @@ local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido.Sobres)
 local Perfiles = require(script.Perfiles)
 local Tienda = require(script.Tienda)
+local Coleccion = require(script.Coleccion)
 local PhysicsService = game:GetService("PhysicsService")
 pcall(function()
 	PhysicsService:RegisterCollisionGroup("Clientes")
@@ -27,6 +28,7 @@ local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "Inic
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
 local eCancelarCobro = Instance.new("RemoteEvent"); eCancelarCobro.Name = "CancelarCobro"; eCancelarCobro.Parent = remotos
 local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"; eAbrirCobro.Parent = remotos
+local fColeccion = Instance.new("RemoteFunction"); fColeccion.Name = "Coleccion"; fColeccion.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
 -- Solo mientras probamos: quienes pueden darse dinero con el botón de prueba (dueño del juego)
@@ -80,6 +82,28 @@ fPedirCaja.OnServerInvoke = function(j)
 	t:emitir()
 	return { ok = ok, error = err }
 end
+-- Álbum, gradeo, mesa y vitrina: una sola función con la acción
+fColeccion.OnServerInvoke = function(j, accion, a, b)
+	local p = Perfiles.cargados[j]
+	if not p then return nil end
+	local now = os.clock()
+	if accion ~= "ver" then
+		if ultimaAccion[j] and now - ultimaAccion[j] < 0.25 then return { ok = false, error = "Más despacio" } end
+		ultimaAccion[j] = now
+	end
+	local ok, extra = true, nil
+	if accion == "gradear" then ok, extra = Coleccion.gradear(p, a)
+	elseif accion == "recoger" then ok, extra = Coleccion.recoger(p, tonumber(a))
+	elseif accion == "mesa" then ok, extra = Coleccion.ponerEnMesa(p, a, tonumber(b))
+	elseif accion == "quitarMesa" then ok, extra = Coleccion.quitarDeMesa(p, tonumber(a))
+	elseif accion == "vitrina" then ok, extra = Coleccion.ponerEnVitrina(p, tonumber(a))
+	elseif accion == "quitarVitrina" then ok, extra = Coleccion.quitarDeVitrina(p, tonumber(a))
+	end
+	local t = Tienda.de(j)
+	if t and accion ~= "ver" then t:pintarExhibicion() end
+	return { ok = ok, error = (not ok) and extra or nil, nueva = ok and type(extra) == "table" and extra or nil, estado = Coleccion.estado(p), perfil = resumen(p, j) }
+end
+
 local function cercaDeCaja(j, t)
 	local raiz = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
 	return raiz and (raiz.Position - t.caja).Magnitude < 20

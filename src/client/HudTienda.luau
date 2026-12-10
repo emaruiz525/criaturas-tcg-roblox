@@ -108,7 +108,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 	bLuego.Activated:Connect(function() capa.Visible = false end)
 	Remotos.ResumenDia.OnClientEvent:Connect(function(r)
 		tTit.Text = "🌙 Fin del día " .. r.dia
-		tCuerpo.Text = string.format("💰 Ventas: <b>%d sobres</b>\n💵 Ingresos: <b>$%d</b>\n😞 Se fueron sin sobres: <b>%d</b>\n😠 Se cansaron de esperar: <b>%d</b>", r.ventas, r.ingresos, r.sinStock, r.enojados)
+		tCuerpo.Text = string.format("💰 Ventas: <b>%d sobres</b>\n🃏 Cartas vendidas: <b>%d</b>\n💵 Ingresos: <b>$%d</b>\n😞 Se fueron sin comprar: <b>%d</b>\n😠 Se cansaron de esperar: <b>%d</b>", r.ventas, r.cartas or 0, r.ingresos, r.sinStock, r.enojados)
 		capa.Visible = true
 	end)
 

@@ -4,6 +4,12 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Compartido = ReplicatedStorage:WaitForChild("Compartido")
+local Sobres = require(Compartido:WaitForChild("Sobres"))
+local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
+local Coleccion = require(script.Parent:WaitForChild("Coleccion"))
+
 local Tienda = {}
 Tienda.__index = Tienda
 
@@ -92,6 +98,24 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local registradora = parte({ Name = "Registradora", Size = Vector3.new(2.4, 1.6, 1.8), Position = o + Vector3.new(10, 5.3, -6.5), Color = Color3.fromRGB(60, 60, 70) }, m)
 	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0.4; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
 
+	-- Mesa de sueltas (cerca de la entrada, a la izquierda)
+	local MX, MZ = -11, 7
+	parte({ Name = "MesaSueltas", Size = Vector3.new(9, 0.4, 5), Position = o + Vector3.new(MX, 3.3, MZ), Color = Color3.fromRGB(40, 110, 70), Material = Enum.Material.Fabric }, m)
+	for _, d in ipairs({ { -4, -2 }, { 4, -2 }, { -4, 2 }, { 4, 2 } }) do
+		parte({ Name = "Pata", Size = Vector3.new(0.4, 2.8, 0.4), Position = o + Vector3.new(MX + d[1], 1.9, MZ + d[2]), Color = MADERA }, m)
+	end
+	local cMesa = parte({ Name = "CartelMesa", Size = Vector3.new(6, 1.2, 0.3), Position = o + Vector3.new(MX, 5.6, MZ - 2.6), Color = Color3.fromRGB(46, 30, 96) }, m)
+	cartel(cMesa, "Cartas sueltas")
+	local cartasMesa = Instance.new("Folder"); cartasMesa.Name = "CartasMesa"; cartasMesa.Parent = m
+
+	-- Vitrina de gradeadas (pared derecha)
+	local VX, VZ = 17.5, 8
+	parte({ Name = "VitrinaBase", Size = Vector3.new(3, 3, 10), Position = o + Vector3.new(VX, 2.5, VZ), Color = Color3.fromRGB(46, 30, 96) }, m)
+	parte({ Name = "VitrinaVidrio", Size = Vector3.new(3, 4, 10), Position = o + Vector3.new(VX, 6, VZ), Color = Color3.fromRGB(200, 230, 255), Transparency = 0.75, Material = Enum.Material.Glass, CanCollide = false }, m)
+	local cVit = parte({ Name = "CartelVitrina", Size = Vector3.new(0.3, 1.2, 6), Position = o + Vector3.new(VX - 1.6, 8.8, VZ), Color = Color3.fromRGB(46, 30, 96) }, m)
+	cartel(cVit, "Vitrina ✦", Enum.NormalId.Left)
+	local cartasVitrina = Instance.new("Folder"); cartasVitrina.Name = "CartasVitrina"; cartasVitrina.Parent = m
+
 	-- Lugar de entregas (junto a la puerta)
 	local zonaEntrega = o + Vector3.new(14, 2, 12)
 	local spawnJugador = o + Vector3.new(4, 3, 4)
@@ -102,7 +126,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 
 	m.Parent = workspace
 
-	local t = setmetatable({ estanteX = EX, estanteZ = EZ, repisas = REPISAS, caja = registradora.Position,
+	local t = setmetatable({ mesaPos = o + Vector3.new(MX, 0, MZ), cartasMesa = cartasMesa, vitrinaPos = o + Vector3.new(VX, 0, VZ), cartasVitrina = cartasVitrina, estanteX = EX, estanteZ = EZ, repisas = REPISAS, caja = registradora.Position,
 		jugador = jugador, perfil = perfil, avisar = avisar, modelo = m, lote = lote, o = o,
 		tEstante = tEstante, pEstante = pEstante, pCobrar = pCobrar, sobresVisibles = sobresVisibles,
 		zonaEntrega = zonaEntrega, spawn = spawnJugador, puerta = puerta, frenteEstante = frenteEstante, filaPos = fila,
@@ -115,6 +139,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		perfil.tienda.enCamino = 0
 	end
 	t:pintarEstante()
+	t:pintarExhibicion()
 
 	pEstante.Triggered:Connect(function(quien) if quien == jugador then t:surtir() end end)
 	pCobrar.Triggered:Connect(function(quien)
@@ -147,6 +172,41 @@ function Tienda:pintarEstante()
 		local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Front; g.PixelsPerStud = 60; g.Parent = sobre
 		local tx = Instance.new("TextLabel"); tx.Size = UDim2.fromScale(1, 1); tx.BackgroundTransparency = 1; tx.TextScaled = true; tx.Font = Enum.Font.FredokaOne
 		tx.TextColor3 = Color3.new(1, 1, 1); tx.Text = "CRIATURAS\nOrigen"; tx.Parent = g
+	end
+end
+
+-- Carta dibujada en una pieza (su arte recortado de la hoja)
+local function cartaEnPieza(parteBase, clave, cara)
+	local info = Sobres.info(clave)
+	local a = Arte.cartas[info.n]
+	local g = Instance.new("SurfaceGui"); g.Face = cara or Enum.NormalId.Top; g.PixelsPerStud = 80; g.LightInfluence = 0; g.Parent = parteBase
+	local img = Instance.new("ImageLabel"); img.Size = UDim2.fromScale(1, 1); img.BackgroundTransparency = 1
+	if a then img.Image = Arte.hojas[a[1]]; img.ImageRectOffset = Vector2.new(a[2], a[3]); img.ImageRectSize = Vector2.new(Arte.ancho, Arte.alto) end
+	img.Parent = g
+	return g
+end
+
+-- Mesa de sueltas y vitrina de gradeadas
+function Tienda:pintarExhibicion()
+	local p = self.perfil
+	p.mesa = p.mesa or {}; p.vitrina = p.vitrina or {}; p.gradeadas = p.gradeadas or {}
+	self.cartasMesa:ClearAllChildren()
+	for i, m in ipairs(p.mesa) do
+		local col, fil = (i - 1) % 4, math.floor((i - 1) / 4)
+		local c = parte({ Name = "Suelta", Size = Vector3.new(1.5, 0.05, 2.1), Position = self.mesaPos + Vector3.new(-3 + col * 2, 3.53, -1.2 + fil * 2.5), CanCollide = false, Transparency = 1 }, self.cartasMesa)
+		cartaEnPieza(c, m.clave, Enum.NormalId.Top)
+		local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 60, 0, 22); et.StudsOffset = Vector3.new(0, 0.8, 0); et.MaxDistance = 25; et.Parent = c
+		local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(255, 210, 61); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = "$" .. m.precio; tl.Parent = et
+	end
+	self.cartasVitrina:ClearAllChildren()
+	for i, id in ipairs(p.vitrina) do
+		local g = Coleccion.gradeadaPorId(p, id)
+		if g then
+			local c = parte({ Name = "Gradeada", Size = Vector3.new(0.1, 2.4, 1.7), Position = self.vitrinaPos + Vector3.new(-0.2, 5.6, -3.75 + (i - 1) * 1.5), CanCollide = false, Color = Color3.fromRGB(230, 240, 255), Transparency = 0.2 }, self.cartasVitrina)
+			cartaEnPieza(c, g.clave, Enum.NormalId.Left)
+			local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 46, 0, 22); et.StudsOffset = Vector3.new(0, 1.6, 0); et.MaxDistance = 25; et.Parent = c
+			local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(176, 108, 255); tl.TextColor3 = Color3.new(1, 1, 1); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = "⭐" .. g.nota; tl.Parent = et
+		end
 	end
 end
 
@@ -246,15 +306,27 @@ function Tienda:nuevoCliente()
 		caminar(hum, self.frenteEstante + Vector3.new(math.random(-3, 3), 0, 0), 10)
 		task.wait(1 + math.random())
 		local ti = self.perfil.tienda
-		if ti.estante <= 0 or not self.abierta then
+		local lleva = math.min(ti.estante, math.random(1, 2))
+		-- además de sobres, a veces se antoja una suelta de la mesa o una gradeada de la vitrina
+		local compra = self.abierta and Coleccion.elegirCompra(self.perfil, math.random() < 0.25) or nil
+		if compra then
+			caminar(hum, (compra.tipo == "mesa" and self.mesaPos or self.vitrinaPos) + Vector3.new(compra.tipo == "mesa" and 0 or -4, 3, compra.tipo == "mesa" and -4 or 0), 8)
+			task.wait(0.8)
+			if not Coleccion.apartar(self.perfil, compra) then compra = nil end
+			self:pintarExhibicion()
+			if compra then
+				local info = Sobres.info(compra.clave)
+				globo(npc:FindFirstChild("Head") or npc.PrimaryPart, compra.tipo == "vitrina" and ("¡Me llevo la " .. info.carta.nombre .. " ⭐" .. compra.nota .. "!") or ("¡Quiero la " .. info.carta.nombre .. "!"), 3)
+			end
+		end
+		if (lleva <= 0 or not self.abierta) and not compra then
 			self.hoy.sinStock += 1
 			self.avisar("😞 Un cliente se fue: no había sobres en el estante")
 			return irse(frase("vacio"))
 		end
-		local lleva = math.min(ti.estante, math.random(1, 2))
 		ti.estante -= lleva; self:pintarEstante()
-		globo(npc:FindFirstChild("Head") or npc.PrimaryPart, frase("compra"), 2.5)
-		local c = { npc = npc, hum = hum, cobrado = false, items = lleva }
+		if not compra then globo(npc:FindFirstChild("Head") or npc.PrimaryPart, frase("compra"), 2.5) end
+		local c = { npc = npc, hum = hum, cobrado = false, items = lleva, compra = compra }
 		table.insert(self.fila, c)
 		self:acomodarFila()
 		self:emitir()
@@ -267,6 +339,7 @@ function Tienda:nuevoCliente()
 		if not c.cobrado then
 			local i = table.find(self.fila, c); if i then table.remove(self.fila, i) end
 			ti.estante = math.min(CAP_ESTANTE, ti.estante + c.items); self:pintarEstante() -- devuelve los sobres
+			if c.compra then Coleccion.devolver(self.perfil, c.compra); self:pintarExhibicion() end
 			self.hoy.enojados += 1
 			self.avisar("😠 Un cliente se cansó de esperar en la caja")
 			self:acomodarFila(); self:emitir()
@@ -277,22 +350,29 @@ function Tienda:nuevoCliente()
 end
 
 local PRECIO = 5 -- precio de mercado del Sobre Origen (web: PACKS.origen.market)
-local BILLETES = { 10, 20, 50, 100 }
+local BILLETES = { 10, 20, 50, 100, 200, 500 }
 
 -- Abre el cobro del primer cliente de la fila: qué lleva, cuánto es y cómo paga
 function Tienda:iniciarCobro()
 	local c = self.fila[1]
 	if not c then return nil end
 	if not c.ticket then
-		local total = c.items * PRECIO
+		local lineas = {}
+		for _ = 1, c.items do table.insert(lineas, { nombre = "Sobre Origen", precio = PRECIO }) end
+		if c.compra then
+			local info = Sobres.info(c.compra.clave)
+			table.insert(lineas, { nombre = info.carta.nombre .. (c.compra.nota and (" ⭐" .. c.compra.nota) or ""), precio = c.compra.precio, clave = c.compra.clave })
+		end
+		local total = 0
+		for _, l in ipairs(lineas) do total += l.precio end
 		local metodo = math.random() < 0.5 and "tarjeta" or "efectivo"
 		local pago = nil
 		if metodo == "efectivo" then
 			local opciones = {}
 			for _, b in ipairs(BILLETES) do if b > total then table.insert(opciones, b) end end
-			pago = opciones[math.random(1, math.min(2, #opciones))]
+			pago = #opciones > 0 and opciones[math.random(1, math.min(2, #opciones))] or (total - total % 100 + 100)
 		end
-		c.ticket = { id = tostring(math.random(100000, 999999)), items = c.items, precio = PRECIO, total = total, metodo = metodo, pago = pago }
+		c.ticket = { id = tostring(math.random(100000, 999999)), lineas = lineas, total = total, metodo = metodo, pago = pago }
 	end
 	c.enCobro = true
 	return c.ticket, #self.fila
@@ -317,8 +397,9 @@ function Tienda:terminarCobro(id, valor)
 	table.remove(self.fila, 1)
 	c.cobrado = true
 	self.perfil.dinero += tk.total
-	self.hoy.ventas += tk.items; self.hoy.ingresos += tk.total
-	self.avisar(string.format("💰 +$%d · %d sobre%s (%s)", tk.total, tk.items, tk.items > 1 and "s" or "", tk.metodo))
+	self.hoy.ventas += c.items; self.hoy.ingresos += tk.total
+	if c.compra then self.hoy.cartas = (self.hoy.cartas or 0) + 1 end
+	self.avisar(string.format("💰 +$%d · %d artículo%s (%s)", tk.total, #tk.lineas, #tk.lineas > 1 and "s" or "", tk.metodo))
 	self:acomodarFila()
 	self:emitir()
 	return true
@@ -351,7 +432,7 @@ end
 function Tienda:cerrar()
 	if not self.abierta then return end
 	self.abierta = false
-	local resumen = { dia = self.perfil.tienda.dia, ventas = self.hoy.ventas, ingresos = self.hoy.ingresos, sinStock = self.hoy.sinStock, enojados = self.hoy.enojados }
+	local resumen = { cartas = self.hoy.cartas or 0, dia = self.perfil.tienda.dia, ventas = self.hoy.ventas, ingresos = self.hoy.ingresos, sinStock = self.hoy.sinStock, enojados = self.hoy.enojados }
 	self.perfil.tienda.dia += 1
 	self.emitirResumen(resumen)
 	self:emitir()
