@@ -30,7 +30,7 @@ function Cobro.iniciar(gui, Remotos)
 	panel.BackgroundColor3 = FONDO; panel.Visible = false; panel.ZIndex = 40; panel.Parent = gui; redondo(panel, 18)
 	local borde = Instance.new("UIStroke"); borde.Thickness = 3; borde.Color = ORO; borde.Parent = panel
 	local titulo = texto(panel, { Size = UDim2.new(1, -60, 0, 32), Position = UDim2.new(0, 16, 0, 10), Text = "", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 41 })
-	local cerrar = boton(panel, { Size = UDim2.new(0, 38, 0, 38), Position = UDim2.new(1, -48, 0, 8), Text = "✕", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1), ZIndex = 41 })
+	local cerrar = boton(panel, { Size = UDim2.new(0, 38, 0, 38), Position = UDim2.new(1, -48, 0, 8), Text = "X", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1), ZIndex = 41 })
 	local zona = Instance.new("Frame"); zona.Size = UDim2.new(1, -32, 1, -60); zona.Position = UDim2.new(0, 16, 0, 50); zona.BackgroundTransparency = 1; zona.ZIndex = 41; zona.Parent = panel
 	local msg = texto(panel, { Size = UDim2.new(1, -32, 0, 24), Position = UDim2.new(0, 16, 1, -30), Text = "", TextColor3 = ROJO, ZIndex = 42 })
 
@@ -64,10 +64,12 @@ function Cobro.iniciar(gui, Remotos)
 	-- Fase 2a: tarjeta → teclear el total en la terminal
 	local function faseTarjeta()
 		limpiar()
-		titulo.Text = "💳 Paga con tarjeta"
-		local pantalla = texto(zona, { Size = UDim2.new(1, 0, 0, 52), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
+		titulo.Text = string.format("💳 Paga con tarjeta · Total $%d", ticket.total)
+		local pantalla = texto(zona, { Size = UDim2.new(0.62, 0, 0, 52), Text = "$0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(20, 60, 40), TextColor3 = VERDE, ZIndex = 42 })
 		redondo(pantalla, 10)
-		texto(zona, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 56), Text = "Teclea el total y cobra", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
+		local cobra = texto(zona, { Size = UDim2.new(0.36, 0, 0, 52), Position = UDim2.new(0.64, 0, 0, 0), Text = "Cobra $" .. ticket.total, BackgroundTransparency = 0, BackgroundColor3 = ORO, TextColor3 = FONDO, ZIndex = 42 })
+		redondo(cobra, 10)
+		texto(zona, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 56), Text = "Teclea $" .. ticket.total .. " en la terminal y toca Cobrar", TextColor3 = Color3.fromRGB(200, 190, 240), ZIndex = 42 })
 		local monto = ""
 		local teclas = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK" }
 		for i, k in ipairs(teclas) do
@@ -86,21 +88,36 @@ function Cobro.iniciar(gui, Remotos)
 	-- Fase 2b: efectivo → juntar el cambio correcto
 	local function faseEfectivo()
 		limpiar()
-		titulo.Text = "💵 Paga con $" .. ticket.pago
-		texto(zona, { Size = UDim2.new(1, 0, 0, 26), Text = string.format("Total $%d · te dio un billete de $%d", ticket.total, ticket.pago), ZIndex = 42 })
+		local debe = ticket.pago - ticket.total
+		titulo.Text = string.format("💵 Pagó con $%d · Total $%d", ticket.pago, ticket.total)
+		local lDebe = texto(zona, { Size = UDim2.new(1, 0, 0, 34), Text = string.format("Dale $%d de cambio", debe), BackgroundTransparency = 0, BackgroundColor3 = ORO, TextColor3 = FONDO, ZIndex = 42 })
+		redondo(lDebe, 10)
 		local cambio = 0
-		local lCambio = texto(zona, { Size = UDim2.new(1, 0, 0, 48), Position = UDim2.new(0, 0, 0, 32), Text = "Cambio: $0", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(60, 50, 20), TextColor3 = ORO, ZIndex = 42 })
+		local lCambio = texto(zona, { Size = UDim2.new(1, 0, 0, 44), Position = UDim2.new(0, 0, 0, 40), Text = "", BackgroundTransparency = 0, BackgroundColor3 = Color3.fromRGB(60, 50, 20), TextColor3 = ORO, ZIndex = 42 })
 		redondo(lCambio, 10)
+		local bDar
+		local function pintar()
+			if cambio == debe then
+				lCambio.Text = string.format("✓ Llevas $%d de $%d", cambio, debe); lCambio.BackgroundColor3 = Color3.fromRGB(20, 70, 45); lCambio.TextColor3 = VERDE
+			else
+				lCambio.Text = string.format("Llevas $%d de $%d%s", cambio, debe, cambio > debe and " · ¡te pasaste!" or ""); lCambio.BackgroundColor3 = Color3.fromRGB(60, 50, 20); lCambio.TextColor3 = cambio > debe and ROJO or ORO
+			end
+			if bDar then bDar.BackgroundColor3 = cambio == debe and VERDE or Color3.fromRGB(110, 110, 130) end
+		end
 		local valores = { 1, 2, 5, 10, 20, 50 }
 		for i, v in ipairs(valores) do
 			local col, fil = (i - 1) % 3, math.floor((i - 1) / 3)
-			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 46), Position = UDim2.new(col * 0.345, 0, 0, 90 + fil * 52), Text = (v < 10 and "🪙 $" or "💵 $") .. v, ZIndex = 42, BackgroundColor3 = v < 10 and Color3.fromRGB(230, 200, 120) or Color3.fromRGB(140, 220, 160) })
-			b.Activated:Connect(function() cambio += v; lCambio.Text = "Cambio: $" .. cambio end)
+			local b = boton(zona, { Size = UDim2.new(0.31, 0, 0, 46), Position = UDim2.new(col * 0.345, 0, 0, 92 + fil * 52), Text = (v < 10 and "🪙 $" or "💵 $") .. v, ZIndex = 42, BackgroundColor3 = v < 10 and Color3.fromRGB(230, 200, 120) or Color3.fromRGB(140, 220, 160) })
+			b.Activated:Connect(function() cambio += v; pintar() end)
 		end
 		local bBorrar = boton(zona, { Size = UDim2.new(0.31, 0, 0, 46), Position = UDim2.new(0, 0, 0, 200), Text = "↺ Borrar", ZIndex = 42, BackgroundColor3 = ROJO })
-		bBorrar.Activated:Connect(function() cambio = 0; lCambio.Text = "Cambio: $0" end)
-		local bDar = boton(zona, { Size = UDim2.new(0.655, 0, 0, 46), Position = UDim2.new(0.345, 0, 0, 200), Text = "Entregar cambio", ZIndex = 42, BackgroundColor3 = VERDE })
-		bDar.Activated:Connect(function() enviar(cambio) end)
+		bBorrar.Activated:Connect(function() cambio = 0; pintar() end)
+		bDar = boton(zona, { Size = UDim2.new(0.655, 0, 0, 46), Position = UDim2.new(0.345, 0, 0, 200), Text = "Entregar cambio", ZIndex = 42 })
+		bDar.Activated:Connect(function()
+			if cambio ~= debe then msg.Text = string.format("⚠️ Junta exactamente $%d", debe); task.spawn(sacudir); return end
+			enviar(cambio)
+		end)
+		pintar()
 	end
 
 	-- Fase 1: escanear cada sobre
