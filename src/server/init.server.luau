@@ -23,6 +23,10 @@ local fAbrirTienda = Instance.new("RemoteFunction"); fAbrirTienda.Name = "AbrirT
 local eEstado = Instance.new("RemoteEvent"); eEstado.Name = "Estado"; eEstado.Parent = remotos
 local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent = remotos
 local eResumenDia = Instance.new("RemoteEvent"); eResumenDia.Name = "ResumenDia"; eResumenDia.Parent = remotos
+local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "IniciarCobro"; fIniciarCobro.Parent = remotos
+local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
+local eCancelarCobro = Instance.new("RemoteEvent"); eCancelarCobro.Name = "CancelarCobro"; eCancelarCobro.Parent = remotos
+local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"; eAbrirCobro.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
 -- Solo mientras probamos: quienes pueden darse dinero con el botón de prueba (dueño del juego)
@@ -50,6 +54,7 @@ local function prepararTienda(j, p)
 	local t = Tienda.construir(j, p, function(msg) eAviso:FireClient(j, msg) end)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
 	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
+	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
 	local function llevar(char)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
 		if raiz then task.wait(0.2); char:PivotTo(CFrame.new(t.spawn)) end
@@ -75,6 +80,28 @@ fPedirCaja.OnServerInvoke = function(j)
 	t:emitir()
 	return { ok = ok, error = err }
 end
+local function cercaDeCaja(j, t)
+	local raiz = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
+	return raiz and (raiz.Position - t.caja).Magnitude < 20
+end
+fIniciarCobro.OnServerInvoke = function(j)
+	local t = Tienda.de(j)
+	if not t or not cercaDeCaja(j, t) then return nil end
+	return t:iniciarCobro()
+end
+fTerminarCobro.OnServerInvoke = function(j, id, valor)
+	local t = Tienda.de(j)
+	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
+	local ok, err = t:terminarCobro(id, valor)
+	local siguiente, n = nil, 0
+	if ok and t.fila[1] then siguiente, n = t:iniciarCobro() end
+	return { ok = ok, error = err, siguiente = siguiente, quedan = n }
+end
+eCancelarCobro.OnServerEvent:Connect(function(j)
+	local t = Tienda.de(j)
+	if t then t:cancelarCobro() end
+end)
+
 fAbrirTienda.OnServerInvoke = function(j)
 	local t = Tienda.de(j)
 	if not t then return false end

@@ -99,7 +99,7 @@ barra.Size = UDim2.new(0, 420, 0, 52); barra.Position = UDim2.new(0.5, -210, 0, 
 barra.BackgroundColor3 = FONDO; barra.BackgroundTransparency = 0.1; barra.Parent = gui; redondo(barra, 16)
 local lDinero = texto(barra, { Size = UDim2.new(0.45, 0, 0.7, 0), Position = UDim2.new(0.03, 0, 0.15, 0), TextColor3 = ORO, Text = "$ …", TextXAlignment = Enum.TextXAlignment.Left })
 local lAlbum = texto(barra, { Size = UDim2.new(0.5, 0, 0.6, 0), Position = UDim2.new(0.47, 0, 0.2, 0), Text = "📒 …", TextXAlignment = Enum.TextXAlignment.Right })
-local aviso = texto(gui, { Size = UDim2.new(0, 420, 0, 34), Position = UDim2.new(0.5, -210, 0, 116), Text = "", TextColor3 = Color3.fromRGB(255, 122, 122), Visible = false })
+local aviso = texto(gui, { Size = UDim2.new(0, 420, 0, 34), Position = UDim2.new(0.5, -210, 0, 200), Text = "", TextColor3 = Color3.fromRGB(255, 122, 122), Visible = false })
 
 local fila = Instance.new("Frame")
 fila.Size = UDim2.new(0, 660, 0, 70); fila.Position = UDim2.new(0.5, -330, 1, -96); fila.BackgroundTransparency = 1; fila.Parent = gui

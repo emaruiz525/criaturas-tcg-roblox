@@ -72,10 +72,17 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local letrero = parte({ Name = "Letrero", Size = Vector3.new(22, 4, 0.6), Position = o + Vector3.new(0, 15, 18.6), Color = Color3.fromRGB(46, 30, 96) }, m)
 	cartel(letrero, "Tienda de " .. jugador.DisplayName)
 
-	-- Estante con sobres
-	local estante = parte({ Name = "Estante", Size = Vector3.new(12, 7, 3), Position = o + Vector3.new(-10, 4.5, -15), Color = MADERA, Material = Enum.Material.Wood }, m)
-	for i = 1, 3 do parte({ Name = "Repisa", Size = Vector3.new(12.2, 0.3, 3.4), Position = o + Vector3.new(-10, 1.8 + i * 2, -14.8), Color = MADERA:Lerp(Color3.new(0, 0, 0), 0.2) }, m) end
-	local cEstante = parte({ Name = "CartelEstante", Size = Vector3.new(8, 1.6, 0.3), Position = o + Vector3.new(-10, 9, -13.3), Color = Color3.fromRGB(46, 30, 96) }, m)
+	-- Estante con sobres: marco abierto (fondo, costados y 3 repisas)
+	local EX, EZ = -10, -15.5
+	parte({ Name = "EstanteFondo", Size = Vector3.new(12, 8, 0.4), Position = o + Vector3.new(EX, 5, EZ - 1.3), Color = MADERA, Material = Enum.Material.Wood }, m)
+	parte({ Name = "EstanteLadoI", Size = Vector3.new(0.4, 8, 3), Position = o + Vector3.new(EX - 6, 5, EZ), Color = MADERA, Material = Enum.Material.Wood }, m)
+	parte({ Name = "EstanteLadoD", Size = Vector3.new(0.4, 8, 3), Position = o + Vector3.new(EX + 6, 5, EZ), Color = MADERA, Material = Enum.Material.Wood }, m)
+	local REPISAS = { 1.6, 4.1, 6.6 } -- altura de la cara de arriba de cada repisa
+	for _, y in ipairs(REPISAS) do
+		parte({ Name = "Repisa", Size = Vector3.new(12, 0.3, 3), Position = o + Vector3.new(EX, y - 0.15, EZ), Color = MADERA:Lerp(Color3.new(0, 0, 0), 0.15), Material = Enum.Material.Wood }, m)
+	end
+	local estante = parte({ Name = "Estante", Size = Vector3.new(12, 8, 3), Position = o + Vector3.new(EX, 5, EZ), Transparency = 1, CanCollide = false }, m)
+	local cEstante = parte({ Name = "CartelEstante", Size = Vector3.new(8, 1.4, 0.3), Position = o + Vector3.new(EX, 9.8, EZ - 1.1), Color = Color3.fromRGB(46, 30, 96) }, m)
 	local tEstante = cartel(cEstante, "")
 	local pEstante = Instance.new("ProximityPrompt"); pEstante.ActionText = "Surtir sobres"; pEstante.ObjectText = "Estante"; pEstante.HoldDuration = 0.3; pEstante.MaxActivationDistance = 12; pEstante.RequiresLineOfSight = false; pEstante.Parent = estante
 	local sobresVisibles = Instance.new("Folder"); sobresVisibles.Name = "Sobres"; sobresVisibles.Parent = m
@@ -89,13 +96,13 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local zonaEntrega = o + Vector3.new(14, 2, 12)
 	local spawnJugador = o + Vector3.new(4, 3, 4)
 	local puerta = o + Vector3.new(0, 3, 30)
-	local frenteEstante = o + Vector3.new(-10, 3, -10)
+	local frenteEstante = o + Vector3.new(-10, 3, -10.5)
 	local fila = {}
 	for i = 1, 5 do fila[i] = o + Vector3.new(10, 3, -2 + (i - 1) * 3.5) end
 
 	m.Parent = workspace
 
-	local t = setmetatable({
+	local t = setmetatable({ estanteX = EX, estanteZ = EZ, repisas = REPISAS, caja = registradora.Position,
 		jugador = jugador, perfil = perfil, avisar = avisar, modelo = m, lote = lote, o = o,
 		tEstante = tEstante, pEstante = pEstante, pCobrar = pCobrar, sobresVisibles = sobresVisibles,
 		zonaEntrega = zonaEntrega, spawn = spawnJugador, puerta = puerta, frenteEstante = frenteEstante, filaPos = fila,
@@ -110,7 +117,11 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	t:pintarEstante()
 
 	pEstante.Triggered:Connect(function(quien) if quien == jugador then t:surtir() end end)
-	pCobrar.Triggered:Connect(function(quien) if quien == jugador then t:cobrar() end end)
+	pCobrar.Triggered:Connect(function(quien)
+		if quien ~= jugador then return end
+		local tk, n = t:iniciarCobro()
+		if tk and t.abrirCobro then t.abrirCobro(tk, n) end
+	end)
 
 	tiendas[jugador] = t
 	return t
@@ -120,7 +131,7 @@ function Tienda.de(j) return tiendas[j] end
 
 function Tienda:estado()
 	local ti = self.perfil.tienda
-	return { estante = ti.estante, bodega = ti.bodega, capacidad = CAP_ESTANTE, dia = ti.dia, abierta = self.abierta, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila, cajasEnCamino = self.cajasEnCamino }
+	return { caja = self.caja, duracion = DURACION_DIA, estante = ti.estante, bodega = ti.bodega, capacidad = CAP_ESTANTE, dia = ti.dia, abierta = self.abierta, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila, cajasEnCamino = self.cajasEnCamino }
 end
 
 function Tienda:pintarEstante()
@@ -129,8 +140,13 @@ function Tienda:pintarEstante()
 	self.pEstante.ObjectText = string.format("Estante · bodega: %d", self.perfil.tienda.bodega)
 	self.sobresVisibles:ClearAllChildren()
 	for i = 1, n do
-		local fila_, col = math.floor((i - 1) / 7), (i - 1) % 7
-		parte({ Name = "Sobre", Size = Vector3.new(1.1, 1.6, 0.2), Position = self.o + Vector3.new(-14.5 + col * 1.5, 2.9 + fila_ * 2, -13.6), Color = Color3.fromRGB(255, 122, 61), Material = Enum.Material.Foil, CanCollide = false }, self.sobresVisibles)
+		local r, col = math.floor((i - 1) / 7) + 1, (i - 1) % 7
+		local y = self.repisas[math.min(r, 3)]
+		local sobre = parte({ Name = "Sobre", Size = Vector3.new(1.2, 1.7, 0.15), CFrame = CFrame.new(self.o + Vector3.new(self.estanteX - 4.8 + col * 1.6, y + 0.85, self.estanteZ + 0.4)) * CFrame.Angles(math.rad(-8), 0, 0),
+			Color = Color3.fromRGB(255, 122, 61), Material = Enum.Material.SmoothPlastic, CanCollide = false }, self.sobresVisibles)
+		local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Front; g.PixelsPerStud = 60; g.Parent = sobre
+		local tx = Instance.new("TextLabel"); tx.Size = UDim2.fromScale(1, 1); tx.BackgroundTransparency = 1; tx.TextScaled = true; tx.Font = Enum.Font.FredokaOne
+		tx.TextColor3 = Color3.new(1, 1, 1); tx.Text = "CRIATURAS\nOrigen"; tx.Parent = g
 	end
 end
 
@@ -235,17 +251,22 @@ function Tienda:nuevoCliente()
 			self.avisar("😞 Un cliente se fue: no había sobres en el estante")
 			return irse(frase("vacio"))
 		end
-		ti.estante -= 1; self:pintarEstante()
+		local lleva = math.min(ti.estante, math.random(1, 2))
+		ti.estante -= lleva; self:pintarEstante()
 		globo(npc:FindFirstChild("Head") or npc.PrimaryPart, frase("compra"), 2.5)
-		local c = { npc = npc, hum = hum, cobrado = false }
+		local c = { npc = npc, hum = hum, cobrado = false, items = lleva }
 		table.insert(self.fila, c)
 		self:acomodarFila()
 		self:emitir()
 		local t0 = os.clock()
-		while not c.cobrado and os.clock() - t0 < PACIENCIA and npc.Parent do task.wait(0.25) end
+		while not c.cobrado and npc.Parent do
+			if c.enCobro then t0 = os.clock() end -- mientras le cobras, no se desespera
+			if os.clock() - t0 >= PACIENCIA then break end
+			task.wait(0.25)
+		end
 		if not c.cobrado then
 			local i = table.find(self.fila, c); if i then table.remove(self.fila, i) end
-			ti.estante += 1; self:pintarEstante() -- devuelve el sobre
+			ti.estante = math.min(CAP_ESTANTE, ti.estante + c.items); self:pintarEstante() -- devuelve los sobres
 			self.hoy.enojados += 1
 			self.avisar("😠 Un cliente se cansó de esperar en la caja")
 			self:acomodarFila(); self:emitir()
@@ -255,16 +276,52 @@ function Tienda:nuevoCliente()
 	end)
 end
 
-function Tienda:cobrar()
-	local c = table.remove(self.fila, 1)
-	if not c then return end
+local PRECIO = 5 -- precio de mercado del Sobre Origen (web: PACKS.origen.market)
+local BILLETES = { 10, 20, 50, 100 }
+
+-- Abre el cobro del primer cliente de la fila: qué lleva, cuánto es y cómo paga
+function Tienda:iniciarCobro()
+	local c = self.fila[1]
+	if not c then return nil end
+	if not c.ticket then
+		local total = c.items * PRECIO
+		local metodo = math.random() < 0.5 and "tarjeta" or "efectivo"
+		local pago = nil
+		if metodo == "efectivo" then
+			local opciones = {}
+			for _, b in ipairs(BILLETES) do if b > total then table.insert(opciones, b) end end
+			pago = opciones[math.random(1, math.min(2, #opciones))]
+		end
+		c.ticket = { id = tostring(math.random(100000, 999999)), items = c.items, precio = PRECIO, total = total, metodo = metodo, pago = pago }
+	end
+	c.enCobro = true
+	return c.ticket, #self.fila
+end
+
+function Tienda:cancelarCobro()
+	local c = self.fila[1]
+	if c then c.enCobro = false end
+end
+
+-- Termina el cobro si el monto (tarjeta) o el cambio (efectivo) son correctos
+function Tienda:terminarCobro(id, valor)
+	local c = self.fila[1]
+	if not c or not c.ticket or c.ticket.id ~= id then return false, "Ese cliente ya no está en la fila" end
+	local tk = c.ticket
+	if typeof(valor) ~= "number" then return false, "Monto inválido" end
+	if tk.metodo == "tarjeta" and valor ~= tk.total then
+		return false, string.format("La terminal dice $%d, pero son $%d", valor, tk.total)
+	elseif tk.metodo == "efectivo" and valor ~= tk.pago - tk.total then
+		return false, string.format("Diste $%d de cambio; revisa la cuenta", valor)
+	end
+	table.remove(self.fila, 1)
 	c.cobrado = true
-	local precio = 5 -- precio de mercado del Sobre Origen (web: PACKS.origen.market)
-	self.perfil.dinero += precio
-	self.hoy.ventas += 1; self.hoy.ingresos += precio
-	self.avisar("💰 +$" .. precio .. " · venta de un Sobre Origen")
+	self.perfil.dinero += tk.total
+	self.hoy.ventas += tk.items; self.hoy.ingresos += tk.total
+	self.avisar(string.format("💰 +$%d · %d sobre%s (%s)", tk.total, tk.items, tk.items > 1 and "s" or "", tk.metodo))
 	self:acomodarFila()
 	self:emitir()
+	return true
 end
 
 -- ===== El día =====
@@ -284,7 +341,8 @@ function Tienda:abrir()
 				self:nuevoCliente()
 				siguiente = math.random(7, 13)
 			end
-			if self.restante % 5 == 0 then self:emitir() end
+			self:emitir()
+			if self.restante == 30 then self.avisar("⏰ ¡Quedan 30 segundos del día!") end
 			if self.restante <= 0 then self:cerrar() end
 		end
 	end)

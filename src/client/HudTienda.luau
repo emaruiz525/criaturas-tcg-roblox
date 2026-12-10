@@ -31,8 +31,30 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 	local bCaja = boton(panel, { Size = UDim2.new(0.46, 0, 0, 44), Position = UDim2.new(0.03, 0, 1, -54), Text = "📦 Caja · $30", BackgroundColor3 = Color3.fromRGB(196, 150, 95) })
 	local bAbrir = boton(panel, { Size = UDim2.new(0.46, 0, 0, 44), Position = UDim2.new(0.51, 0, 1, -54), Text = "🔓 Abrir", BackgroundColor3 = Color3.fromRGB(61, 220, 151) })
 
+	-- Reloj grande del día (arriba, debajo del dinero)
+	local reloj = Instance.new("Frame"); reloj.Size = UDim2.new(0, 320, 0, 34); reloj.Position = UDim2.new(0.5, -160, 0, 116); reloj.BackgroundColor3 = FONDO; reloj.BackgroundTransparency = 0.1; reloj.Parent = gui; redondo(reloj, 12)
+	local relleno = Instance.new("Frame"); relleno.Size = UDim2.fromScale(0, 1); relleno.BackgroundColor3 = Color3.fromRGB(61, 220, 151); relleno.BackgroundTransparency = 0.35; relleno.Parent = reloj; redondo(relleno, 12)
+	local lReloj = texto(reloj, { Size = UDim2.new(1, -16, 1, -8), Position = UDim2.new(0, 8, 0, 4), Text = "🔒 Tienda cerrada · toca Abrir", ZIndex = 2 })
+
+	-- Botón grande de cobrar (arriba del botón de brincar)
+	local bCobrar = boton(gui, { Size = UDim2.new(0, 170, 0, 62), Position = UDim2.new(1, -200, 1, -250), Text = "💳 Cobrar", BackgroundColor3 = Color3.fromRGB(61, 220, 151), Visible = false })
+	local abrirCobro = require(script.Parent:WaitForChild("Cobro")).iniciar(gui, Remotos)
+	bCobrar.Activated:Connect(abrirCobro)
+	local estadoActual = nil
+	task.spawn(function()
+		local jugador = game:GetService("Players").LocalPlayer
+		while true do
+			task.wait(0.3)
+			local raiz = jugador.Character and jugador.Character:FindFirstChild("HumanoidRootPart")
+			local t = estadoActual
+			local cerca = raiz and t and t.caja and (raiz.Position - t.caja).Magnitude < 18
+			bCobrar.Visible = (cerca and t.fila > 0) and true or false
+			if t then bCobrar.Text = "💳 Cobrar" .. (t.fila > 1 and (" (" .. t.fila .. ")") or "") end
+		end
+	end)
+
 	-- Avisos que aparecen y se van
-	local pila = Instance.new("Frame"); pila.Size = UDim2.new(0, 420, 0, 200); pila.Position = UDim2.new(0.5, -210, 0, 150); pila.BackgroundTransparency = 1; pila.Parent = gui
+	local pila = Instance.new("Frame"); pila.Size = UDim2.new(0, 420, 0, 200); pila.Position = UDim2.new(0.5, -210, 0, 158); pila.BackgroundTransparency = 1; pila.Parent = gui
 	local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 6); l.HorizontalAlignment = Enum.HorizontalAlignment.Center; l.Parent = pila
 	local function aviso(msg)
 		local f = texto(pila, { Size = UDim2.new(0, 400, 0, 30), Text = msg, BackgroundTransparency = 0.15, BackgroundColor3 = FONDO })
@@ -50,6 +72,16 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil)
 
 	local function pintar(t)
 		if not t then return end
+		estadoActual = t
+		if t.abierta then
+			local mm, ss = math.floor(t.restante / 60), t.restante % 60
+			lReloj.Text = string.format("☀️ Día %d · quedan %d:%02d", t.dia, mm, ss)
+			relleno.Size = UDim2.fromScale(math.clamp(t.restante / (t.duracion or 240), 0, 1), 1)
+			relleno.BackgroundColor3 = t.restante <= 30 and Color3.fromRGB(255, 122, 122) or Color3.fromRGB(61, 220, 151)
+		else
+			lReloj.Text = string.format("🔒 Día %d · tienda cerrada", t.dia)
+			relleno.Size = UDim2.fromScale(0, 1)
+		end
 		local mm, ss = math.floor(t.restante / 60), t.restante % 60
 		lDia.Text = t.abierta and string.format("Día %d · %d:%02d", t.dia, mm, ss) or string.format("Día %d · cerrada", t.dia)
 		lStock.Text = string.format("Estante %d/%d · Bodega %d", t.estante, t.capacidad, t.bodega)
