@@ -335,6 +335,8 @@ end
 local p = Remotos.ObtenerPerfil:InvokeServer()
 if p then
 	pintarPerfil(p)
+	local pintarTienda = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil)
+	pintarTienda(p.tienda)
 	botonSobre("origen")
 	if p.temporada then botonSobre(p.temporada) end
 	botonSobre("premium")

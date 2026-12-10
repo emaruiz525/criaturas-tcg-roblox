@@ -6,12 +6,23 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido.Sobres)
 local Perfiles = require(script.Perfiles)
+local Tienda = require(script.Tienda)
+local PhysicsService = game:GetService("PhysicsService")
+pcall(function()
+	PhysicsService:RegisterCollisionGroup("Clientes")
+	PhysicsService:CollisionGroupSetCollidable("Clientes", "Clientes", false)
+end)
 
 -- Remotos
 local remotos = Instance.new("Folder"); remotos.Name = "Remotos"
 local fObtener = Instance.new("RemoteFunction"); fObtener.Name = "ObtenerPerfil"; fObtener.Parent = remotos
 local fAbrir = Instance.new("RemoteFunction"); fAbrir.Name = "ComprarYAbrir"; fAbrir.Parent = remotos
 local fPrueba = Instance.new("RemoteFunction"); fPrueba.Name = "DineroPrueba"; fPrueba.Parent = remotos
+local fPedirCaja = Instance.new("RemoteFunction"); fPedirCaja.Name = "PedirCaja"; fPedirCaja.Parent = remotos
+local fAbrirTienda = Instance.new("RemoteFunction"); fAbrirTienda.Name = "AbrirTienda"; fAbrirTienda.Parent = remotos
+local eEstado = Instance.new("RemoteEvent"); eEstado.Name = "Estado"; eEstado.Parent = remotos
+local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent = remotos
+local eResumenDia = Instance.new("RemoteEvent"); eResumenDia.Name = "ResumenDia"; eResumenDia.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
 -- Solo mientras probamos: quienes pueden darse dinero con el botón de prueba (dueño del juego)
@@ -31,12 +42,45 @@ local function resumen(p, j)
 	end
 	local hoy = os.date("!*t")
 	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
-	return { probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }
+	local t = Tienda.de(j)
+	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, unicas = unicas, total = total, sobresAbiertos = p.sobresAbiertos, temporada = temp and temp.sobre or nil }
+end
+
+local function prepararTienda(j, p)
+	local t = Tienda.construir(j, p, function(msg) eAviso:FireClient(j, msg) end)
+	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
+	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
+	local function llevar(char)
+		local raiz = char:WaitForChild("HumanoidRootPart", 10)
+		if raiz then task.wait(0.2); char:PivotTo(CFrame.new(t.spawn)) end
+	end
+	if j.Character then task.spawn(llevar, j.Character) end
+	j.CharacterAdded:Connect(llevar)
+	task.delay(2, function() t:emitir() end)
 end
 
 Players.PlayerAdded:Connect(function(j)
-	Perfiles.cargar(j)
+	local p = Perfiles.cargar(j)
+	if p then prepararTienda(j, p) end
 end)
+Players.PlayerRemoving:Connect(function(j)
+	local t = Tienda.de(j)
+	if t then t:destruir() end
+end)
+
+fPedirCaja.OnServerInvoke = function(j)
+	local t = Tienda.de(j)
+	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
+	local ok, err = t:pedirCaja()
+	t:emitir()
+	return { ok = ok, error = err }
+end
+fAbrirTienda.OnServerInvoke = function(j)
+	local t = Tienda.de(j)
+	if not t then return false end
+	t:abrir()
+	return true
+end
 
 fPrueba.OnServerInvoke = function(j)
 	local p = Perfiles.cargados[j]
