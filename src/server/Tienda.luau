@@ -120,7 +120,7 @@ local function construirEstante(m, cf, i)
 	local sobres = Instance.new("Folder"); sobres.Name = "SobresEstante" .. i; sobres.Parent = m
 	-- «Tomar uno»: abrir un sobre de tu propio estante (como en My Trading Card Shop)
 	local pTomar = Instance.new("ProximityPrompt"); pTomar.Style = Enum.ProximityPromptStyle.Custom; pTomar.ActionText = "Tomar uno"; pTomar.ObjectText = "Abrir un sobre del estante"
-	pTomar.HoldDuration = 0.3; pTomar.MaxActivationDistance = 9; pTomar.RequiresLineOfSight = false; pTomar.Enabled = false; pTomar.Parent = letrero
+	pTomar.HoldDuration = 0; pTomar.KeyboardKeyCode = Enum.KeyCode.F; pTomar.MaxActivationDistance = 9; pTomar.RequiresLineOfSight = false; pTomar.Enabled = false; pTomar.Parent = letrero
 	return { pTomar = pTomar, cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
 end
 
@@ -161,6 +161,10 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		local hoja = parte({ Name = "PuertaVidrio", Size = Vector3.new(6, 9, 0.3), Position = o + Vector3.new(lado * 3, 5.5, 18), Color = Color3.fromRGB(190, 225, 255), Transparency = 0.6, CastShadow = false, CanCollide = false }, m) -- nunca estorban el paso; solo se deslizan de adorno
 		table.insert(puertas, { hoja = hoja, cerrada = hoja.Position, abierta = hoja.Position + Vector3.new(lado * 5.6, 0, 0) })
 	end
+	-- Botón en la puerta: abrir la tienda o cerrar puertas
+	local marcaPuerta = parte({ Name = "MarcaPuerta", Size = Vector3.new(10, 6, 1), Position = o + Vector3.new(0, 4, 16), Transparency = 1, CanCollide = false, CanQuery = false }, m)
+	local pPuerta = Instance.new("ProximityPrompt"); pPuerta.Style = Enum.ProximityPromptStyle.Custom; pPuerta.ActionText = "Abrir tienda"; pPuerta.ObjectText = "Puerta"
+	pPuerta.HoldDuration = 0; pPuerta.MaxActivationDistance = 10; pPuerta.RequiresLineOfSight = false; pPuerta.Parent = marcaPuerta
 	local pLetrero = o + Vector3.new(0, 15, 18.6)
 	local letrero = parte({ Name = "Letrero", Size = Vector3.new(26, 4, 0.6), CFrame = CFrame.lookAt(pLetrero, pLetrero + AFUERA), Color = MORADO }, m)
 	cartel(letrero, "Tienda de " .. jugador.DisplayName)
@@ -183,7 +187,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	parte({ Name = "Cubierta", Size = Vector3.new(3.4, 0.3, 10.4), Position = o + Vector3.new(14, 4.65, 5), Color = MORADO }, m)
 	local registradora = parte({ Name = "Registradora", Size = Vector3.new(1.8, 1.4, 2.2), Position = o + Vector3.new(14.3, 5.5, 8), Color = Color3.fromRGB(60, 60, 70) }, m)
 	parte({ Name = "PantallaCaja", Size = Vector3.new(0.2, 0.9, 1.4), Position = o + Vector3.new(13.3, 6.4, 8), Color = Color3.fromRGB(61, 220, 151), Material = Enum.Material.Neon, CanCollide = false }, m)
-	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.Style = Enum.ProximityPromptStyle.Custom; pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0.3; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
+	local pCobrar = Instance.new("ProximityPrompt"); pCobrar.Style = Enum.ProximityPromptStyle.Custom; pCobrar.ActionText = "Cobrar"; pCobrar.ObjectText = "Caja"; pCobrar.HoldDuration = 0; pCobrar.MaxActivationDistance = 12; pCobrar.RequiresLineOfSight = false; pCobrar.Enabled = false; pCobrar.Parent = registradora
 
 	-- Mesa de sueltas (a la izquierda, a media tienda)
 	local MX, MZ = -12, 0
@@ -195,6 +199,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local cMesa = parte({ Name = "CartelMesa", Size = Vector3.new(6, 1.2, 0.3), CFrame = CFrame.lookAt(pMesa, pMesa + AFUERA), Color = MORADO }, m)
 	cartel(cMesa, "Cartas sueltas")
 	local cartasMesa = Instance.new("Folder"); cartasMesa.Name = "CartasMesa"; cartasMesa.Parent = m
+	local pMesaP = Instance.new("ProximityPrompt"); pMesaP.Style = Enum.ProximityPromptStyle.Custom; pMesaP.ActionText = "Poner cartas"; pMesaP.ObjectText = "Mesa de sueltas"
+	pMesaP.HoldDuration = 0; pMesaP.MaxActivationDistance = 9; pMesaP.RequiresLineOfSight = false; pMesaP.Parent = cMesa
 
 	-- Vitrina de gradeadas (pared derecha, hacia el fondo)
 	local VX, VZ = 21.5, -7
@@ -204,18 +210,20 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local cVit = parte({ Name = "CartelVitrina", Size = Vector3.new(0.3, 1.2, 6), Position = o + Vector3.new(VX - 1.6, 8.8, VZ), Color = MORADO }, m)
 	cartel(cVit, "Vitrina ✦", Enum.NormalId.Left)
 	local cartasVitrina = Instance.new("Folder"); cartasVitrina.Name = "CartasVitrina"; cartasVitrina.Parent = m
+	local pVit = Instance.new("ProximityPrompt"); pVit.Style = Enum.ProximityPromptStyle.Custom; pVit.ActionText = "Ver gradeadas"; pVit.ObjectText = "Vitrina"
+	pVit.HoldDuration = 0; pVit.MaxActivationDistance = 9; pVit.RequiresLineOfSight = false; pVit.Parent = cVit
 
 	-- Plataforma de entregas AFUERA, en la banqueta (la camioneta deja ahí las cajas) y contenedor de reciclaje
 	local ZX, ZZ = -14, 25
 	local zona = parte({ Name = "ZonaEntregas", Size = Vector3.new(10, 0.15, 5.4), Position = o + Vector3.new(ZX, 0.68, ZZ), Color = Color3.fromRGB(255, 210, 61), Material = Enum.Material.SmoothPlastic }, m)
 	cartel(zona, "ENTREGA", Enum.NormalId.Top).TextColor3 = Color3.fromRGB(120, 90, 0)
-	local pDejar = Instance.new("ProximityPrompt"); pDejar.Style = Enum.ProximityPromptStyle.Custom; pDejar.ActionText = "Dejar caja aquí"; pDejar.ObjectText = "Entregas"; pDejar.HoldDuration = 0.2; pDejar.MaxActivationDistance = 8; pDejar.RequiresLineOfSight = false; pDejar.Enabled = false; pDejar.Parent = zona
+	local pDejar = Instance.new("ProximityPrompt"); pDejar.Style = Enum.ProximityPromptStyle.Custom; pDejar.ActionText = "Dejar caja aquí"; pDejar.ObjectText = "Entregas"; pDejar.HoldDuration = 0; pDejar.MaxActivationDistance = 8; pDejar.RequiresLineOfSight = false; pDejar.Enabled = false; pDejar.Parent = zona
 	local cajasPiso = Instance.new("Folder"); cajasPiso.Name = "CajasPiso"; cajasPiso.Parent = m
 	local BX, BZ = -22, 22
 	local bote = parte({ Name = "Contenedor", Size = Vector3.new(2.4, 3.2, 2.4), Position = o + Vector3.new(BX, 2.2, BZ), Color = Color3.fromRGB(46, 170, 90), Material = Enum.Material.SmoothPlastic }, m)
 	parte({ Name = "Tapa", Size = Vector3.new(2.6, 0.3, 2.6), Position = o + Vector3.new(BX, 3.95, BZ), Color = Color3.fromRGB(30, 120, 60) }, m)
 	cartel(bote, "♻️", Enum.NormalId.Right)
-	local pTirar = Instance.new("ProximityPrompt"); pTirar.Style = Enum.ProximityPromptStyle.Custom; pTirar.ActionText = "Tirar caja vacía"; pTirar.ObjectText = "Reciclaje"; pTirar.HoldDuration = 0.2; pTirar.MaxActivationDistance = 9; pTirar.RequiresLineOfSight = false; pTirar.Enabled = false; pTirar.Parent = bote
+	local pTirar = Instance.new("ProximityPrompt"); pTirar.Style = Enum.ProximityPromptStyle.Custom; pTirar.ActionText = "Tirar caja vacía"; pTirar.ObjectText = "Reciclaje"; pTirar.HoldDuration = 0; pTirar.MaxActivationDistance = 9; pTirar.RequiresLineOfSight = false; pTirar.Enabled = false; pTirar.Parent = bote
 
 	-- Escenario para abrir sobres frente a la multitud (junto al ventanal izquierdo, mirando hacia adentro)
 	local EX, EZ = -15, 12
@@ -267,6 +275,13 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		enCamino = 0,
 	}, Tienda)
 	t.escenario = o + Vector3.new(EX, 0, EZ)
+	t.pPuerta = pPuerta
+	pPuerta.Triggered:Connect(function(quien)
+		if quien ~= jugador then return end
+		if not t.abierta then t:abrir() elseif not t.puertasCerradas then t:cerrarPuertas() end
+	end)
+	pMesaP.Triggered:Connect(function(quien) if quien == jugador and t.abrirMenu then t.abrirMenu("album") end end)
+	pVit.Triggered:Connect(function(quien) if quien == jugador and t.abrirMenu then t.abrirMenu("gradeo") end end)
 	pEsc.Triggered:Connect(function(quien) if quien == jugador and t.abrirEscenario then t.abrirEscenario() end end)
 	t:migrar()
 	t:pintarEstantes()
@@ -357,6 +372,10 @@ function Tienda:tiposInfo()
 end
 
 function Tienda:estado()
+	if self.pPuerta then
+		self.pPuerta.Enabled = not (self.abierta and self.puertasCerradas)
+		self.pPuerta.ActionText = self.abierta and "Cerrar puertas" or "Abrir tienda"
+	end
 	local ti = self.perfil.tienda
 	local est = {}
 	for i, e in ipairs(ti.estantes) do est[i] = { tipo = e.tipo, n = e.n, nombre = e.tipo and defSobre(e.tipo).corto or nil } end
@@ -430,7 +449,7 @@ function Tienda:pintarCajas()
 			parte({ Name = "Cinta", Size = Vector3.new(2.32, 0.4, 2.12), Position = caja.Position + Vector3.new(0, 0.3, 0), Color = colorHex(defSobre(c.tipo).color), CanCollide = false }, self.cajasPiso)
 			cartel(caja, string.format("%s\n%d", defSobre(c.tipo).corto, c.n), Enum.NormalId.Top)
 			local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Cargar caja"; pr.ObjectText = string.format("%d sobres %s", c.n, defSobre(c.tipo).corto)
-			pr.HoldDuration = 0.25; pr.MaxActivationDistance = 8; pr.RequiresLineOfSight = false; pr.Parent = caja
+			pr.HoldDuration = 0; pr.MaxActivationDistance = 8; pr.RequiresLineOfSight = false; pr.Parent = caja
 			pr.Triggered:Connect(function(quien) if quien == self.jugador then self:cargarCaja(c) end end)
 		end
 	end

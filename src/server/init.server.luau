@@ -32,6 +32,7 @@ local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"
 local eEscenario = Instance.new("RemoteEvent"); eEscenario.Name = "Escenario"; eEscenario.Parent = remotos
 local eShow = Instance.new("RemoteEvent"); eShow.Name = "Show"; eShow.Parent = remotos
 local eTomado = Instance.new("RemoteEvent"); eTomado.Name = "SobreTomado"; eTomado.Parent = remotos
+local eMenu = Instance.new("RemoteEvent"); eMenu.Name = "AbrirMenu"; eMenu.Parent = remotos
 local fColeccion = Instance.new("RemoteFunction"); fColeccion.Name = "Coleccion"; fColeccion.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
@@ -61,6 +62,7 @@ local function prepararTienda(j, p)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
 	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
 	t.abrirEscenario = function() eEscenario:FireClient(j) end
+	t.abrirMenu = function(cual) eMenu:FireClient(j, cual) end
 	-- «Tomar uno» del estante: se abre gratis (el sobre ya se pagó con la caja)
 	t.abrirTomado = function(tipo)
 		local cartas = Sobres.abrir(tipo, aleatorio)

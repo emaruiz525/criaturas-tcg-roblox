@@ -400,6 +400,7 @@ if p then
 	local hud = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil, ui, p)
 	hud.pintar(p.tienda)
 	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
+	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual) if not abriendo then abrirAlbumFn(cual) end end)
 	ui.icono("🏪", "Tienda", Color3.fromRGB(196, 150, 95), hud.abrirPedidos)
 	ui.icono("📦", "Sobres", Color3.fromRGB(255, 122, 61), function() if capaSobres.Visible then capaSobres.Visible = false else mostrarSobres(false) end end)
 	ui.icono("📒", "Álbum", Color3.fromRGB(176, 108, 255), function() abrirAlbumFn("album") end)

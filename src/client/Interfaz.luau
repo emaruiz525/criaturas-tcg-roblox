@@ -121,20 +121,32 @@ function Interfaz.iniciar(gui)
 	end
 
 	-- ===== Botones de interacción propios (reemplazan al de Roblox) =====
-	-- Pastilla blanca y chica junto al objeto; funciona con toque, clic y la tecla E.
-	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	-- Aparecen como pastillas blancas en una columna a la DERECHA de la pantalla (donde el jugador espera encontrarlos,
+	-- como en My Trading Card Shop). Un toque basta; la tecla E / F sigue funcionando en compu.
+	local columna = Instance.new("Frame"); columna.Name = "Acciones"; columna.AnchorPoint = Vector2.new(1, 0.5); columna.Size = UDim2.new(0, 260, 0, 320)
+	columna.Position = UDim2.new(1, -16, 0.42, 0); columna.BackgroundTransparency = 1; columna.Parent = gui
+	local lc = Instance.new("UIListLayout"); lc.Padding = UDim.new(0, 8); lc.VerticalAlignment = Enum.VerticalAlignment.Center; lc.HorizontalAlignment = Enum.HorizontalAlignment.Right; lc.SortOrder = Enum.SortOrder.LayoutOrder; lc.Parent = columna
+	local function preparar(pp)
+		if pp:IsA("ProximityPrompt") and pp.Style == Enum.ProximityPromptStyle.Custom then
+			pp.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow -- que se vean todos los que estén cerca (p. ej. «Ver estante» y «Tomar uno»)
+		end
+	end
+	for _, d in ipairs(workspace:GetDescendants()) do preparar(d) end
+	workspace.DescendantAdded:Connect(preparar)
+	local orden2 = 0
 	ProximityPromptService.PromptShown:Connect(function(prompt, tipoEntrada)
 		if prompt.Style ~= Enum.ProximityPromptStyle.Custom then return end
-		local bb = Instance.new("BillboardGui"); bb.Name = "Interaccion"; bb.Adornee = prompt.Parent; bb.AlwaysOnTop = true; bb.ResetOnSpawn = false
-		bb.Size = UDim2.new(0, 200, 0, 50); bb.LightInfluence = 0; bb.Active = true; bb.Parent = playerGui
-		local b = Instance.new("TextButton"); b.Size = UDim2.fromScale(1, 1); b.Text = ""; b.BackgroundColor3 = Color3.new(1, 1, 1); b.AutoButtonColor = true; b.Parent = bb
-		redondo(b, 25); borde(b, Color3.fromRGB(61, 220, 151), 2)
-		local llenado = Instance.new("Frame"); llenado.Size = UDim2.new(0, 0, 1, 0); llenado.BackgroundColor3 = Color3.fromRGB(61, 220, 151); llenado.BackgroundTransparency = 0.45; llenado.BorderSizePixel = 0; llenado.Parent = b; redondo(llenado, 25)
-		local circ = Instance.new("Frame"); circ.Size = UDim2.new(0, 38, 0, 38); circ.Position = UDim2.new(0, 6, 0.5, -19); circ.BackgroundColor3 = OSCURO; circ.Parent = b; redondo(circ, 19)
+		orden2 += 1
+		local b = Instance.new("TextButton"); b.Name = "Accion"; b.Size = UDim2.new(0, 250, 0, 58); b.Text = ""; b.BackgroundColor3 = Color3.new(1, 1, 1); b.AutoButtonColor = true; b.LayoutOrder = orden2; b.Parent = columna
+		redondo(b, 29); borde(b, Color3.fromRGB(61, 220, 151), 3)
+		local llenado = Instance.new("Frame"); llenado.Size = UDim2.new(0, 0, 1, 0); llenado.BackgroundColor3 = Color3.fromRGB(61, 220, 151); llenado.BackgroundTransparency = 0.45; llenado.BorderSizePixel = 0; llenado.Parent = b; redondo(llenado, 29)
+		local circ = Instance.new("Frame"); circ.Size = UDim2.new(0, 44, 0, 44); circ.Position = UDim2.new(0, 7, 0.5, -22); circ.BackgroundColor3 = OSCURO; circ.Parent = b; redondo(circ, 22)
 		local tecla = tipoEntrada == Enum.ProximityPromptInputType.Keyboard and prompt.KeyboardKeyCode.Name or "👆"
-		texto(circ, { Size = UDim2.new(1, -12, 1, -12), Position = UDim2.new(0, 6, 0, 6), Text = tecla, TextColor3 = ORO })
-		local lAccion = texto(b, { Size = UDim2.new(1, -60, 0, 22), Position = UDim2.new(0, 50, 0, 5), Text = prompt.ActionText, TextColor3 = OSCURO, TextXAlignment = Enum.TextXAlignment.Left })
-		local lObjeto = texto(b, { Size = UDim2.new(1, -60, 0, 15), Position = UDim2.new(0, 50, 0, 28), Text = prompt.ObjectText, TextColor3 = Color3.fromRGB(120, 110, 150), TextXAlignment = Enum.TextXAlignment.Left })
+		texto(circ, { Size = UDim2.new(1, -14, 1, -14), Position = UDim2.new(0, 7, 0, 7), Text = tecla, TextColor3 = ORO })
+		local lAccion = texto(b, { Size = UDim2.new(1, -70, 0, 24), Position = UDim2.new(0, 60, 0, 7), Text = prompt.ActionText, TextColor3 = OSCURO, TextXAlignment = Enum.TextXAlignment.Left })
+		local lObjeto = texto(b, { Size = UDim2.new(1, -70, 0, 16), Position = UDim2.new(0, 60, 0, 33), Text = prompt.ObjectText, TextColor3 = Color3.fromRGB(120, 110, 150), TextXAlignment = Enum.TextXAlignment.Left })
+		local esc = Instance.new("UIScale"); esc.Scale = 0.6; esc.Parent = b
+		TweenService:Create(esc, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 		local conexiones = {}
 		local function con(c) table.insert(conexiones, c) end
 		con(prompt:GetPropertyChangedSignal("ActionText"):Connect(function() lAccion.Text = prompt.ActionText end))
@@ -151,17 +163,16 @@ function Interfaz.iniciar(gui)
 		end))
 		con(prompt.PromptButtonHoldBegan:Connect(function()
 			llenado.Size = UDim2.new(0, 0, 1, 0)
-			TweenService:Create(llenado, TweenInfo.new(prompt.HoldDuration, Enum.EasingStyle.Linear), { Size = UDim2.new(1, 0, 1, 0) }):Play()
+			TweenService:Create(llenado, TweenInfo.new(math.max(0.05, prompt.HoldDuration), Enum.EasingStyle.Linear), { Size = UDim2.new(1, 0, 1, 0) }):Play()
 		end))
 		con(prompt.PromptButtonHoldEnded:Connect(function() llenado.Size = UDim2.new(0, 0, 1, 0) end))
 		con(prompt.Triggered:Connect(function()
-			TweenService:Create(b, TweenInfo.new(0.08), { Size = UDim2.fromScale(0.92, 0.92), Position = UDim2.fromScale(0.04, 0.04) }):Play()
-			task.delay(0.1, function() if b.Parent then TweenService:Create(b, TweenInfo.new(0.12), { Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0) }):Play() end end)
+			esc.Scale = 0.9; TweenService:Create(esc, TweenInfo.new(0.15, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 		end))
 		prompt.PromptHidden:Once(function()
 			soltar()
 			for _, c in ipairs(conexiones) do c:Disconnect() end
-			bb:Destroy()
+			b:Destroy()
 		end)
 	end)
 
