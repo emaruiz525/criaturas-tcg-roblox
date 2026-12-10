@@ -29,6 +29,8 @@ local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "Inic
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
 local eCancelarCobro = Instance.new("RemoteEvent"); eCancelarCobro.Name = "CancelarCobro"; eCancelarCobro.Parent = remotos
 local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"; eAbrirCobro.Parent = remotos
+local eEscenario = Instance.new("RemoteEvent"); eEscenario.Name = "Escenario"; eEscenario.Parent = remotos
+local eShow = Instance.new("RemoteEvent"); eShow.Name = "Show"; eShow.Parent = remotos
 local fColeccion = Instance.new("RemoteFunction"); fColeccion.Name = "Coleccion"; fColeccion.Parent = remotos
 remotos.Parent = ReplicatedStorage
 
@@ -57,6 +59,7 @@ local function prepararTienda(j, p)
 	local t = Tienda.construir(j, p, function(msg) eAviso:FireClient(j, msg) end)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
 	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
+	t.abrirEscenario = function() eEscenario:FireClient(j) end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
 	local function llevar(char)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
@@ -157,7 +160,7 @@ fObtener.OnServerInvoke = function(j)
 	return p and resumen(p, j) or nil
 end
 
-fAbrir.OnServerInvoke = function(j, sobreId)
+fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
 	local p = Perfiles.cargados[j]
 	if not p or typeof(sobreId) ~= "string" then return { ok = false, error = "Partida no cargada" } end
 	local ahora = os.clock()
@@ -180,8 +183,19 @@ fAbrir.OnServerInvoke = function(j, sobreId)
 		p.coleccion[k] = (p.coleccion[k] or 0) + 1
 	end
 	p.sobresAbiertos += 1
+	if enEscenario == true then
+		local t = Tienda.de(j)
+		if t then t:iniciarShow(cartas) end
+	end
 	return { ok = true, cartas = cartas, nuevas = nuevas, perfil = resumen(p, j) }
 end
+
+-- Reacciones del público mientras volteas cartas, y el final del show
+eShow.OnServerEvent:Connect(function(j, que, e)
+	local t = Tienda.de(j)
+	if not t then return end
+	if que == "reaccion" then t:reaccionShow(e) elseif que == "fin" then t:terminarShow(false) end
+end)
 
 Players.PlayerRemoving:Connect(function(j) ultimaAccion[j] = nil end)
 print("[Criaturas TCG] Servidor listo")

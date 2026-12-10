@@ -189,6 +189,21 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	cartel(bote, "♻️", Enum.NormalId.Right)
 	local pTirar = Instance.new("ProximityPrompt"); pTirar.Style = Enum.ProximityPromptStyle.Custom; pTirar.ActionText = "Tirar caja vacía"; pTirar.ObjectText = "Reciclaje"; pTirar.HoldDuration = 0.2; pTirar.MaxActivationDistance = 9; pTirar.RequiresLineOfSight = false; pTirar.Enabled = false; pTirar.Parent = bote
 
+	-- Escenario para abrir sobres frente a la multitud (mira hacia el fondo de la tienda)
+	local EX, EZ = 4.5, 9.5
+	parte({ Name = "Escenario", Size = Vector3.new(6.4, 0.8, 4.6), Position = o + Vector3.new(EX, 1.4, EZ), Color = Color3.fromRGB(70, 45, 140), Material = Enum.Material.SmoothPlastic }, m)
+	parte({ Name = "BordeEscenario", Size = Vector3.new(6.6, 0.25, 4.8), Position = o + Vector3.new(EX, 1.9, EZ), Color = Color3.fromRGB(255, 210, 61), Material = Enum.Material.Neon, CanCollide = false }, m)
+	parte({ Name = "Escalon", Size = Vector3.new(2.4, 0.4, 1.2), Position = o + Vector3.new(EX, 1.2, EZ - 2.9), Color = Color3.fromRGB(70, 45, 140) }, m)
+	local mesaE = parte({ Name = "MesaEscenario", Size = Vector3.new(2.6, 0.25, 1.4), Position = o + Vector3.new(EX, 4, EZ - 0.9), Color = MADERA, Material = Enum.Material.Wood }, m)
+	parte({ Name = "PataEscenario", Size = Vector3.new(0.4, 2, 0.4), Position = o + Vector3.new(EX, 2.85, EZ - 0.9), Color = MADERA }, m)
+	local pCartelE = o + Vector3.new(EX, 7.2, EZ + 2.1)
+	local cartelE = parte({ Name = "CartelEscenario", Size = Vector3.new(5.6, 1.3, 0.25), CFrame = CFrame.lookAt(pCartelE, pCartelE - AFUERA), Color = Color3.fromRGB(46, 30, 96) }, m)
+	cartel(cartelE, "🎤 ESCENARIO")
+	parte({ Name = "PosteE", Size = Vector3.new(0.3, 5, 0.3), Position = o + Vector3.new(EX - 2.6, 4.3, EZ + 2.1), Color = Color3.fromRGB(46, 30, 96) }, m)
+	parte({ Name = "PosteE", Size = Vector3.new(0.3, 5, 0.3), Position = o + Vector3.new(EX + 2.6, 4.3, EZ + 2.1), Color = Color3.fromRGB(46, 30, 96) }, m)
+	local pEsc = Instance.new("ProximityPrompt"); pEsc.Style = Enum.ProximityPromptStyle.Custom; pEsc.ActionText = "Abrir frente a la multitud"; pEsc.ObjectText = "Escenario"
+	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
+
 	local spawnJugador = o + Vector3.new(4, 3, 4)
 	local puerta = o + Vector3.new(0, 3, 30)
 	local fila = {}
@@ -203,6 +218,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		fila = {}, clientes = 0, abierta = false, restante = 0, hoy = { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0 },
 		enCamino = 0,
 	}, Tienda)
+	t.escenario = o + Vector3.new(EX, 0, EZ)
+	pEsc.Triggered:Connect(function(quien) if quien == jugador and t.abrirEscenario then t.abrirEscenario() end end)
 	t:migrar()
 	t:pintarEstantes()
 	t:pintarCajas()
@@ -780,6 +797,92 @@ function Tienda:abrir()
 			self:emitir()
 			if self.restante == 30 then self.avisar("⏰ ¡Quedan 30 segundos del día!") end
 			if self.restante <= 0 then self:cerrar() end
+		end
+	end)
+end
+
+-- ===== Abrir sobres frente a la multitud =====
+local REACCION = {
+	[0] = { "Mmm… otra", "Sigue, sigue", "👀", "Esa ya la tengo" },
+	[1] = { "¡Ooh! ✨", "¡Nada mal!", "¡Bonita!", "👏" },
+	[2] = { "¡WOW! 😱", "¡¿Viste eso?!", "¡Qué suerte! 🔥", "¡Esa vale!" },
+	[3] = { "¡¡NO PUEDE SER!! 🤯", "¡¡LEGENDARIA!!", "¡¡QUÉ LOCURA!! 🔥🔥", "😱😱😱" },
+}
+-- Llegan fans al escenario. cartas = lo que salió en el sobre (se guarda para las propinas).
+function Tienda:iniciarShow(cartas)
+	if self.show then self:terminarShow(true) end
+	local show = { npcs = {}, cartas = cartas, inicio = os.clock() }
+	self.show = show
+	local raiz = self.jugador.Character and self.jugador.Character:FindFirstChild("HumanoidRootPart")
+	if raiz then -- te subes al escenario mirando al público
+		local pos = self.escenario + Vector3.new(0, 4.6, 0.6)
+		self.jugador.Character:PivotTo(CFrame.lookAt(pos, pos + Vector3.new(0, 0, -1)))
+	end
+	local n = self.abierta and math.random(5, 6) or math.random(3, 4)
+	for i = 1, n do
+		local nino = math.random() < 0.25
+		local npc, hum = Personas.cliente(self.puerta + Vector3.new(math.random(-4, 4), 0, 4 + i), nino)
+		if npc then
+			table.insert(show.npcs, { npc = npc, hum = hum })
+			local ang = math.rad(-45 + (i - 1) * (90 / math.max(1, n - 1)))
+			local destino = self.escenario + Vector3.new(math.sin(ang) * 6.5, 3, -math.cos(ang) * 6.5 - 1)
+			task.spawn(function()
+				self:caminar(hum, self.puerta, 6)
+				self:caminar(hum, destino, 9)
+				if npc.PrimaryPart then -- voltear a ver el escenario
+					local p = npc.PrimaryPart.Position
+					npc:PivotTo(CFrame.lookAt(p, Vector3.new(self.escenario.X, p.Y, self.escenario.Z)))
+				end
+				if math.random() < 0.5 then globo(npc:FindFirstChild("Head"), ({ "¡A ver qué sale!", "¡Ábrelo! 🎉", "¡Suerte!" })[math.random(1, 3)], 2) end
+			end)
+		end
+	end
+	self.avisar("🎤 ¡Llegó la multitud a ver tu apertura!")
+end
+
+function Tienda:reaccionShow(e)
+	local show = self.show
+	if not show then return end
+	e = math.clamp(math.floor(tonumber(e) or 0), 0, 3)
+	for k, f in ipairs(show.npcs) do
+		if f.npc.Parent then
+			task.delay(k * 0.08, function()
+				if not f.npc.Parent then return end
+				if e > 0 or math.random() < 0.4 then globo(f.npc:FindFirstChild("Head"), REACCION[e][math.random(1, #REACCION[e])], 1.8) end
+				if e >= 2 then f.hum.Jump = true end
+			end)
+		end
+	end
+end
+
+-- Al terminar: aplausos y propina si salió algo bueno (solo cuenta lo que el servidor sabe que salió)
+function Tienda:terminarShow(silencioso)
+	local show = self.show
+	if not show then return end
+	self.show = nil
+	local mejor = 0
+	for _, k in ipairs(show.cartas or {}) do mejor = math.max(mejor, Sobres.emocion(k)) end
+	local propina = 0
+	if not silencioso then
+		for _, f in ipairs(show.npcs) do
+			if f.npc.Parent then
+				if mejor >= 3 then propina += 2 + math.random(0, 2) elseif mejor >= 2 then propina += math.random(1, 2) * 0.5 end
+				globo(f.npc:FindFirstChild("Head"), mejor >= 2 and "👏👏👏" or "👏", 2)
+			end
+		end
+		if propina > 0 then
+			self.perfil.dinero = r2(self.perfil.dinero + propina)
+			self.avisar(string.format("🎤 ¡La multitud te dio $%s de propina!", Coleccion.fmt(propina)))
+			self:emitir()
+		end
+	end
+	task.delay(silencioso and 0 or 2.2, function()
+		for _, f in ipairs(show.npcs) do
+			task.spawn(function()
+				if not f.npc.Parent then return end
+				self:caminar(f.hum, self.puerta + Vector3.new(math.random(-3, 3), 0, 10), 10)
+				f.npc:Destroy()
+			end)
 		end
 	end)
 end

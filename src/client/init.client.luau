@@ -161,10 +161,27 @@ local function limpiar()
 end
 
 local abriendo = false
-local function apertura(sobreId, cartas, nuevas)
+local function apertura(sobreId, cartas, nuevas, escenario)
 	limpiar(); abriendo = true
 	capa.Visible = true; bAlbum.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
+	pista.Position = UDim2.new(0, 0, 1, -26)
 	local def = Sobres.datos.sobres[sobreId]
+	-- En el escenario: fondo semitransparente y cámara mirando al público
+	local cam = workspace.CurrentCamera
+	local camAntes = nil
+	capa.BackgroundTransparency = escenario and 0.55 or 0.08
+	if escenario then
+		local tienda = workspace:FindFirstChild("Tienda_" .. jugador.Name)
+		local esc = tienda and tienda:FindFirstChild("Escenario")
+		if esc then
+			camAntes = cam.CameraType
+			cam.CameraType = Enum.CameraType.Scriptable
+			local c = esc.Position
+			tw(cam, 0.8, { CFrame = CFrame.lookAt(c + Vector3.new(0, 8, 5), c + Vector3.new(0, 2.5, -7)) }, Enum.EasingStyle.Sine)
+		end
+	end
+	local function reaccion(e) if escenario then Remotos.Show:FireServer("reaccion", e) end end
+	local valorAcum = 0
 	-- la más rara al final, para que haya suspenso
 	local orden = {}
 	for i, k in ipairs(cartas) do
@@ -217,6 +234,11 @@ local function apertura(sobreId, cartas, nuevas)
 			total += o.valor
 			local marco = Instance.new("Frame"); marco.Size = UDim2.new(0, 160, 0, 224); marco.BackgroundTransparency = 1; marco.LayoutOrder = i; marco.ZIndex = 22; marco.Parent = cont
 			local img = imagenCarta(marco, o.clave, 160, 224); img.ZIndex = 22
+			if i == #orden and #orden > 1 then -- la mejor del sobre
+				local st = Instance.new("UIStroke"); st.Thickness = 4; st.Color = ORO; st.Parent = img
+				local m = texto(marco, { Size = UDim2.new(0, 120, 0, 24), Position = UDim2.new(0.5, -60, 0, -30), Text = "⭐ MEJOR", ZIndex = 24, TextColor3 = FONDO, BackgroundTransparency = 0, BackgroundColor3 = ORO })
+				redondo(m, 8)
+			end
 			if o.nueva then
 				local s = texto(marco, { Size = UDim2.new(0, 90, 0, 26), Position = UDim2.new(0.5, -45, 1, 4), Text = "¡NUEVA!", ZIndex = 24, TextColor3 = FONDO, BackgroundTransparency = 0, BackgroundColor3 = ORO })
 				redondo(s, 8)
@@ -226,11 +248,18 @@ local function apertura(sobreId, cartas, nuevas)
 		end
 		lTotal.Text = string.format("Valor del sobre: $%.2f", total); lTotal.Position = UDim2.new(0, 0, 0, 420); lTotal.Visible = true
 		bAlbum.Visible = true
+		if escenario then Remotos.Show:FireServer("fin") end
+		if camAntes then cam.CameraType = camAntes; camAntes = nil end
 	end
 
+	-- Valor del paquete arriba y bandeja con las cartas que ya salieron
+	lTotal.Position = UDim2.new(0, 0, 0, 60); lTotal.Text = "Valor del paquete: $0"; lTotal.Visible = true
+	local bandeja = Instance.new("Frame"); bandeja:SetAttribute("temporal", true)
+	bandeja.Size = UDim2.new(0, 360, 0, 70); bandeja.Position = UDim2.new(0.5, -180, 1, -100); bandeja.BackgroundTransparency = 1; bandeja.ZIndex = 22; bandeja.Parent = escena
+	local lb = Instance.new("UIListLayout"); lb.FillDirection = Enum.FillDirection.Horizontal; lb.HorizontalAlignment = Enum.HorizontalAlignment.Center; lb.Padding = UDim.new(0, 8); lb.Parent = bandeja
 	for idx, o in ipairs(orden) do
 		if saltar then break end
-		titulo.Text = string.format("%d / %d", idx, #orden)
+		titulo.Text = (idx == #orden and #orden > 1) and "⭐ Última carta · la mejor del sobre" or string.format("%d / %d", idx, #orden)
 		pista.Text = idx < #orden and "Toca o desliza para la siguiente ➜" or "Toca para ver el resumen"
 		local carta = Instance.new("ImageButton"); carta:SetAttribute("temporal", true)
 		carta.AnchorPoint = Vector2.new(0.5, 0.5); carta.Position = UDim2.new(0.5, 0, 0.5, -10); carta.Size = UDim2.new(0, CW, 0, CH)
@@ -263,8 +292,18 @@ local function apertura(sobreId, cartas, nuevas)
 			local s = texto(carta, { Size = UDim2.new(0, 110, 0, 30), Position = UDim2.new(0.5, -55, 0, -38), Text = "¡NUEVA!", ZIndex = 25, TextColor3 = FONDO, BackgroundTransparency = 0, BackgroundColor3 = ORO })
 			redondo(s, 8)
 		end
-		local nombre = texto(escena, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.5, CH / 2 + 4), Text = o.info.nombre .. " · " .. o.info.rarezaNombre, ZIndex = 25, TextColor3 = hex(o.info.brillo) })
+		local nombre = texto(escena, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0.5, CH / 2 - 2), Text = o.info.nombre .. " · " .. o.info.rarezaNombre, ZIndex = 25, TextColor3 = hex(o.info.brillo) })
 		nombre:SetAttribute("temporal", true)
+		local n1 = Sobres.unoEn(o.clave, sobreId)
+		local chip
+		if n1 and n1 > 1 then
+			chip = texto(escena, { Size = UDim2.new(0, 150, 0, 22), Position = UDim2.new(0.5, -75, 0.5, CH / 2 + 30), Text = "1 en " .. n1 .. " cartas", ZIndex = 25, TextColor3 = FONDO, BackgroundTransparency = 0, BackgroundColor3 = hex(o.info.brillo) })
+			chip:SetAttribute("temporal", true); redondo(chip, 11)
+		end
+		valorAcum += o.valor
+		lTotal.Text = string.format("Valor del paquete: $%.2f", valorAcum)
+		local ps = lTotal:FindFirstChild("Pop") or Instance.new("UIScale"); ps.Name = "Pop"; ps.Parent = lTotal; ps.Scale = 1.25; tw(ps, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+		reaccion(o.e)
 		-- esperar toque o deslizamiento
 		local siguiente = Instance.new("BindableEvent")
 		local inicioX, direccion = nil, 1
@@ -280,7 +319,11 @@ local function apertura(sobreId, cartas, nuevas)
 		local c3 = bSaltar.Activated:Connect(function() saltar = true; siguiente:Fire() end)
 		siguiente.Event:Wait()
 		c1:Disconnect(); c2:Disconnect(); c3:Disconnect()
-		nombre:Destroy()
+		nombre:Destroy(); if chip then chip:Destroy() end
+		-- a la bandeja
+		local mini = Instance.new("Frame"); mini.Size = UDim2.new(0, 50, 0, 70); mini.BackgroundTransparency = 1; mini.LayoutOrder = idx; mini.ZIndex = 22; mini.Parent = bandeja
+		local im = imagenCarta(mini, o.clave, 50, 70); im.ZIndex = 22
+		local msc = Instance.new("UIScale"); msc.Scale = 0; msc.Parent = mini; tw(msc, 0.25, { Scale = 1 }, Enum.EasingStyle.Back)
 		tw(carta, 0.25, { Position = UDim2.new(0.5 + direccion * 0.9, 0, 0.5, -10), Rotation = direccion * 25 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		task.wait(0.2); carta:Destroy()
 	end
@@ -290,16 +333,18 @@ local abrirAlbumFn = nil
 bAlbum.Activated:Connect(function() capa.Visible = false; limpiar(); abriendo = false; if abrirAlbumFn then abrirAlbumFn("album") end end)
 
 local ocupado = false
-local function abrir(sobreId)
+local function abrir(sobreId, escenario)
 	if ocupado or abriendo then return end
 	ocupado = true
-	local res = Remotos.ComprarYAbrir:InvokeServer(sobreId)
+	local res = Remotos.ComprarYAbrir:InvokeServer(sobreId, escenario == true)
 	ocupado = false
 	if not res or not res.ok then mostrarAviso(res and res.error or "Algo falló, intenta de nuevo"); return end
 	pintarPerfil(res.perfil)
-	task.spawn(apertura, sobreId, res.cartas, res.nuevas)
+	if escenario then task.wait(1.2) end -- que llegue el público
+	task.spawn(apertura, sobreId, res.cartas, res.nuevas, escenario)
 end
 
+local tituloSobres
 -- Panel «Sobres»: abrir un sobre (antes eran 3 botones grandes abajo)
 local capaSobres = Instance.new("Frame"); capaSobres.Size = UDim2.new(0, 420, 0, 0); capaSobres.AutomaticSize = Enum.AutomaticSize.Y; capaSobres.Position = UDim2.new(0.5, -210, 0.5, -150)
 capaSobres.BackgroundColor3 = FONDO; capaSobres.Visible = false; capaSobres.ZIndex = 18; capaSobres.Parent = gui; redondo(capaSobres, 18)
@@ -307,10 +352,17 @@ do
 	local pd = Instance.new("UIPadding"); pd.PaddingTop = UDim.new(0, 12); pd.PaddingBottom = UDim.new(0, 14); pd.PaddingLeft = UDim.new(0, 14); pd.PaddingRight = UDim.new(0, 14); pd.Parent = capaSobres
 	local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 8); l.SortOrder = Enum.SortOrder.LayoutOrder; l.Parent = capaSobres
 	local cab = Instance.new("Frame"); cab.Size = UDim2.new(1, 0, 0, 34); cab.BackgroundTransparency = 1; cab.LayoutOrder = 0; cab.ZIndex = 19; cab.Parent = capaSobres
-	texto(cab, { Size = UDim2.new(1, -40, 1, 0), Text = "📦 Abrir un sobre", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 19 })
+	tituloSobres = texto(cab, { Size = UDim2.new(1, -40, 1, 0), Text = "📦 Abrir un sobre", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 19 })
 	local x = Instance.new("TextButton"); x.Size = UDim2.new(0, 34, 0, 34); x.Position = UDim2.new(1, -34, 0, 0); x.Text = "X"; x.Font = Enum.Font.FredokaOne; x.TextScaled = true; x.BackgroundTransparency = 1; x.TextColor3 = Color3.new(1, 1, 1); x.ZIndex = 19; x.Parent = cab
 	x.Activated:Connect(function() capaSobres.Visible = false end)
 end
+local modoEscenario = false
+local function mostrarSobres(escenario)
+	modoEscenario = escenario
+	tituloSobres.Text = escenario and "🎤 Abrir frente a la multitud" or "📦 Abrir un sobre"
+	capaSobres.Visible = true
+end
+Remotos.Escenario.OnClientEvent:Connect(function() mostrarSobres(true) end)
 local function botonSobre(sobreId, orden)
 	local d = Sobres.datos.sobres[sobreId]
 	local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 58); f.BackgroundColor3 = Color3.fromRGB(46, 36, 92); f.LayoutOrder = orden; f.ZIndex = 19; f.Parent = capaSobres; redondo(f, 12)
@@ -318,7 +370,7 @@ local function botonSobre(sobreId, orden)
 	texto(f, { Size = UDim2.new(1, -190, 0, 24), Position = UDim2.new(0, 52, 0, 8), Text = "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 20 })
 	texto(f, { Size = UDim2.new(1, -190, 0, 16), Position = UDim2.new(0, 52, 0, 34), Text = (d.desbloqueo or 1) > 1 and ("Desde el nivel " .. d.desbloqueo) or "5 cartas", TextColor3 = Color3.fromRGB(200, 190, 240), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 20 })
 	local b = boton(f, { Size = UDim2.new(0, 120, 0, 44), Position = UDim2.new(1, -128, 0.5, -22), BackgroundColor3 = hex(d.color), TextColor3 = Color3.new(1, 1, 1), Text = "Abrir · $" .. d.costo, ZIndex = 20 })
-	b.Activated:Connect(function() capaSobres.Visible = false; abrir(sobreId) end)
+	b.Activated:Connect(function() capaSobres.Visible = false; abrir(sobreId, modoEscenario) end)
 end
 
 -- Precarga de las hojas de cartas (se lanza abajo, cuando ya sabemos si es probador) para que la primera apertura no salga en blanco
@@ -343,7 +395,7 @@ if p then
 	hud.pintar(p.tienda)
 	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
 	ui.icono("🏪", "Tienda", Color3.fromRGB(196, 150, 95), hud.abrirPedidos)
-	ui.icono("📦", "Sobres", Color3.fromRGB(255, 122, 61), function() capaSobres.Visible = not capaSobres.Visible end)
+	ui.icono("📦", "Sobres", Color3.fromRGB(255, 122, 61), function() if capaSobres.Visible then capaSobres.Visible = false else mostrarSobres(false) end end)
 	ui.icono("📒", "Álbum", Color3.fromRGB(176, 108, 255), function() abrirAlbumFn("album") end)
 	ui.icono("🏅", "Gradeo", Color3.fromRGB(70, 130, 230), function() abrirAlbumFn("gradeo") end)
 	botonSobre("origen", 1)

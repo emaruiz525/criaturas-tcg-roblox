@@ -190,10 +190,10 @@ const E=[
  inc:['Local más grande con ventanales, puerta de vidrio y mostrador al frente','Plataforma de entregas en la banqueta, con camioneta','Estantes con lugares marcados en verde al surtir y «Tomar uno»','Menú Tienda con pestañas Pedido / Precios y cantidad de cajas','Cobro con «Deshacer», monedas redondas y deslizar la tarjeta'],
  pr:['La tienda se ve como una tienda real','La camioneta deja las cajas afuera','Surtir con los lugares verdes','Pedir varias cajas a la vez','Cobrar con monedas y deslizar la tarjeta'],
  listo:'Lista cuando la tienda se ve y se usa como la de My Trading Card Shop.'},
-{n:'4.7',t:'Abrir sobres frente a la multitud',f:'29 dic – 3 ene',e:'sig',
- inc:['Escenario dentro de la tienda: los clientes se juntan a ver y celebran','Valor del paquete arriba y fila de cartas abajo','«1 en N» en cada carta según su rareza','La mejor carta del sobre al final'],
- pr:['Abrir un sobre en el escenario y ver a los clientes reaccionar','Ver el «1 en N» de cada carta','Ver la mejor carta al final'],
- listo:'Lista cuando abrir sobres se siente como un evento.'},
+{n:'4.7',t:'Abrir sobres frente a la multitud',f:'10 dic · en prueba',e:'ahora',
+ inc:['Escenario morado con borde dorado junto a la entrada, con su mesa y letrero 🎤','Botón «Abrir frente a la multitud» en la mesa del escenario: te sube al escenario y llegan 3 a 6 fans (más si la tienda está abierta)','La cámara mira al público y el fondo de la apertura se vuelve transparente para verlos','El público reacciona a cada carta: «Mmm… otra», «¡Ooh!», «¡WOW!» y saltan con las épicas','Propina al final si salió algo bueno: de $0.50 a $1 por fan con una épica, de $2 a $4 con una legendaria','En todas las aperturas: valor del paquete arriba que va sumando, «1 en N cartas» en cada carta, bandeja con las que ya salieron y la última anunciada como la mejor del sobre'],
+ pr:['Ver el escenario junto a la entrada','Tocar «Abrir frente a la multitud», elegir un sobre y ver llegar a los fans','La cámara mira al público durante la apertura','Los fans reaccionan a cada carta y saltan con las buenas','Si salió algo bueno, aparece el aviso de la propina','El valor del paquete sube con cada carta','Cada carta dice «1 en N cartas»','Las cartas que ya salieron se quedan abajo en la bandeja','La última dice que es la mejor y en el resumen tiene la etiqueta ⭐ MEJOR','Abrir desde 📦 Sobres (sin escenario) sigue funcionando normal'],
+ listo:'Lista cuando abrir sobres se siente como un evento. Emmanuel pidió adelantarla el 10 de diciembre; la 4.6 sigue pendiente.'},
 {n:'5',t:'Progreso: niveles, misiones y mejoras',f:'5–17 ene',e:'sig',
  inc:['Niveles con recompensa y confeti','Misiones diarias, racha y logros','Pedidos con carrito y exclusivo del día','Mejoras de la tienda y el empleado que surte'],
  pr:['Subir de nivel y recibir la recompensa','Completar una misión diaria','Cobrar un logro','Comprar una mejora y que se note','Contratar al empleado'],
@@ -203,7 +203,7 @@ const E=[
  pr:['Entrar con Emmanuel al mismo servidor','Visitar su tienda','Intercambiar una carta (los dos confirman)','Jugar un duelo'],
  listo:'Lista cuando dos o más jugadores pueden jugar juntos sin errores.'},
 {n:'7',t:'Card Shows y temporadas',f:'26 ene – 8 feb',e:'sig',
- inc:['Card Shows como lugar aparte, con las 9 sedes','Temporadas con su sobre y sus criaturas, como Navidad','Colecciones nuevas que eliges al empezar: estilo anime y fútbol americano, con personajes y jugadores inventados (por definir)'],
+ inc:['Card Shows como lugar aparte, con las 9 sedes','Temporadas con su sobre y sus criaturas, como Navidad','Colecciones nuevas que eliges al empezar, todas con personajes inventados: primero Anime, Fútbol y Básquetbol (acordado el 10 de diciembre); después Heroínas de anime, Criaturas absurdas, Fútbol americano y Béisbol'],
  pr:['Viajar a un Card Show y regresar','Participar en un torneo del show','La temporada activa muestra su sobre'],
  listo:'Lista cuando los shows y la temporada funcionan de principio a fin.'},
 {n:'8',t:'Pagos e idiomas',f:'9–15 feb',e:'sig',
@@ -243,7 +243,7 @@ function pinta(){
 pinta();
 // gantt [nombre, inicio semana (decimal), duración semanas, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
-const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['4.5 · Botones y menús',1.4,1,'ahora'],['4.6 · Tienda que parece tienda',2.4,1.4,'sig'],['4.7 · Abrir frente a la multitud',3.8,1,'sig'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
+const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'ahora'],['3.5 · Tienda como la web',1.7,0.4,'ahora'],['4.5 · Botones y menús',1.4,1,'ahora'],['4.6 · Tienda que parece tienda',2.4,1.4,'sig'],['4.7 · Abrir frente a la multitud',1.5,0.5,'ahora'],['5 · Progreso',5,2,'sig'],['◆ Versión jugable privada',7,0,'hito'],['6 · Multijugador',7,2,'sig'],['7 · Card Shows y temporadas',8,2,'sig'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
 const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,10)-ini)/(7*864e5);
 let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
 for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';

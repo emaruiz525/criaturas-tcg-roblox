@@ -114,6 +114,25 @@ function Sobres.emocion(clave: string): number
 	return math.min(3, e + (i.brillante and 1 or 0))
 end
 
+-- «1 en N»: cada cuántas cartas de este sobre sale una de esta rareza (y brillante, si lo es)
+function Sobres.unoEn(clave: string, sobreId: string): number?
+	local i = Sobres.info(clave)
+	local p
+	if string.sub(i.rareza, 1, 7) == "navidad" then
+		p = (SobresD.probNavidad[i.rareza] or 0) * 2 / 5 -- 2 de las 5 cartas son navideñas
+	else
+		local s = SobresD.sobres[sobreId] or SobresD.sobres.origen
+		p = s.probabilidades[i.rareza]
+		if sobreId == "navidad" and p then p = p * 3 / 5 end
+	end
+	if not p or p <= 0 then return nil end
+	if i.brillante then p = p * SobresD.probBrillante end
+	local n = 1 / p
+	if n < 20 then return math.max(1, math.floor(n + 0.5)) end
+	if n < 200 then return math.floor(n / 5 + 0.5) * 5 end
+	return math.floor(n / 50 + 0.5) * 50
+end
+
 -- ¿Hay una temporada activa en esta fecha? (desde/hasta = {mes, día}, puede cruzar de año)
 function Sobres.temporadaActiva(mes: number, dia: number)
 	for _, t in ipairs(SobresD.temporadas) do
