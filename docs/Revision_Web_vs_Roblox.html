@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criaturas TCG · Revisión web vs Roblox</title>
+<style>
+:root{--bg:#0f0b20;--card:#1b1538;--ln:#30285a;--tx:#ece8ff;--mu:#a99fd0;--or:#ffd23d;--vd:#3ddc97;--az:#6cb8ff;--rj:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+main{max-width:1100px;margin:0 auto;padding:28px clamp(14px,4vw,40px) 70px}
+h1{margin:0 0 4px;font-size:26px}h1 span{color:var(--or)}h2{margin:34px 0 10px;font-size:21px}
+.sub{color:var(--mu)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.kpi{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}.kpi b{display:block;font-size:30px}.kpi span{color:var(--mu);font-size:13px}
+.fil{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.fil button{background:var(--card);color:var(--tx);border:1px solid var(--ln);padding:7px 14px;border-radius:99px;cursor:pointer;font-size:13px}.fil button.on{background:var(--or);color:#2a1d00;border-color:var(--or)}
+.sis{background:var(--card);border:1px solid var(--ln);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.sis h3{margin:0;padding:12px 16px;font-size:16px;border-bottom:1px solid var(--ln);display:flex;gap:8px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #ffffff0d;vertical-align:top;text-align:left}
+th{font-size:11px;color:var(--or);text-transform:uppercase;letter-spacing:.5px}
+td:first-child{width:22%;font-weight:700}td:nth-child(2),td:nth-child(3){width:28%;color:var(--mu)}
+.tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t-ok{background:#3ddc9722;color:var(--vd)}.t-fix{background:#6cb8ff22;color:var(--az)}.t-pend{background:#ffd23d22;color:var(--or)}
+.nota{background:var(--card);border-left:4px solid var(--or);border-radius:0 12px 12px 0;padding:12px 16px;margin:10px 0}
+@media(max-width:700px){td:first-child,td:nth-child(2),td:nth-child(3){width:auto}table,tbody,tr,td,th{display:block}thead{display:none}tr{border-bottom:1px solid var(--ln);padding:6px 0}td{border:0;padding:3px 12px}}
+</style></head><body><main>
+<h1>Criaturas TCG · revisión <span>web vs Roblox</span></h1>
+<p class="sub">Comparé el código de la versión web y celular (la que ya probaron varias personas) contra la de Roblox, sistema por sistema, antes de que pruebes la Entrega 4. 9 de diciembre de 2026.</p>
+<div class="kpis">
+  <div class="kpi"><b style="color:var(--vd)" id="kOk"></b><span>reglas que ya eran iguales a la web</span></div>
+  <div class="kpi"><b style="color:var(--az)" id="kFix"></b><span>diferencias que encontré y corregí hoy (ya publicadas)</span></div>
+  <div class="kpi"><b style="color:var(--or)" id="kPend"></b><span>cosas de la web que aún no están en Roblox, con la entrega en que entran</span></div>
+</div>
+<div class="nota"><b>Lo más importante:</b> el gradeo, la vitrina, la mesa de sueltas y el cobro estaban hechos «a mi manera» y no como en la web. Por ejemplo, el gradeo era de $8 por 1 minuto con notas de 6 a 10, y en la web son tres servicios de 1 a 3 días con notas de 1 a 10. Ya los igualé a la web antes de que los pruebes, para no repetir lo que pasó con la caja.</div>
+<div class="fil" id="fil"><button class="on" data-f="todos">Todo</button><button data-f="fix">🔧 Corregido hoy</button><button data-f="pend">⏳ Pendiente</button><button data-f="ok">✅ Igual</button></div>
+<div id="lista"></div>
+<h2>Qué propongo</h2>
+<div class="nota"><b>1. Prueba la Entrega 4 con estas reglas ya alineadas.</b> Ojo: el gradeo ahora tarda días de tienda (1, 2 o 3), no minutos. Para ver una carta regresar, manda una con el servicio Estándar y abre 2 días.</div>
+<div class="nota"><b>2. Antes de la Entrega 5, sugiero una «Entrega 3.5» para traer de la web lo que hace sentir la tienda.</b> Precio de los sobres que tú pones (y clientes que se van si está caro), varios estantes con sobres Origen, Premium y Navideño, y la caja en mano como en la web: la cargas, la abres y acomodas sobre por sobre, con el repartidor caminando.</div>
+<div class="nota"><b>3. Regla de trabajo nueva:</b> antes de programar cada sistema, primero leo cómo está en la web y copio sus números y su flujo. Solo después lo adapto a Roblox.</div>
+</main>
+<script>
+const D=[
+['🎴 Sobres',[
+ ['Probabilidades de rareza por sobre','Origen y Premium con sus tablas','Mismas tablas; verificado con 100,000 cartas simuladas','ok'],
+ ['Cartas por sobre','5 (Navideño: 3 del Set Origen + 2 navideñas)','Igual','ok'],
+ ['Brillantes','6 % en cartas brillables, valen el doble','Igual','ok'],
+ ['Explosión al abrir','Según emoción: rara, épica, leyenda, navideña, ilustración','Misma regla y colores','ok'],
+ ['Dinero inicial','$120','$120','ok'],
+]],
+['🏪 Tienda y clientes',[
+ ['Caja de sobres','10 sobres, $3 c/u','Igual','ok'],
+ ['Precio de venta del sobre','Lo pones tú (empieza en $5); si está caro, el cliente se puede ir','Fijo en $5','pend','Entrega 3.5'],
+ ['Sobres que compra cada cliente','1 a 3 (uno más si está barato)','Era 1 a 2 → ahora 1 a 3','fix'],
+ ['Tipos de cliente','Coleccionista 20 % (28 % en nivel 8) si hay vitrina; de sueltas 45 % si hay mesa; niños y jugadores','Coleccionista y de sueltas ya con los mismos %; niños y jugadores aún no','fix'],
+ ['Paciencia en la fila','45 s + ambiente + decoración','45 s fijos; se pausa mientras cobras','pend','Entrega 5 (mejoras)'],
+ ['Caja en mano y repartidor','Cargas la caja, la abres y acomodas sobre por sobre; el repartidor la trae caminando','Simplificado: la caja va a bodega y surtes todo de un jalón','pend','Entrega 3.5'],
+ ['Estantes por tipo de sobre','Varios estantes, cada uno con su tipo (Origen, Premium, Navideño)','Un estante, solo Origen','pend','Entrega 3.5'],
+ ['Espacio de bodega','Límite de espacio por cajas, sueltas y gradeadas','Sin límite','pend','Entrega 5'],
+]],
+['💳 Cobro',[
+ ['Escanear productos','Tocar cada producto; botón para escanear todo','Tocar cada producto','ok'],
+ ['Tarjeta o efectivo','30 % tarjeta · 70 % efectivo','Era 50/50 → ahora 30/70','fix'],
+ ['Billetes con los que pagan','$20, $50, $100, $200, $500 (40 % de las veces uno más grande)','Era $10–$500 sin esa regla → ahora igual','fix'],
+ ['Monedas y billetes para el cambio','$200, $100, $50, $20, $10, $5, $2, $1 y $0.50','Era $1–$50 → ahora igual','fix'],
+ ['Precios con centavos','Sí (las sueltas valen desde $0.50)','Era solo enteros → ahora con centavos y punto decimal en la terminal','fix'],
+ ['Error en la terminal','El cliente reclama y pierde paciencia','Ahora reclama y, al tercer error, se va','fix'],
+ ['Cambio de más','Se permite, pero pierdes esa diferencia','Exigía el cambio exacto → ahora igual que la web','fix'],
+ ['Pago exacto','Si paga exacto, se cobra solo','Ahora igual','fix'],
+ ['Tutorial','Los primeros días la tarjeta pasa sola','No hay tutorial','pend','Entrega 5'],
+]],
+['🏅 Gradeo',[
+ ['Servicios','Económico $2 / 3 días · Estándar $4 / 2 días · Exprés $10 / 1 día (nivel 4)','Era un solo servicio de $8 / 1 minuto → ahora los 3 servicios por días de tienda','fix'],
+ ['Notas posibles','1 a 10 (Gema perfecta … Dañada), con su probabilidad','Era 6 a 10 → ahora 1 a 10 con las mismas probabilidades','fix'],
+ ['Valor según la nota','×0.4 (1/10) … ×5 (10/10)','Ahora igual (prueba automática incluida)','fix'],
+ ['Qué cartas se gradean','No comunes ni trofeos; aviso si vale menos de $3','Se podía cualquiera → ahora igual','fix'],
+ ['Máximo a la vez','5','Era 3 → ahora 5','fix'],
+ ['Al regresar','A la vitrina o «Vender ya» al 55 %','Se guardaba en una lista → ahora igual','fix'],
+ ['Pantalla de resultado','Funda con «?» que revela la nota con animación','Aparece en la pestaña de Gradeo, sin animación','pend','Entrega 5'],
+]],
+['🖼️ Vitrina y 🏷️ mesa de sueltas',[
+ ['Coleccionista','Elige la gradeada más valiosa y la compra si cabe en su presupuesto ($20–$320)','Era una al azar con 55 % → ahora igual','fix'],
+ ['Cliente de sueltas','Acepta las que estén a buen precio y se lleva una al azar','Ahora igual (misma regla que la probabilidad de venta)','fix'],
+ ['Lugares','Vitrina 6 · mesa 6','Era mesa 8 → ahora 6','fix'],
+ ['Precio en la mesa','Valor de la carta redondeado a $0.50','Era en dólares enteros → ahora igual, con opción barato / justo / caro','fix'],
+ ['Mercado y tendencias','El valor de las cartas sube y baja día a día; eventos virales','Valor fijo por rareza','pend','Después de la Entrega 5'],
+]],
+['📒 Álbum',[
+ ['Carpeta de 2 hojas de 9','Sí','Sí','ok'],
+ ['Colecciones','Set Origen y 🎄 Navidad','Solo Set Origen → ahora con Navidad','fix'],
+ ['Filtros','Todas / Tengo / Me faltan + por elemento','Faltaba el elemento → ahora igual','fix'],
+ ['Cartas en vitrina o gradeo','Cuentan como «tengo» (con 🏅)','No contaban → ahora igual','fix'],
+ ['Valor en cada funda','Sí','Ahora sí','fix'],
+ ['Pasar página deslizando y tendencia en el zoom','Sí','Botones ◀ ▶; sin gráfica de tendencia','pend','Con el mercado'],
+]],
+['📈 Progreso',[
+ ['XP por venta','Pago exacto +2, sueltas +8, gradeadas +20, sobres +2 c/u','Aún no hay XP ni niveles','pend','Entrega 5'],
+ ['Niveles y desbloqueos','Premium en nivel 3, Exprés en nivel 4…','El nivel existe pero no sube','pend','Entrega 5'],
+]],
+];
+const etq={ok:['t-ok','✅ Igual'],fix:['t-fix','🔧 Corregido hoy'],pend:['t-pend','⏳ Pendiente']};
+let f='todos';
+function pinta(){
+ const c={ok:0,fix:0,pend:0};D.forEach(([,fs])=>fs.forEach(r=>c[r[3]]++));
+ kOk.textContent=c.ok;kFix.textContent=c.fix;kPend.textContent=c.pend;
+ lista.innerHTML=D.map(([t,fs])=>{const v=fs.filter(r=>f==='todos'||r[3]===f);if(!v.length)return'';
+  return `<div class="sis"><h3>${t}</h3><table><thead><tr><th>Qué</th><th>En la web</th><th>En Roblox</th><th>Estado</th></tr></thead><tbody>${v.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="tag ${etq[r[3]][0]}">${etq[r[3]][1]}</span>${r[4]?`<br><small class="sub">${r[4]}</small>`:''}</td></tr>`).join('')}</tbody></table></div>`}).join('');
+}
+pinta();document.querySelectorAll('#fil button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#fil button').forEach(x=>x.classList.remove('on'));b.classList.add('on');f=b.dataset.f;pinta()});
+</script></body></html>

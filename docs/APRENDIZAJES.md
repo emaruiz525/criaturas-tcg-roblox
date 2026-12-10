@@ -5,3 +5,4 @@
 - **Diagnóstico de arte.** El dueño ve «Arte: X/N hojas cargadas». 0/N = falta el permiso de las imágenes.
 - **Explosiones** solo para rara o mejor (o brillante), igual que la web.
 - **Rojo y posiciones:** en default.project.json la posición de una pieza va como `"CFrame": {"CFrame": {"position": [...], "orientation": [[1,0,0],[0,1,0],[0,0,1]]}}`. Rojo ignora `Position`, y eso dejó el piso base 10 studs más alto y la tienda enterrada.
+- **Antes de programar, leer la web.** Cada sistema se copia de la versión web (números y flujo) y después se adapta. La revisión del 9 dic encontró 23 diferencias (gradeo, vitrina, mesa, cobro, álbum); ver docs/Revision_Web_vs_Roblox.html.
