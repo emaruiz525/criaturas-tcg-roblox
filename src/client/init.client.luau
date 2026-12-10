@@ -38,10 +38,28 @@ local function boton(padre, props)
 	return b
 end
 
+-- Estado de carga de cada hoja de arte (para mostrar un respaldo si una no carga)
+local estadoHojas = {} -- [id] = true (cargó) / false (falló)
+local diag -- texto de diagnóstico (solo probador)
+
+-- Respaldo: carta dibujada con texto cuando su arte no carga
+local function cartaTexto(padre, info, ancho, alto)
+	local t = Instance.new("Frame")
+	t.Size = UDim2.new(0, ancho, 0, alto); t.BackgroundColor3 = hex(info.color); t.Parent = padre; redondo(t, 12)
+	local b = Instance.new("UIStroke"); b.Thickness = 4; b.Color = hex(info.brillo); b.Parent = t
+	texto(t, { Size = UDim2.new(0.9, 0, 0.1, 0), Position = UDim2.new(0.05, 0, 0.05, 0), Text = info.carta.numero or ("#" .. info.n), TextColor3 = Color3.fromRGB(30, 20, 50) })
+	texto(t, { Size = UDim2.new(0.9, 0, 0.25, 0), Position = UDim2.new(0.05, 0, 0.32, 0), Text = info.nombre })
+	texto(t, { Size = UDim2.new(0.9, 0, 0.1, 0), Position = UDim2.new(0.05, 0, 0.66, 0), Text = info.rarezaNombre, TextColor3 = hex(info.brillo) })
+	return t
+end
+
 -- Imagen de una carta (recorte de su hoja)
 local function imagenCarta(padre, clave, ancho, alto)
 	local info = Sobres.info(clave)
 	local a = Arte.cartas[info.n]
+	if not a or estadoHojas[Arte.hojas[a[1]]] == false then
+		return cartaTexto(padre, info, ancho, alto), info
+	end
 	local img = Instance.new("ImageLabel")
 	img.Size = UDim2.new(0, ancho, 0, alto); img.BackgroundTransparency = 1
 	img.Image = Arte.hojas[a[1]]; img.ImageRectOffset = Vector2.new(a[2], a[3]); img.ImageRectSize = Vector2.new(Arte.ancho, Arte.alto)
@@ -299,13 +317,20 @@ local function botonSobre(sobreId)
 	b.Activated:Connect(function() abrir(sobreId) end)
 end
 
--- Precarga de las hojas de cartas para que la primera apertura no salga en blanco
-task.spawn(function()
+-- Precarga de las hojas de cartas (se lanza abajo, cuando ya sabemos si es probador) para que la primera apertura no salga en blanco
+local function precargar()
 	local ContentProvider = game:GetService("ContentProvider")
 	local lista = {}
 	for _, id in pairs(Arte.hojas) do table.insert(lista, id) end
-	pcall(function() ContentProvider:PreloadAsync(lista) end)
-end)
+	local ok, err = pcall(function()
+		ContentProvider:PreloadAsync(lista, function(id, estado)
+			estadoHojas[id] = (estado == Enum.AssetFetchStatus.Success)
+		end)
+	end)
+	local bien, mal = 0, 0
+	for _, v in pairs(estadoHojas) do if v then bien += 1 else mal += 1 end end
+	if diag then diag.Text = string.format("Arte: %d/%d hojas cargadas%s", bien, #lista, (mal > 0 and (" · " .. mal .. " fallaron") or "") .. (ok and "" or (" · error: " .. tostring(err)))) end
+end
 
 local p = Remotos.ObtenerPerfil:InvokeServer()
 if p then
@@ -313,7 +338,8 @@ if p then
 	botonSobre("origen")
 	if p.temporada then botonSobre(p.temporada) end
 	botonSobre("premium")
-	if p.probador then -- botón solo para pruebas: aparece únicamente al dueño del juego
+	if p.probador then -- botón y diagnóstico solo para pruebas: aparecen únicamente al dueño del juego
+		diag = texto(gui, { Size = UDim2.new(0, 360, 0, 22), Position = UDim2.new(1, -380, 0, 110), Text = "Arte: cargando…", TextColor3 = Color3.fromRGB(61, 220, 151), TextXAlignment = Enum.TextXAlignment.Right })
 		local b = boton(gui, { Size = UDim2.new(0, 170, 0, 40), Position = UDim2.new(1, -190, 0, 64), Text = "🧪 +$100 de prueba", BackgroundColor3 = Color3.fromRGB(61, 220, 151) })
 		b.Activated:Connect(function()
 			local r = Remotos.DineroPrueba:InvokeServer()
@@ -323,3 +349,4 @@ if p then
 else
 	mostrarAviso("No se pudo cargar tu partida")
 end
+task.spawn(precargar)
