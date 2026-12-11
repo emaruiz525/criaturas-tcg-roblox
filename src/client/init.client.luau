@@ -101,11 +101,13 @@ local ui = require(script:WaitForChild("Interfaz")).iniciar(gui)
 local function mostrarAviso(msg) ui.aviso(msg, "error") end
 local globSobres, globMisiones, globLogros, globShow
 local perfilActual
+local abrirElegir, elegirMostrado -- ventana «Elige tu colección» (se crea más abajo)
 local function pintarPerfil(p)
 	perfilActual = p
 	ui.dinero("$" .. fmt(p.dinero), string.format("📒 %d/%d", p.unicas, TOTAL_SET))
 	if p.nivel then ui.nivel(p.nivel, p.xp, p.xpNec) end
-	if globSobres and p.regalos then globSobres((p.regalos.origen or 0) + (p.regalos.premium or 0)) end
+	if globSobres and p.regalos then local n = 0; for _, v in pairs(p.regalos) do n += v end; globSobres(n) end
+	if p.tutorial and not p.coleccion0 and not elegirMostrado and abrirElegir then elegirMostrado = true; task.delay(2, abrirElegir) end
 	if globMisiones then globMisiones(p.misionesPend or 0) end
 	if globLogros then globLogros(p.logrosPend or 0) end
 	if globShow then globShow(p.cardshow and 1 or 0) end
@@ -371,7 +373,7 @@ local function abrir(sobreId, escenario)
 end
 
 -- Ventana «Sobres»: abrir uno comprado, o los de regalo (niveles, misiones y recompensas diarias)
-local vSobres = E.ventana(gui, "Sobres", "sobres", 460, 400, E.C.naranja)
+local vSobres = E.ventana(gui, "Sobres", "sobres", 460, 500, E.C.naranja)
 local listaSobres = Instance.new("ScrollingFrame"); listaSobres.Size = UDim2.new(1, -28, 1, -54); listaSobres.Position = UDim2.new(0, 14, 0, 40); listaSobres.BackgroundTransparency = 1; listaSobres.BorderSizePixel = 0
 listaSobres.ScrollBarThickness = 6; listaSobres.AutomaticCanvasSize = Enum.AutomaticSize.Y; listaSobres.CanvasSize = UDim2.new(); listaSobres.ZIndex = 22; listaSobres.Parent = vSobres.cuerpo
 do local l = Instance.new("UIListLayout"); l.Padding = UDim.new(0, 8); l.SortOrder = Enum.SortOrder.LayoutOrder; l.Parent = listaSobres end
@@ -386,9 +388,10 @@ local function filaSobre(sobreId, orden, regalo, cuantos)
 		local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 38, 0, 52); cinta.Position = UDim2.new(0, 10, 0.5, -26); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
 	end
 	E.texto(f, { Size = UDim2.new(1, -200, 0, 26), Position = UDim2.new(0, 58, 0, 9), Text = (regalo and "🎁 " or "") .. "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
-	local bloqueado = perfilActual and (perfilActual.nivel or 1) < (d.desbloqueo or 1)
+	local nivelMin = Sobres.desbloqueo(perfilActual, sobreId)
+	local bloqueado = perfilActual ~= nil and (not nivelMin or (perfilActual.nivel or 1) < nivelMin)
 	E.texto(f, { Size = UDim2.new(1, -200, 0, 18), Position = UDim2.new(0, 58, 0, 38), TextColor3 = E.C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23,
-		Text = regalo and string.format("Tienes %d de regalo", cuantos) or (bloqueado and ("🔒 Desde el nivel " .. d.desbloqueo) or "5 cartas") }, "cuerpo")
+		Text = regalo and string.format("Tienes %d de regalo", cuantos) or (bloqueado and (nivelMin and ("🔒 Desde el nivel " .. nivelMin) or "🔒 Elige tu colección primero") or "5 cartas") }, "cuerpo")
 	local b = E.boton(f, regalo and "Abrir gratis" or ("Abrir · $" .. d.costo), regalo and E.C.verde or (bloqueado and E.C.gris or E.C.naranja), UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
 	b.Activated:Connect(function()
 		if bloqueado and not regalo then return end
@@ -411,11 +414,16 @@ local function pintarSobres()
 	local k = 0
 	local reg = perfilActual and perfilActual.regalos or {}
 	if not modoEscenario then
-		for _, t in ipairs({ "origen", "premium" }) do if (reg[t] or 0) > 0 then k += 1; filaSobre(t, k, true, reg[t]) end end
+		for _, t in ipairs(Sobres.TIPOS) do if (reg[t] or 0) > 0 then k += 1; filaSobre(t, k, true, reg[t]) end end
 	end
 	k += 1; filaSobre("origen", k)
 	if perfilActual and perfilActual.temporada then k += 1; filaSobre(perfilActual.temporada, k) end
 	k += 1; filaSobre("premium", k)
+	-- Colecciones nuevas: primero la que elegiste
+	local cols = table.clone(Sobres.COLECCIONES)
+	local elegida = perfilActual and perfilActual.coleccion0
+	table.sort(cols, function(a, b) return (a == elegida and 0 or 1) < (b == elegida and 0 or 1) end)
+	for _, c in ipairs(cols) do k += 1; filaSobre(c, k) end
 end
 local function mostrarSobres(escenario)
 	modoEscenario = escenario
@@ -451,6 +459,29 @@ if p then
 	local hud = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil, ui, p)
 	hud.pintar(p.tienda)
 	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
+	-- ===== Elige tu colección (Anime, Fútbol o Básquetbol) =====
+	local vElegir = E.ventana(gui, "Elige tu colección", "album", 780, 500, E.C.morado)
+	E.texto(vElegir.cuerpo, { Size = UDim2.new(1, -40, 0, 40), Position = UDim2.new(0, 20, 0, 40), TextWrapped = true, TextColor3 = E.C.tinta2, ZIndex = 23,
+		Text = "Sus sobres llegan a tu tienda desde hoy y te regalamos 2. Las otras dos colecciones se desbloquean en los niveles 4 y 6." }, "cuerpo")
+	for i, c in ipairs(Sobres.colecciones) do
+		local x = 20 + (i - 1) * 250
+		local f = E.fila(vElegir.cuerpo, 380, 22); f.Size = UDim2.new(0, 236, 0, 380); f.Position = UDim2.new(0, x, 0, 90)
+		local im = Instance.new("ImageLabel"); im.Size = UDim2.new(0, 140, 0, 230); im.Position = UDim2.new(0.5, -70, 0, 10); im.BackgroundTransparency = 1; im.Image = ArteSobres[c.id] or ""; im.ScaleType = Enum.ScaleType.Fit; im.ZIndex = 23; im.Parent = f
+		E.texto(f, { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, 246), Text = c.emoji .. " " .. c.corto, ZIndex = 23 }, "titulo")
+		E.texto(f, { Size = UDim2.new(1, -16, 0, 20), Position = UDim2.new(0, 8, 0, 274), Text = c.nombre .. " · 75 cartas", TextColor3 = E.C.tinta2, ZIndex = 23 }, "cuerpo")
+		local b = E.boton(f, "Elegir", E.C.verde, UDim2.new(0, 180, 0, 52), UDim2.new(0.5, -90, 1, -66), 23)
+		b.Activated:Connect(function()
+			local r = Remotos.Progreso:InvokeServer("elegirColeccion", c.id)
+			if not r then return end
+			if r.ok == false then mostrarAviso(r.error or "Algo falló"); return end
+			if r.perfil then pintarPerfil(r.perfil) end
+			vElegir.cerrar()
+			ui.aviso("🎁 ¡" .. c.nombre .. "! Tienes 2 sobres de regalo en 🎴 Sobres", "bien")
+		end)
+	end
+	abrirElegir = function() if not vElegir.visible() then vElegir.abrir() end end
+	if perfilActual and perfilActual.tutorial and not perfilActual.coleccion0 and not elegirMostrado then elegirMostrado = true; task.delay(2, abrirElegir) end
+
 	local paneles = require(script:WaitForChild("Paneles")).iniciar(gui, Remotos, ui, pintarPerfil, function(cual) abrirAlbumFn(cual) end)
 	ui.icono("tienda", "Tienda", nil, hud.abrirPedidos)
 	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end)

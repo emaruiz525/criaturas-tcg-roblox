@@ -24,7 +24,7 @@ local MAX_CAJAS = 6         -- cajas en la zona de entregas (piso + en camino)
 local DURACION_DIA = 240    -- segundos de un día de tienda
 local PACIENCIA = 45        -- segundos que un cliente espera en la fila
 local SEPARACION = 70       -- distancia entre lotes de tiendas
-local TIPOS = { "origen", "premium", "navidad" }
+local TIPOS = Sobres.TIPOS
 
 local ocupados = {} -- lotes usados
 local tiendas = {} :: { [Player]: any }
@@ -46,7 +46,9 @@ local function disponible(p, tipo)
 	local d = defSobre(tipo)
 	if not d then return false, "No existe" end
 	if d.temporada and temporadaHoy() ~= tipo then return false, "Solo en temporada" end
-	if (p.nivel or 1) < (d.desbloqueo or 1) then return false, "Nivel " .. d.desbloqueo end
+	local nivelMin = Sobres.desbloqueo(p, tipo)
+	if not nivelMin then return false, "Elige tu colección" end
+	if (p.nivel or 1) < nivelMin then return false, "Nivel " .. nivelMin end
 	return true
 end
 

@@ -175,7 +175,7 @@ function CardShow.iniciar(deps)
 				local hay = {}
 				for _, c in ipairs(p.tienda.cajas or {}) do if not c.mano and c.n >= CAJA then hay[c.tipo] = (hay[c.tipo] or 0) + 1 end end
 				v.cajas = {}
-				for _, tipo in ipairs({ "origen", "premium", "navidad" }) do
+				for _, tipo in ipairs(Sobres.TIPOS) do
 					if (hay[tipo] or 0) > 0 or (m.cajas[tipo] or 0) > 0 then
 						table.insert(v.cajas, { tipo = tipo, nombre = Sobres.datos.sobres[tipo].corto, llevo = m.cajas[tipo] or 0, hay = hay[tipo] or 0, precio = r05(valorSobre(p, tipo) * s.demanda.sobres) })
 					end

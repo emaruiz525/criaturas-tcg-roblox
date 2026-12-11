@@ -1,25 +1,44 @@
 --!nocheck
 -- Lógica de apertura de sobres, igual que en la versión web (cards.js: rollCard, rollNavidad).
 -- Se usa en el servidor; el cliente solo la usa para mostrar probabilidades.
-local Cartas, Rarezas, SobresD
+local Cartas, Rarezas, SobresD, Col
 if typeof(script) == "Instance" then
 	Cartas = require(script.Parent.Datos.Cartas)
 	Rarezas = require(script.Parent.Datos.Rarezas)
 	SobresD = require(script.Parent.Datos.Sobres)
+	Col = require(script.Parent.Datos.Colecciones)
 else -- ejecución fuera de Roblox (pruebas automáticas)
 	Cartas = require("./Datos/Cartas")
 	Rarezas = require("./Datos/Rarezas")
 	SobresD = require("./Datos/Sobres")
+	Col = require("./Datos/Colecciones")
+end
+
+-- Colecciones nuevas (Anime, Fútbol, Básquetbol): se suman a las cartas, rarezas y sobres del Set Origen.
+-- Cada una tiene su sobre, que solo trae cartas de su colección.
+if not Rarezas.info.ilustracion then
+	for n, c in pairs(Col.cartas) do Cartas[n] = c end
+	for k, v in pairs(Col.rarezas) do Rarezas.info[k] = v end
+	for _, k in ipairs(Col.ordenNuevas) do table.insert(Rarezas.orden, k) end
+	for id, s in pairs(Col.sobres) do
+		s.probabilidades = Col.probabilidades; s.desbloqueo = 1
+		SobresD.sobres[id] = s
+	end
 end
 
 local Sobres = {}
 Sobres.datos = SobresD
 Sobres.cartas = Cartas
 Sobres.rarezas = Rarezas
+Sobres.colecciones = Col.colecciones
+-- Orden en que se ofrecen los sobres (tienda, pedidos, Card Shows)
+Sobres.TIPOS = { "origen", "premium", "navidad", "anime", "futbol", "basquet" }
+Sobres.COLECCIONES = { "anime", "futbol", "basquet" }
 
 -- Pools por rareza (solo cartas que salen en sobres), ordenados por número para que sean estables
 local pool: { [string]: { number } } = {}
 local poolNavidad: { [string]: { number } } = {}
+local poolCol = {}
 local numeros = {}
 for n in pairs(Cartas) do table.insert(numeros, n) end
 table.sort(numeros)
@@ -28,6 +47,11 @@ for _, n in ipairs(numeros) do
 	if c.en_sobres then
 		pool[c.rareza] = pool[c.rareza] or {}
 		table.insert(pool[c.rareza], n)
+	end
+	if c.coleccion then
+		poolCol[c.coleccion] = poolCol[c.coleccion] or {}
+		poolCol[c.coleccion][c.rareza] = poolCol[c.coleccion][c.rareza] or {}
+		table.insert(poolCol[c.coleccion][c.rareza], n)
 	end
 	if string.sub(c.rareza, 1, 7) == "navidad" then
 		poolNavidad[c.rareza] = poolNavidad[c.rareza] or {}
@@ -59,7 +83,9 @@ function Sobres.sacarCarta(sobreId: string, rng: () -> number): string
 			if r < acc then rareza = k; break end
 		end
 	end
-	return conBrillo(elegir(pool[rareza] or pool.comun, rng), rng)
+	local col = SobresD.sobres[sobreId].coleccion
+	local fuente = col and poolCol[col] or pool
+	return conBrillo(elegir(fuente[rareza] or fuente.comun, rng), rng)
 end
 
 -- Una carta navideña según ODDS_NAVIDAD
@@ -83,6 +109,23 @@ function Sobres.abrir(sobreId: string, rng: () -> number): { string }
 		for _ = 1, SobresD.cartasPorSobre do table.insert(res, Sobres.sacarCarta(sobreId, rng)) end
 	end
 	return res
+end
+
+-- Nivel en que se desbloquea un sobre para este jugador (p: perfil o resumen con «coleccion0»).
+-- Colecciones: la que eligió al empezar sale desde el nivel 1; las otras dos en los niveles 4 y 6.
+-- Sin colección elegida todavía, las tres esperan a que elija (devuelve nil).
+function Sobres.desbloqueo(p, sobreId)
+	local d = SobresD.sobres[sobreId]
+	if not d then return nil end
+	if not d.coleccion then return d.desbloqueo or 1 end
+	local elegida = p and p.coleccion0
+	if not elegida then return nil end
+	if elegida == d.coleccion then return 1 end
+	local k = 0
+	for _, c in ipairs(Sobres.COLECCIONES) do
+		if c ~= elegida then k += 1; if c == d.coleccion then return k == 1 and 4 or 6 end end
+	end
+	return 6
 end
 
 -- Información para mostrar una carta a partir de su clave ("12" o "12*")

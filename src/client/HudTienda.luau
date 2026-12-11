@@ -2,6 +2,7 @@
 -- Tienda (pedidos y precios), estado del día, tutorial y resumen al cerrar. Usa la guía de diseño (Estilo).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
+local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
 local Sobres = require(Compartido:WaitForChild("Sobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 
@@ -82,7 +83,11 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		for _, ti in ipairs(t.tipos) do
 			orden += 1
 			local f = E.fila(filas, 74, 22); f.LayoutOrder = orden
-			local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 34, 0, 50); cinta.Position = UDim2.new(0, 10, 0.5, -25); cinta.BackgroundColor3 = color(ti.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
+			if ArteSobres[ti.id] then
+				local im = Instance.new("ImageLabel"); im.Size = UDim2.new(0, 34, 0, 62); im.Position = UDim2.new(0, 10, 0.5, -31); im.BackgroundTransparency = 1; im.Image = ArteSobres[ti.id]; im.ScaleType = Enum.ScaleType.Fit; im.ZIndex = 23; im.Parent = f
+			else
+				local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 34, 0, 50); cinta.Position = UDim2.new(0, 10, 0.5, -25); cinta.BackgroundColor3 = color(ti.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
+			end
 			E.texto(f, { Size = UDim2.new(0, 170, 0, 26), Position = UDim2.new(0, 54, 0, 8), Text = "Sobre " .. ti.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			if not ti.ok then
 				E.texto(f, { Size = UDim2.new(0, 170, 0, 18), Position = UDim2.new(0, 54, 0, 40), Text = "Mercado: $" .. fmt(ti.mercado), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")

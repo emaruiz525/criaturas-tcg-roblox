@@ -43,6 +43,13 @@ local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.
 local ELEMENTOS = { { "fuego", "🔥" }, { "agua", "💧" }, { "tierra", "🌿" }, { "aire", "🌪️" }, { "sombra", "🌑" }, { "luz", "✨" } }
 -- Listas de cartas por colección (Set Origen 1–206 y Navidad 1001–1045), en orden
 local LISTAS = { origen = {}, navidad = {} }
+local COLECS = { { "origen", "Set Origen" }, { "navidad", "🎄 Navidad" } }
+for _, c in ipairs(Sobres.colecciones) do
+	LISTAS[c.id] = {}
+	for n = c.desde, c.hasta do if Sobres.cartas[n] then table.insert(LISTAS[c.id], n) end end
+	table.insert(COLECS, { c.id, c.emoji .. " " .. c.corto })
+end
+local function nombreColec(id) for _, c in ipairs(COLECS) do if c[1] == id then return c[2] end end return id end
 for n = 1, 206 do if Sobres.cartas[n] then table.insert(LISTAS.origen, n) end end
 for n = 1001, 1100 do if Sobres.cartas[n] then table.insert(LISTAS.navidad, n) end end
 
@@ -162,8 +169,10 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			return x + ancho + 6
 		end
 		local x = 10
-		x = chip(x, 110, "Set Origen", colec == "origen", function() colec = "origen" end)
-		x = chip(x, 104, "🎄 Navidad", colec == "navidad", function() colec = "navidad" end)
+		-- un solo botón que va pasando por las colecciones (Set Origen, Navidad, Anime, Fútbol, Básquetbol)
+		x = chip(x, 190, "◀ " .. nombreColec(colec) .. " ▶", true, function()
+			for i, c in ipairs(COLECS) do if c[1] == colec then colec = COLECS[i % #COLECS + 1][1]; break end end
+		end)
 		x += 10
 		for _, f in ipairs({ { "todas", "Todas", 76 }, { "tengo", "Tengo", 76 }, { "faltan", "Me faltan", 104 } }) do
 			x = chip(x, f[3], f[2], filtro == f[1], function() filtro = f[1] end)
@@ -270,7 +279,7 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		for _, h in ipairs(cuerpo:GetChildren()) do h:Destroy() end
 		local unicas, o = 0, otros()
 		for _, n in ipairs(LISTAS[colec]) do local a, b = cuenta(n); if a + b > 0 or o[n] then unicas += 1 end end
-		titulo.Text = string.format("📒 %s · %d / %d", colec == "navidad" and "Navidad" or "Set Origen", unicas, #LISTAS[colec])
+		titulo.Text = string.format("📒 %s · %d / %d", nombreColec(colec), unicas, #LISTAS[colec])
 		tabAlbum.BackgroundColor3 = vista == "album" and ORO or Color3.fromRGB(60, 48, 110); tabAlbum.TextColor3 = vista == "album" and FONDO or Color3.new(1, 1, 1)
 		tabGradeo.BackgroundColor3 = vista == "gradeo" and ORO or Color3.fromRGB(60, 48, 110); tabGradeo.TextColor3 = vista == "gradeo" and FONDO or Color3.new(1, 1, 1)
 		if vista == "album" then pintarAlbum() else pintarGradeo() end

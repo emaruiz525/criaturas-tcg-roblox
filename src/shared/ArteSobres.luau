@@ -5,4 +5,7 @@ return {
 	origen = "rbxassetid://91050844772633",
 	premium = "rbxassetid://96627621840325",
 	navidad = "rbxassetid://112611169742558",
+	anime = "rbxassetid://101143738492993",
+	futbol = "rbxassetid://92203565095003",
+	basquet = "rbxassetid://79726144506045",
 }

@@ -64,7 +64,7 @@ local function resumen(p, j)
 	local cal, nRes = Progreso.calificacion(p)
 	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, xpNec = Progreso.xpNecesaria(p.nivel), unicas = unicas, total = total,
 		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
-		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = { origen = p.sobresRegalo.origen or 0, premium = p.sobresRegalo.premium or 0 },
+		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = p.sobresRegalo, coleccion0 = p.coleccion0,
 		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = p.empleado == true,
 		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil }
 end
@@ -229,7 +229,9 @@ fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
 		local t = Sobres.temporadaActiva(hoy.month, hoy.day)
 		if not t or t.sobre ~= sobreId then return { ok = false, error = "Este sobre no está disponible hoy" } end
 	end
-	if p.nivel < (def.desbloqueo or 1) then return { ok = false, error = "Se desbloquea en el nivel " .. def.desbloqueo } end
+	local nivelMin = Sobres.desbloqueo(p, sobreId)
+	if not nivelMin then return { ok = false, error = "Primero elige tu colección" } end
+	if p.nivel < nivelMin then return { ok = false, error = "Se desbloquea en el nivel " .. nivelMin } end
 	if p.dinero < def.costo then return { ok = false, error = "No te alcanza: cuesta $" .. def.costo } end
 	p.dinero -= def.costo
 	local cartas, nuevas = abrirSobreDe(j, p, sobreId)
@@ -270,9 +272,16 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 		local ok, premio, nombre = Progreso.cobrarLogro(p, a, unicasDe(p), t.alSubir)
 		res.ok = ok; if ok then res.msg = string.format("🏆 %s: +$%s", nombre, Coleccion.fmt(premio)) end
 	elseif accion == "regalo" then
-		if (a ~= "origen" and a ~= "premium") or (p.sobresRegalo[a] or 0) <= 0 then return { ok = false, error = "No tienes ese sobre de regalo" } end
+		if typeof(a) ~= "string" or not Sobres.datos.sobres[a] or (p.sobresRegalo[a] or 0) <= 0 then return { ok = false, error = "No tienes ese sobre de regalo" } end
 		p.sobresRegalo[a] -= 1
 		res.cartas, res.nuevas = abrirSobreDe(j, p, a)
+	elseif accion == "elegirColeccion" then
+		-- Colecciones nuevas: la que elijas sale desde ya (con 2 sobres de regalo); las otras dos en los niveles 4 y 6
+		if p.coleccion0 then return { ok = false, error = "Ya elegiste tu colección" } end
+		if not table.find(Sobres.COLECCIONES, a) then return { ok = false, error = "Colección inválida" } end
+		p.coleccion0 = a
+		p.sobresRegalo[a] = (p.sobresRegalo[a] or 0) + 2
+		local t = Tienda.de(j); if t then t:emitir() end
 	elseif accion == "comprarDecor" then
 		res.ok, res.error = t:comprarDecor(a)
 	elseif accion == "empleado" then
