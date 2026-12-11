@@ -133,8 +133,9 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local lote = 1
 	while ocupados[lote] do lote += 1 end
 	ocupados[lote] = true
-	local o = Vector3.new(((lote - 1) % 5) * SEPARACION - 2 * SEPARACION, 0, -90 - math.floor((lote - 1) / 5) * 130) -- lotes en filas de 5
+	local o = Vector3.new(((lote - 1) % 6) * SEPARACION - 2.5 * SEPARACION, 0, -90 - math.floor((lote - 1) / 6) * 130) -- 6 tiendas por calle (servidor de 6)
 	local m = Instance.new("Model"); m.Name = "Tienda_" .. jugador.Name
+	m:SetAttribute("Dueno", jugador.UserId) -- el cliente solo muestra los botones de su propia tienda (y los de visita en las ajenas)
 
 	local MADERA = Color3.fromRGB(160, 110, 70)
 	local MORADO = Color3.fromRGB(46, 30, 96)
@@ -213,6 +214,14 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local cartasVitrina = Instance.new("Folder"); cartasVitrina.Name = "CartasVitrina"; cartasVitrina.Parent = m
 	local pVit = Instance.new("ProximityPrompt"); pVit.Style = Enum.ProximityPromptStyle.Custom; pVit.ActionText = "Ver gradeadas"; pVit.ObjectText = "Vitrina"
 	pVit.HoldDuration = 0; pVit.MaxActivationDistance = 9; pVit.RequiresLineOfSight = false; pVit.Parent = cVit
+	-- Botones para quien VISITA esta tienda (multijugador): ver la mesa y la vitrina del dueño
+	local function pVisita(padre, accion)
+		local pv = Instance.new("ProximityPrompt"); pv.Style = Enum.ProximityPromptStyle.Custom; pv.ActionText = accion; pv.ObjectText = "Tienda de " .. jugador.DisplayName
+		pv.HoldDuration = 0; pv.MaxActivationDistance = 9; pv.RequiresLineOfSight = false; pv:SetAttribute("Visitas", true); pv.Parent = padre
+		return pv
+	end
+	local pMesaV = pVisita(cMesa, "Ver cartas en venta")
+	local pVitV = pVisita(cVit, "Ver su vitrina")
 
 	-- Plataforma de entregas AFUERA, en la banqueta (la camioneta deja ahí las cajas) y contenedor de reciclaje
 	local ZX, ZZ = -14, 25
@@ -243,6 +252,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 
 	-- Ciudad alrededor: calle, banquetas, locales vecinos, árboles, faroles, autos (módulo Ciudad)
 	Ciudad.construir(m, o, lote)
+	if temporadaHoy() == "navidad" then Ciudad.navidad(m, o) end
 
 	local spawnJugador = o + Vector3.new(4, 3, 2)
 	local puerta = o + Vector3.new(0, 3, 26)
@@ -287,6 +297,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	pMesaP.Triggered:Connect(function(quien) if quien == jugador and t.abrirMenu then t.abrirMenu("album") end end)
 	pVit.Triggered:Connect(function(quien) if quien == jugador and t.abrirMenu then t.abrirMenu("gradeo") end end)
 	pEsc.Triggered:Connect(function(quien) if quien == jugador and t.abrirEscenario then t.abrirEscenario() end end)
+	pMesaV.Triggered:Connect(function(quien) if quien ~= jugador and Tienda.alVisitar then Tienda.alVisitar(quien, t) end end)
+	pVitV.Triggered:Connect(function(quien) if quien ~= jugador and Tienda.alVisitar then Tienda.alVisitar(quien, t) end end)
 	t:migrar()
 	Progreso.asegurar(perfil)
 	t:pintarDecor()

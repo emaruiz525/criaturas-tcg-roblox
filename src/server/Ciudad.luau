@@ -218,6 +218,41 @@ end
 
 Ciudad.vehiculo = vehiculo
 
+-- Adornos de temporada Navidad (como buildNavidad en la web): series de luces, árbol en la tienda y coronas
+function Ciudad.navidad(padre: Instance, o: Vector3)
+	local f = Instance.new("Folder"); f.Name = "Navidad"; f.Parent = padre
+	local COLORES = { rgb(230, 50, 50), rgb(60, 200, 90), rgb(255, 210, 61), rgb(80, 160, 255) }
+	-- Serie de luces en la fachada (arriba del ventanal) y en el toldo
+	for i = 0, 46 do
+		local foco = parte({ Name = "Foco", Size = Vector3.new(0.45, 0.45, 0.45), Position = o + Vector3.new(-23 + i, 13.25 + math.sin(i * 0.9) * 0.25, 19.2), Color = COLORES[i % 4 + 1], Material = Enum.Material.Neon, CanCollide = false, CastShadow = false }, f)
+		foco.Shape = Enum.PartType.Ball
+	end
+	-- Árbol de Navidad adentro, junto a la entrada
+	local base = o + Vector3.new(-20.6, 1, 6.5) -- esquina izquierda, entre el estante de la pared y el escenario
+	parte({ Name = "Maceta", Size = Vector3.new(2.2, 1.4, 2.2), Position = base + Vector3.new(0, 0.7, 0), Color = rgb(180, 40, 40) }, f)
+	for k, d in ipairs({ { 5, 2.8 }, { 4, 4.8 }, { 2.9, 6.6 }, { 1.7, 8.2 } }) do
+		local capa = parte({ Name = "Rama", Size = Vector3.new(2.4, d[1], d[1]), CFrame = CFrame.new(base + Vector3.new(0, d[2], 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = rgb(40, 130, 70), Material = Enum.Material.Grass, CanCollide = k == 1 }, f)
+		capa.Shape = Enum.PartType.Cylinder
+		for e = 1, 6 do
+			local ang = e / 6 * math.pi * 2 + k
+			local esf = parte({ Name = "Esfera", Size = Vector3.one * 0.55, Position = base + Vector3.new(math.cos(ang) * d[1] / 2, d[2] - 0.9, math.sin(ang) * d[1] / 2), Color = COLORES[(e + k) % 4 + 1], Material = Enum.Material.Neon, CanCollide = false, CastShadow = false }, f)
+			esf.Shape = Enum.PartType.Ball
+		end
+	end
+	parte({ Name = "Estrella", Size = Vector3.new(1.2, 1.2, 0.3), CFrame = CFrame.new(base + Vector3.new(0, 9.6, 0)) * CFrame.Angles(0, 0, math.rad(45)), Color = rgb(255, 210, 61), Material = Enum.Material.Neon, CanCollide = false }, f)
+	for i, d in ipairs({ { 1.9, 1.2 }, { 2.2, -1 }, { 0.4, 2.2 } }) do -- regalos
+		local r = parte({ Name = "Regalo", Size = Vector3.new(1.3, 1.1, 1.3), Position = base + Vector3.new(d[1], 0.55, d[2]), Color = COLORES[i], CanCollide = false }, f)
+		parte({ Name = "Mono", Size = Vector3.new(1.32, 1.12, 0.25), Position = r.Position, Color = rgb(255, 255, 255), CanCollide = false }, f)
+	end
+	-- Coronas en los faroles de la tienda
+	for _, x in ipairs({ -25, 25 }) do
+		local cor = parte({ Name = "Corona", Size = Vector3.new(0.4, 2, 2), CFrame = CFrame.new(o + Vector3.new(x, 7, 31.2)) * CFrame.Angles(0, math.rad(90), 0), Color = rgb(40, 130, 70), Material = Enum.Material.Grass, CanCollide = false }, f)
+		cor.Shape = Enum.PartType.Cylinder
+		parte({ Name = "Mono", Size = Vector3.new(0.5, 0.6, 0.6), Position = o + Vector3.new(x, 6.1, 31.45), Color = rgb(220, 40, 40), CanCollide = false }, f)
+	end
+	return f
+end
+
 -- Construye la ciudad del lote. o: origen del lote. La fachada de la tienda está en z=18.
 -- Banqueta z 18..32 · calle z 32..46 · banqueta de enfrente z 46..53 · edificios desde z 53.
 function Ciudad.construir(padre: Instance, o: Vector3, lote: number)

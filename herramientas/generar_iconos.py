@@ -25,6 +25,11 @@ ICONOS = {
     'prueba': 'a green potion test tube with bubbles',
     'empleado': 'a friendly shop worker cap and a name badge',
     'nivel': 'a bright blue star with an upward arrow',
+    'calle': 'a tiny friendly street with two colorful little shops side by side and a red map pin above',
+    'duelo': 'two trading cards crossed like swords with yellow lightning sparks between them',
+    'intercambio': 'two trading cards with green circular swap arrows around them',
+    'cardshow': 'a festive convention tent with a striped roof, flags and trading cards on a table',
+    'temporada': 'a calendar page with a snowflake and a small star',
 }
 
 def quitar_fondo(rgb):

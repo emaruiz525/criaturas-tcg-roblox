@@ -9,6 +9,7 @@ local Perfiles = require(script.Perfiles)
 local Tienda = require(script.Tienda)
 local Progreso = require(script.Progreso)
 local Coleccion = require(script.Coleccion)
+local CardShow = require(script.CardShow)
 local PhysicsService = game:GetService("PhysicsService")
 pcall(function()
 	PhysicsService:RegisterCollisionGroup("Clientes")
@@ -64,14 +65,18 @@ local function resumen(p, j)
 	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, xpNec = Progreso.xpNecesaria(p.nivel), unicas = unicas, total = total,
 		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
 		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = { origen = p.sobresRegalo.origen or 0, premium = p.sobresRegalo.premium or 0 },
-		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = p.empleado == true }
+		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = p.empleado == true,
+		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil }
 end
 
 local abrirSobreDe -- se define más abajo
 local function prepararTienda(j, p)
 	local t = Tienda.construir(j, p, function(msg) eAviso:FireClient(j, msg) end)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
-	t.emitirResumen = function(r) eResumenDia:FireClient(j, r) end
+	t.emitirResumen = function(r)
+		eResumenDia:FireClient(j, r)
+		if CardShow.revisar then CardShow.revisar(j, p, false) end -- día nuevo: invitaciones a Card Shows
+	end
 	t.abrirEscenario = function() eEscenario:FireClient(j) end
 	t.abrirMenu = function(cual) eMenu:FireClient(j, cual) end
 	t.alSubir = function(nivel, premio, desbloqueo) eNivel:FireClient(j, nivel, premio, desbloqueo) end
@@ -94,6 +99,7 @@ local function prepararTienda(j, p)
 	if j.Character then task.spawn(llevar, j.Character) end
 	j.CharacterAdded:Connect(llevar)
 	task.delay(2, function() t:emitir() end)
+	task.delay(3, function() if j.Parent and CardShow.revisar then CardShow.revisar(j, p, true) end end)
 end
 
 Players.PlayerAdded:Connect(function(j)
@@ -164,6 +170,7 @@ end)
 fAbrirTienda.OnServerInvoke = function(j, accion)
 	local t = Tienda.de(j)
 	if not t then return false end
+	if CardShow.enShow and CardShow.enShow(j) and accion ~= "tutorial" then t.avisar("Estás en el Card Show: tu tienda no abre hoy"); return false end
 	if accion == "cerrar" then t:cerrarPuertas()
 	elseif accion == "tutorial" then t.perfil.tutorial = true
 	else t:abrir() end
@@ -305,4 +312,11 @@ eShow.OnServerEvent:Connect(function(j, que, e)
 end)
 
 Players.PlayerRemoving:Connect(function(j) ultimaAccion[j] = nil end)
+
+-- Multijugador: visitas, compra en la mesa de otro, intercambios y duelos
+local Calle = require(script.Calle)
+Calle.iniciar({ Perfiles = Perfiles, Tienda = Tienda, Progreso = Progreso, Coleccion = Coleccion, resumen = resumen, remotos = remotos })
+-- Card Shows: invitaciones, maleta, el salón del show, regateo y torneo
+CardShow.iniciar({ Perfiles = Perfiles, Tienda = Tienda, Progreso = Progreso, Coleccion = Coleccion, Personas = require(script.Personas), Calle = Calle, resumen = resumen, remotos = remotos })
+Calle.enShow = CardShow.enShow
 print("[Criaturas TCG] Servidor listo")

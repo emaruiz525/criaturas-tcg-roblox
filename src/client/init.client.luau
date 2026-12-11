@@ -98,7 +98,7 @@ workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar
 local ui = require(script:WaitForChild("Interfaz")).iniciar(gui)
 
 local function mostrarAviso(msg) ui.aviso(msg, "error") end
-local globSobres, globMisiones, globLogros
+local globSobres, globMisiones, globLogros, globShow
 local perfilActual
 local function pintarPerfil(p)
 	perfilActual = p
@@ -107,6 +107,7 @@ local function pintarPerfil(p)
 	if globSobres and p.regalos then globSobres((p.regalos.origen or 0) + (p.regalos.premium or 0)) end
 	if globMisiones then globMisiones(p.misionesPend or 0) end
 	if globLogros then globLogros(p.logrosPend or 0) end
+	if globShow then globShow(p.cardshow and 1 or 0) end
 end
 
 -- ===== Apertura =====
@@ -440,12 +441,19 @@ if p then
 	globMisiones = ui.icono("misiones", "Misiones", nil, paneles.misiones)
 	globLogros = ui.icono("logros", "Logros", nil, paneles.logros)
 	ui.icono("construir", "Construir", nil, paneles.construir)
+	local calle = require(script:WaitForChild("Calle")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
+	ui.icono("calle", "Calle", nil, calle.calle)
+	local cs = require(script:WaitForChild("CardShow")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
+	globShow = ui.icono("cardshow", "Card Show", nil, cs.abrir)
 	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual)
 		if abriendo then return end
-		if cual == "racha" then paneles.racha() else abrirAlbumFn(cual) end
+		if cual == "racha" then paneles.racha() elseif cual == "cardshow" then cs.abrir() else abrirAlbumFn(cual) end
 	end)
 	Remotos.SubioNivel.OnClientEvent:Connect(paneles.subioNivel)
 	pintarPerfil(p)
+	if p.temporadaNombre then -- temporada activa (web: aviso de Navidad al entrar)
+		task.delay(3, function() ui.aviso(string.format("🎄 ¡Temporada %s! Sobre de temporada con cartas que solo salen ahora · quedan %d días", p.temporadaNombre, p.temporadaDias or 0), "bien") end)
+	end
 	if p.probador then -- botón y diagnóstico solo para pruebas: aparecen únicamente al dueño del juego
 		diag = texto(gui, { AnchorPoint = Vector2.new(1, 0), Size = UDim2.new(0, 200, 0, 14), Position = UDim2.new(1, -12, 0, 14), Text = "Arte: cargando…", TextColor3 = Color3.fromRGB(61, 220, 151), TextXAlignment = Enum.TextXAlignment.Right })
 		ui.icono("prueba", "+$100 +XP", nil, function()

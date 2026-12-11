@@ -144,4 +144,13 @@ function Sobres.temporadaActiva(mes: number, dia: number)
 	return nil
 end
 
+-- Días que le quedan a la temporada (web: diasRestantes). hoy = os.date("!*t")
+function Sobres.diasRestantes(t, hoy)
+	if not t then return 0 end
+	local ahora = os.time({ year = hoy.year, month = hoy.month, day = hoy.day, hour = 12 })
+	local fin = os.time({ year = hoy.year, month = t.hasta[1], day = t.hasta[2], hour = 23, min = 59 })
+	if fin < ahora then fin = os.time({ year = hoy.year + 1, month = t.hasta[1], day = t.hasta[2], hour = 23, min = 59 }) end
+	return math.max(0, math.ceil((fin - ahora) / 86400))
+end
+
 return Sobres

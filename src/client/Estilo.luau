@@ -98,7 +98,7 @@ function E.pintarBoton(b, color, texto)
 end
 
 -- Ícono ilustrado; si la imagen aún no tiene permiso o no carga, se ve el emoji de respaldo
-local RESPALDO = { tienda = "🏪", sobres = "📦", album = "📒", gradeo = "🏅", misiones = "🎯", logros = "🏆", regalo = "🎁", construir = "🛠️", dinero = "💵", prueba = "🧪", empleado = "👷", nivel = "⭐" }
+local RESPALDO = { tienda = "🏪", sobres = "📦", album = "📒", gradeo = "🏅", misiones = "🎯", logros = "🏆", regalo = "🎁", construir = "🛠️", dinero = "💵", prueba = "🧪", empleado = "👷", nivel = "⭐", calle = "🏘️", duelo = "⚔️", intercambio = "🔁", cardshow = "🎪", temporada = "📅" }
 function E.icono(padre, nombre, size, z)
 	local f = Instance.new("Frame"); f.Size = size; f.BackgroundTransparency = 1; f.ZIndex = z or 22; f.Parent = padre
 	local emoji = E.texto(f, { Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), Text = RESPALDO[nombre] or "⭐", ZIndex = (z or 22) }, "titulo")

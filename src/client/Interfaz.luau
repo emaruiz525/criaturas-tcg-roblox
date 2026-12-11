@@ -26,15 +26,15 @@ function Interfaz.iniciar(gui)
 	local C = E.C
 
 	-- ===== Barra de íconos ilustrados (izquierda), con globito rojo de avisos =====
-	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 84, 0, 500); barra.Position = UDim2.new(0, 6, 0, 78); barra.BackgroundTransparency = 1; barra.Parent = gui
-	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 2); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
+	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 84, 0, 500); barra.Position = UDim2.new(0, 6, 0, 74); barra.BackgroundTransparency = 1; barra.Parent = gui
+	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 1); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
 	local orden = 0
 	-- icono: nombre de Iconos.luau · etiqueta · función. Devuelve una función para poner el número del globito.
 	function api.icono(icono, etiqueta, _color, fn)
 		orden += 1
-		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 84, 0, 62); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
-		local ic = E.icono(b, icono, UDim2.new(0, 48, 0, 48), 2); ic.Position = UDim2.new(0.5, -24, 0, 0)
-		E.texto(b, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 45), Text = string.upper(etiqueta), TextScaled = false, TextSize = 14, ZIndex = 3 }, "hud")
+		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 84, 0, 50); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
+		local ic = E.icono(b, icono, UDim2.new(0, 38, 0, 38), 2); ic.Position = UDim2.new(0.5, -19, 0, 0)
+		E.texto(b, { Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 36), Text = string.upper(etiqueta), TextScaled = false, TextSize = 13, ZIndex = 3 }, "hud")
 		local glob = E.globito(ic, 5)
 		local esc = Instance.new("UIScale"); esc.Parent = ic
 		b.Activated:Connect(function()
@@ -139,8 +139,22 @@ function Interfaz.iniciar(gui)
 	for _, d in ipairs(workspace:GetDescendants()) do preparar(d) end
 	workspace.DescendantAdded:Connect(preparar)
 	local orden2 = 0
+	-- Multijugador: en tu tienda ves sus botones; en la de otro solo los de visita («Ver cartas en venta», «Ver su vitrina»)
+	local yo = game:GetService("Players").LocalPlayer
+	local function esParaMi(prompt)
+		local dueno
+		local a = prompt.Parent
+		while a and a ~= workspace do
+			local d = a:GetAttribute("Dueno")
+			if d then dueno = d; break end
+			a = a.Parent
+		end
+		if prompt:GetAttribute("Visitas") then return dueno ~= nil and dueno ~= yo.UserId end
+		return dueno == nil or dueno == yo.UserId
+	end
 	ProximityPromptService.PromptShown:Connect(function(prompt, tipoEntrada)
 		if prompt.Style ~= Enum.ProximityPromptStyle.Custom then return end
+		if not esParaMi(prompt) then return end
 		orden2 += 1
 		local b = Instance.new("TextButton"); b.Name = "Accion"; b.Size = UDim2.new(0, 250, 0, 58); b.Text = ""; b.BackgroundColor3 = Color3.new(1, 1, 1); b.AutoButtonColor = true; b.LayoutOrder = orden2; b.Parent = columna
 		redondo(b, 29); borde(b, Color3.fromRGB(61, 220, 151), 3)

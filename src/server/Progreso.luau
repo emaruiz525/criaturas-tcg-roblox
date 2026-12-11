@@ -41,7 +41,7 @@ P.RACHA = {
 	{ dinero = 80, txt = "$80" }, { premium = 1, txt = "1 sobre Premium" }, { premium = 2, dinero = 100, txt = "2 Premium + $100" },
 }
 
--- ===== Logros (web: LOGROS, sin duelos ni Card Shows que aún no existen en Roblox) =====
+-- ===== Logros (web: LOGROS; «Buen trato» es nuevo, para el multijugador) =====
 P.LOGROS = {
 	{ id = "clientes", tit = "Tendero", txt = "Atiende {m} clientes", metas = { 25, 150, 600 }, premio = { 40, 150, 500 }, v = function(p) return p.acum.served or 0 end },
 	{ id = "ventas", tit = "Buen negocio", txt = "Vende ${m} en total", metas = { 500, 5000, 25000 }, premio = { 50, 200, 800 }, v = function(p) return math.floor(p.acum.income or 0) end },
@@ -49,6 +49,8 @@ P.LOGROS = {
 	{ id = "album", tit = "Coleccionista", txt = "Ten {m} cartas distintas del Set Origen", metas = { 30, 120, 206 }, premio = { 60, 250, 1500 }, v = function(p, unicas) return unicas or 0 end },
 	{ id = "exacto", tit = "Cajero estrella", txt = "Cobra {m} veces sin errores", metas = { 20, 120, 500 }, premio = { 30, 120, 400 }, v = function(p) return p.acum.exact or 0 end },
 	{ id = "gradeo", tit = "Ojo de experto", txt = "Manda a gradear {m} cartas", metas = { 1, 10, 40 }, premio = { 25, 120, 450 }, v = function(p) return p.acum.gradeados or 0 end },
+	{ id = "duelos", tit = "Duelista", txt = "Gana {m} duelos", metas = { 3, 20, 80 }, premio = { 30, 150, 500 }, v = function(p) return p.acum.duelosGanados or 0 end },
+	{ id = "intercambios", tit = "Buen trato", txt = "Haz {m} intercambios con otros jugadores", metas = { 1, 10, 40 }, premio = { 25, 120, 400 }, v = function(p) return p.acum.intercambios or 0 end },
 	{ id = "reciclar", tit = "Tienda limpia", txt = "Recicla {m} cajas vacías", metas = { 5, 30, 120 }, premio = { 20, 80, 300 }, v = function(p) return p.acum.cajasTiradas or 0 end },
 }
 P.MEDALLA = { "Bronce", "Plata", "Oro" }
