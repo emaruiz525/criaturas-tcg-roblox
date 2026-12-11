@@ -141,7 +141,7 @@ def deporte(pre, grupos, jugadores, leyendas, base_estilos, especial, deporte_tx
         cartas.append(dict(id=f'{pre}_{cid}_neon', nombre=f'{estrella[0]} · Neón', tipo='neon', rareza='neon', elemento=el, club=cnombre,
             prompt=EST['neon'] + f'Subject: {estrella[0]}, an original fictional {deporte_txt} {estrella[1]}, {estrella[2]}, {accion} in mid-air.'))
         cartas.append(dict(id=f'{pre}_{cid}_antigua', nombre=f'{js[4][0]} · Antigua', tipo='antigua', rareza='antigua', elemento=el, club=cnombre,
-            prompt=EST['antigua'] + f'Subject: {js[4][0]}, an original fictional {deporte_txt} {js[4][1]}, {js[4][2]}, in a dignified pose holding a ball.'))
+            prompt=EST['antigua'].replace('in deep teal, crimson, cream and gold', 'in the club colors of his kit plus cream and gold') + f'Subject: {js[4][0]}, an original fictional {deporte_txt} {js[4][1]}, {js[4][2]}, clearly wearing his {kit} (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.'))
     # ilustración especial: 10 (los 8 delanteros/estrellas + 2 más)
     elegidos = [(g, jugadores[g[0]][0]) for g in grupos] + [(grupos[0], jugadores[grupos[0][0]][3]), (grupos[3], jugadores[grupos[3][0]][3])]
     for n, (g, j) in enumerate(elegidos):
