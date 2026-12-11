@@ -11,6 +11,7 @@ local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas")
 local Coleccion = require(script.Parent:WaitForChild("Coleccion"))
 local Personas = require(script.Parent:WaitForChild("Personas"))
 local Progreso = require(script.Parent:WaitForChild("Progreso"))
+local Ciudad = require(script.Parent:WaitForChild("Ciudad"))
 
 local Tienda = {}
 Tienda.__index = Tienda
@@ -140,9 +141,6 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local AFUERA = Vector3.new(0, 0, 1)
 	-- Local de 48 x 40: x de -24 a 24, z de -22 (fondo) a 18 (fachada). Afuera: banqueta y calle.
 	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = Color3.fromRGB(235, 220, 190), Material = Enum.Material.WoodPlanks }, m)
-	parte({ Name = "Banqueta", Size = Vector3.new(56, 0.6, 14), Position = o + Vector3.new(0, 0.3, 25), Color = Color3.fromRGB(165, 165, 175), Material = Enum.Material.Concrete }, m)
-	parte({ Name = "Calle", Size = Vector3.new(70, 0.4, 14), Position = o + Vector3.new(0, 0.2, 39), Color = Color3.fromRGB(55, 55, 62), Material = Enum.Material.Asphalt }, m)
-	for k = -3, 3 do parte({ Name = "Raya", Size = Vector3.new(4, 0.05, 0.4), Position = o + Vector3.new(k * 9, 0.42, 39), Color = Color3.fromRGB(255, 220, 90), CanCollide = false }, m) end
 	local pared = { Color = Color3.fromRGB(255, 240, 220), Material = Enum.Material.SmoothPlastic }
 	local function muro(nombre, tam, pos, extra) local q = parte(pared, m); q.Name = nombre; q.Size = tam; q.Position = o + pos; for k, v in pairs(extra or {}) do q[k] = v end; return q end
 	muro("Fondo", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, -22))
@@ -243,31 +241,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local pEsc = Instance.new("ProximityPrompt"); pEsc.Style = Enum.ProximityPromptStyle.Custom; pEsc.ActionText = "Abrir frente a la multitud"; pEsc.ObjectText = "Escenario"
 	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
 
-	-- Ciudad alrededor (4.8): edificios enfrente, árboles, faroles y pasto
-	local ciudad = Instance.new("Folder"); ciudad.Name = "Ciudad"; ciudad.Parent = m
-	local COLORES_EDIF = { Color3.fromRGB(230, 170, 150), Color3.fromRGB(160, 190, 230), Color3.fromRGB(240, 210, 150), Color3.fromRGB(190, 170, 220), Color3.fromRGB(170, 210, 190) }
-	for k = 0, 4 do
-		local alto = 22 + (k * 7) % 18
-		local x = -28 + k * 14
-		local ed = parte({ Name = "Edificio", Size = Vector3.new(12, alto, 10), Position = o + Vector3.new(x, alto / 2, 56), Color = COLORES_EDIF[k + 1], Material = Enum.Material.SmoothPlastic, CastShadow = false }, ciudad)
-		for fy = 1, math.floor((alto - 4) / 5) do
-			for fx = -1, 1 do
-				parte({ Name = "Ventana", Size = Vector3.new(2.4, 2.6, 0.2), Position = ed.Position + Vector3.new(fx * 3.6, -alto / 2 + fy * 5, -5.05), Color = Color3.fromRGB(150, 210, 255), Material = Enum.Material.SmoothPlastic, CanCollide = false, CastShadow = false }, ciudad)
-			end
-		end
-	end
-	parte({ Name = "BanquetaEnfrente", Size = Vector3.new(70, 0.6, 8), Position = o + Vector3.new(0, 0.3, 50), Color = Color3.fromRGB(165, 165, 175), Material = Enum.Material.Concrete }, ciudad)
-	parte({ Name = "Pasto", Size = Vector3.new(70, 0.3, 130), Position = o + Vector3.new(0, 0.05, -2), Color = Color3.fromRGB(110, 190, 100), Material = Enum.Material.Grass, CanCollide = false }, ciudad)
-	for _, x in ipairs({ -30, -6, 6, 30 }) do
-		parte({ Name = "Tronco", Size = Vector3.new(1, 5, 1), Position = o + Vector3.new(x, 3, 30), Color = Color3.fromRGB(120, 80, 50) }, ciudad)
-		local copa = parte({ Name = "Copa", Size = Vector3.new(6, 6, 6), Position = o + Vector3.new(x, 7.5, 30), Color = Color3.fromRGB(70, 170, 80), Material = Enum.Material.Grass, CanCollide = false }, ciudad)
-		copa.Shape = Enum.PartType.Ball
-	end
-	for _, x in ipairs({ -20, 20 }) do
-		parte({ Name = "Poste", Size = Vector3.new(0.5, 10, 0.5), Position = o + Vector3.new(x, 5.6, 31), Color = Color3.fromRGB(60, 60, 70) }, ciudad)
-		local foco = parte({ Name = "Foco", Size = Vector3.new(1.4, 0.8, 1.4), Position = o + Vector3.new(x, 10.8, 31), Color = Color3.fromRGB(255, 240, 180), Material = Enum.Material.Neon, CanCollide = false }, ciudad)
-		local luz = Instance.new("PointLight"); luz.Range = 18; luz.Brightness = 1.2; luz.Color = Color3.fromRGB(255, 230, 180); luz.Parent = foco
-	end
+	-- Ciudad alrededor: calle, banquetas, locales vecinos, árboles, faroles, autos (módulo Ciudad)
+	Ciudad.construir(m, o, lote)
 
 	local spawnJugador = o + Vector3.new(4, 3, 2)
 	local puerta = o + Vector3.new(0, 3, 26)
@@ -744,25 +719,9 @@ function Tienda:pedirCaja(tipo, cantidad)
 	return true
 end
 
--- Camioneta de reparto (piezas sencillas) que entra por la calle
+-- Camioneta de reparto: el pivote queda a nivel de la calle (antes quedaba en el centro de la carrocería y se hundía)
 local function camioneta(padre, cf)
-	local van = Instance.new("Model"); van.Name = "Camioneta"
-	local function pz(tam, off, color, mat)
-		local q = parte({ Size = tam, CFrame = cf * CFrame.new(off), Color = color, Material = mat or Enum.Material.SmoothPlastic, CanCollide = false }, van)
-		return q
-	end
-	local cuerpo = pz(Vector3.new(12, 5.5, 5.6), Vector3.new(-1, 3.6, 0), Color3.fromRGB(245, 245, 250))
-	pz(Vector3.new(4, 4, 5.6), Vector3.new(6.8, 2.9, 0), Color3.fromRGB(245, 245, 250))
-	pz(Vector3.new(0.3, 2, 4.6), Vector3.new(8.85, 3.6, 0), Color3.fromRGB(120, 170, 220), Enum.Material.Glass)
-	pz(Vector3.new(12.1, 1, 5.7), Vector3.new(-1, 2.3, 0), Color3.fromRGB(255, 122, 61))
-	for _, w in ipairs({ { -5, 2.9 }, { -5, -2.9 }, { 6, 2.9 }, { 6, -2.9 } }) do
-		local r = pz(Vector3.new(2.2, 2.2, 0.8), Vector3.new(w[1], 1.1, w[2]), Color3.fromRGB(30, 30, 35))
-		r.Shape = Enum.PartType.Cylinder; r.Size = Vector3.new(0.8, 2.2, 2.2); r.CFrame = cf * CFrame.new(w[1], 1.1, w[2]) * CFrame.Angles(0, math.rad(90), 0)
-	end
-	cartel(cuerpo, "📦 CRIATURAS EXPRESS", Enum.NormalId.Front).TextColor3 = Color3.fromRGB(46, 30, 96)
-	van.PrimaryPart = cuerpo
-	van.Parent = padre
-	return van
+	return Ciudad.vehiculo(padre, cf, Color3.fromRGB(245, 245, 250), "camioneta")
 end
 
 function Tienda:llegaRepartidor(tipo, cantidad, porCaja)
@@ -776,8 +735,8 @@ function Tienda:llegaRepartidor(tipo, cantidad, porCaja)
 		self:cambioCajas()
 	end
 	-- La camioneta llega por la calle y se estaciona frente a la plataforma
-	local destino = CFrame.new(self.o + Vector3.new(-14, 0.4, 37))
-	local van = camioneta(self.modelo, CFrame.new(self.o + Vector3.new(-60, 0.4, 37)))
+	local destino = CFrame.new(self.o + Vector3.new(-14, 0.4, 36.4))
+	local van = camioneta(self.modelo, CFrame.new(self.o + Vector3.new(-60, 0.4, 36.4)))
 	local cfv = Instance.new("CFrameValue"); cfv.Value = van:GetPivot()
 	cfv.Changed:Connect(function(v) if van.Parent then van:PivotTo(v) end end)
 	TweenService:Create(cfv, TweenInfo.new(2.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Value = destino }):Play()
@@ -793,7 +752,7 @@ function Tienda:llegaRepartidor(tipo, cantidad, porCaja)
 		self.avisar(string.format("📦 ¡Llegó%s tu%s caja%s! Está%s en la plataforma de ENTREGA, afuera", cantidad > 1 and "ron" or "", cantidad > 1 and "s" or "", cantidad > 1 and "s" or "", cantidad > 1 and "n" or ""))
 		task.wait(1)
 		if npc then self:caminar(hum, self.o + Vector3.new(-14, 3, 33), 6); npc:Destroy() end
-		TweenService:Create(cfv, TweenInfo.new(2.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Value = CFrame.new(self.o + Vector3.new(40, 0.4, 37)) }):Play()
+		TweenService:Create(cfv, TweenInfo.new(2.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Value = CFrame.new(self.o + Vector3.new(40, 0.4, 36.4)) }):Play()
 		task.wait(2.3)
 		van:Destroy(); cfv:Destroy()
 	end)

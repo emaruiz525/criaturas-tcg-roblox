@@ -36,11 +36,11 @@
             1024
           ],
           "Color": [
-            0.39,
-            0.37,
-            0.45
+            0.42,
+            0.68,
+            0.37
           ],
-          "Material": "Slate",
+          "Material": "Grass",
           "CFrame": {
             "CFrame": {
               "position": [
@@ -187,7 +187,65 @@
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "ClockTime": 14
+        "ClockTime": 14,
+        "Technology": "Future",
+        "Brightness": 2.6,
+        "EnvironmentDiffuseScale": 1,
+        "EnvironmentSpecularScale": 1,
+        "OutdoorAmbient": [
+          0.55,
+          0.55,
+          0.6
+        ],
+        "Ambient": [
+          0.35,
+          0.35,
+          0.4
+        ],
+        "GlobalShadows": true,
+        "ShadowSoftness": 0.25
+      },
+      "Atmosfera": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.3,
+          "Offset": 0.15,
+          "Haze": 1.2,
+          "Glare": 0.2,
+          "Color": [
+            0.78,
+            0.85,
+            0.95
+          ],
+          "Decay": [
+            0.55,
+            0.65,
+            0.8
+          ]
+        }
+      },
+      "Brillo": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.35,
+          "Size": 24,
+          "Threshold": 1.6
+        }
+      },
+      "Color": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Saturation": 0.15,
+          "Contrast": 0.06,
+          "Brightness": 0.02
+        }
+      },
+      "Rayos": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.04,
+          "Spread": 0.8
+        }
       }
     }
   }
