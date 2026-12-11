@@ -6,7 +6,8 @@
   "rareza": "comun",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in aire-themed colors. Subject: Kaede, an original wind swordswoman, long silver hair tied with a red cord, green eyes, teal long coat over a fitted bodysuit and long pants, glowing paper-talisman katana.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2001
  },
  {
   "id": "ani_kaede_tecnica",
@@ -15,7 +16,8 @@
   "rareza": "rara",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big aire elemental effects. Subject: Kaede, an original wind swordswoman, long silver hair tied with a red cord, green eyes, teal long coat over a fitted bodysuit and long pants, glowing paper-talisman katana.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2002
  },
  {
   "id": "ani_kaede_despertar",
@@ -24,7 +26,8 @@
   "rareza": "arte_especial",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge aire aura, dramatic sky. Subject: Kaede, an original wind swordswoman, long silver hair tied with a red cord, green eyes, teal long coat over a fitted bodysuit and long pants, glowing paper-talisman katana.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2003
  },
  {
   "id": "ani_kaede_tinta",
@@ -33,7 +36,8 @@
   "rareza": "ilustracion",
   "elemento": "aire",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Kaede, an original wind swordswoman, long silver hair tied with a red cord, green eyes, teal long coat over a fitted bodysuit and long pants, glowing paper-talisman katana.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2004
  },
  {
   "id": "ani_kaede_neon",
@@ -42,7 +46,8 @@
   "rareza": "neon",
   "elemento": "aire",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Kaede, an original wind swordswoman, long silver hair tied with a red cord, green eyes, teal long coat over a fitted bodysuit and long pants, glowing paper-talisman katana, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2005
  },
  {
   "id": "ani_kaede_antigua",
@@ -51,7 +56,8 @@
   "rareza": "antigua",
   "elemento": "aire",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Kaede, an original wind swordswoman, long silver hair tied with a red cord, green eyes, teal long coat over a fitted bodysuit and long pants, glowing paper-talisman katana, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2006
  },
  {
   "id": "ani_ren_retrato",
@@ -60,7 +66,8 @@
   "rareza": "comun",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in fuego-themed colors. Subject: Ren Takumi, an original young mecha pilot boy, spiky black hair, flight goggles, red and white pilot suit, his giant red mecha behind him.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2007
  },
  {
   "id": "ani_ren_tecnica",
@@ -69,7 +76,8 @@
   "rareza": "rara",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big fuego elemental effects. Subject: Ren Takumi, an original young mecha pilot boy, spiky black hair, flight goggles, red and white pilot suit, his giant red mecha behind him.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2008
  },
  {
   "id": "ani_ren_despertar",
@@ -78,7 +86,8 @@
   "rareza": "arte_especial",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge fuego aura, dramatic sky. Subject: Ren Takumi, an original young mecha pilot boy, spiky black hair, flight goggles, red and white pilot suit, his giant red mecha behind him.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2009
  },
  {
   "id": "ani_ren_tinta",
@@ -87,7 +96,8 @@
   "rareza": "ilustracion",
   "elemento": "fuego",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Ren Takumi, an original young mecha pilot boy, spiky black hair, flight goggles, red and white pilot suit, his giant red mecha behind him.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2010
  },
  {
   "id": "ani_ren_neon",
@@ -96,7 +106,8 @@
   "rareza": "neon",
   "elemento": "fuego",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Ren Takumi, an original young mecha pilot boy, spiky black hair, flight goggles, red and white pilot suit, his giant red mecha behind him, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2011
  },
  {
   "id": "ani_ren_antigua",
@@ -105,7 +116,8 @@
   "rareza": "antigua",
   "elemento": "fuego",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Ren Takumi, an original young mecha pilot boy, spiky black hair, flight goggles, red and white pilot suit, his giant red mecha behind him, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2012
  },
  {
   "id": "ani_mio_retrato",
@@ -114,7 +126,8 @@
   "rareza": "comun",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in luz-themed colors. Subject: Mio Hanabi, an original magical girl with orange twin hair buns, a firework wand, a long star-patterned dress with leggings and boots.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2013
  },
  {
   "id": "ani_mio_tecnica",
@@ -123,7 +136,8 @@
   "rareza": "rara",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big luz elemental effects. Subject: Mio Hanabi, an original magical girl with orange twin hair buns, a firework wand, a long star-patterned dress with leggings and boots.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2014
  },
  {
   "id": "ani_mio_despertar",
@@ -132,7 +146,8 @@
   "rareza": "arte_especial",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge luz aura, dramatic sky. Subject: Mio Hanabi, an original magical girl with orange twin hair buns, a firework wand, a long star-patterned dress with leggings and boots.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2015
  },
  {
   "id": "ani_mio_tinta",
@@ -141,7 +156,8 @@
   "rareza": "ilustracion",
   "elemento": "luz",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Mio Hanabi, an original magical girl with orange twin hair buns, a firework wand, a long star-patterned dress with leggings and boots.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2016
  },
  {
   "id": "ani_mio_neon",
@@ -150,7 +166,8 @@
   "rareza": "neon",
   "elemento": "luz",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Mio Hanabi, an original magical girl with orange twin hair buns, a firework wand, a long star-patterned dress with leggings and boots, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2017
  },
  {
   "id": "ani_mio_antigua",
@@ -159,7 +176,8 @@
   "rareza": "antigua",
   "elemento": "luz",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Mio Hanabi, an original magical girl with orange twin hair buns, a firework wand, a long star-patterned dress with leggings and boots, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2018
  },
  {
   "id": "ani_daichi_retrato",
@@ -168,7 +186,8 @@
   "rareza": "comun",
   "elemento": "tierra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in tierra-themed colors. Subject: Daichi, an original mountain monk, shaved head, calm smile, earth-brown layered robes, stone prayer beads, fists wrapped in glowing rock.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2019
  },
  {
   "id": "ani_daichi_tecnica",
@@ -177,7 +196,8 @@
   "rareza": "rara",
   "elemento": "tierra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big tierra elemental effects. Subject: Daichi, an original mountain monk, shaved head, calm smile, earth-brown layered robes, stone prayer beads, fists wrapped in glowing rock.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2020
  },
  {
   "id": "ani_daichi_despertar",
@@ -186,7 +206,8 @@
   "rareza": "arte_especial",
   "elemento": "tierra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge tierra aura, dramatic sky. Subject: Daichi, an original mountain monk, shaved head, calm smile, earth-brown layered robes, stone prayer beads, fists wrapped in glowing rock.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2021
  },
  {
   "id": "ani_daichi_tinta",
@@ -195,7 +216,8 @@
   "rareza": "ilustracion",
   "elemento": "tierra",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Daichi, an original mountain monk, shaved head, calm smile, earth-brown layered robes, stone prayer beads, fists wrapped in glowing rock.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2022
  },
  {
   "id": "ani_daichi_neon",
@@ -204,7 +226,8 @@
   "rareza": "neon",
   "elemento": "tierra",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Daichi, an original mountain monk, shaved head, calm smile, earth-brown layered robes, stone prayer beads, fists wrapped in glowing rock, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2023
  },
  {
   "id": "ani_daichi_antigua",
@@ -213,7 +236,8 @@
   "rareza": "antigua",
   "elemento": "tierra",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Daichi, an original mountain monk, shaved head, calm smile, earth-brown layered robes, stone prayer beads, fists wrapped in glowing rock, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2024
  },
  {
   "id": "ani_yuna_retrato",
@@ -222,7 +246,8 @@
   "rareza": "comun",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in luz-themed colors. Subject: Yūna, an original idol singer, long pastel pink hair, a microphone made of light, cropped jacket over a long tiered stage dress.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2025
  },
  {
   "id": "ani_yuna_tecnica",
@@ -231,7 +256,8 @@
   "rareza": "rara",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big luz elemental effects. Subject: Yūna, an original idol singer, long pastel pink hair, a microphone made of light, cropped jacket over a long tiered stage dress.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2026
  },
  {
   "id": "ani_yuna_despertar",
@@ -240,7 +266,8 @@
   "rareza": "arte_especial",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge luz aura, dramatic sky. Subject: Yūna, an original idol singer, long pastel pink hair, a microphone made of light, cropped jacket over a long tiered stage dress.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2027
  },
  {
   "id": "ani_yuna_tinta",
@@ -249,7 +276,8 @@
   "rareza": "ilustracion",
   "elemento": "luz",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Yūna, an original idol singer, long pastel pink hair, a microphone made of light, cropped jacket over a long tiered stage dress.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2028
  },
  {
   "id": "ani_yuna_neon",
@@ -258,7 +286,8 @@
   "rareza": "neon",
   "elemento": "luz",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Yūna, an original idol singer, long pastel pink hair, a microphone made of light, cropped jacket over a long tiered stage dress, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2029
  },
  {
   "id": "ani_yuna_antigua",
@@ -267,7 +296,8 @@
   "rareza": "antigua",
   "elemento": "luz",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Yūna, an original idol singer, long pastel pink hair, a microphone made of light, cropped jacket over a long tiered stage dress, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2030
  },
  {
   "id": "ani_kuro_retrato",
@@ -276,7 +306,8 @@
   "rareza": "comun",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in sombra-themed colors. Subject: Kuro, an original rival ninja boy, messy black hair, dark violet outfit, black scarf covering his mouth, shadow kunai.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2031
  },
  {
   "id": "ani_kuro_tecnica",
@@ -285,7 +316,8 @@
   "rareza": "rara",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big sombra elemental effects. Subject: Kuro, an original rival ninja boy, messy black hair, dark violet outfit, black scarf covering his mouth, shadow kunai.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2032
  },
  {
   "id": "ani_kuro_despertar",
@@ -294,7 +326,8 @@
   "rareza": "arte_especial",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge sombra aura, dramatic sky. Subject: Kuro, an original rival ninja boy, messy black hair, dark violet outfit, black scarf covering his mouth, shadow kunai.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2033
  },
  {
   "id": "ani_kuro_tinta",
@@ -303,7 +336,8 @@
   "rareza": "ilustracion",
   "elemento": "sombra",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Kuro, an original rival ninja boy, messy black hair, dark violet outfit, black scarf covering his mouth, shadow kunai.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2034
  },
  {
   "id": "ani_kuro_neon",
@@ -312,7 +346,8 @@
   "rareza": "neon",
   "elemento": "sombra",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Kuro, an original rival ninja boy, messy black hair, dark violet outfit, black scarf covering his mouth, shadow kunai, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2035
  },
  {
   "id": "ani_kuro_antigua",
@@ -321,7 +356,8 @@
   "rareza": "antigua",
   "elemento": "sombra",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Kuro, an original rival ninja boy, messy black hair, dark violet outfit, black scarf covering his mouth, shadow kunai, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2036
  },
  {
   "id": "ani_aoi_retrato",
@@ -330,7 +366,8 @@
   "rareza": "comun",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in aire-themed colors. Subject: Aoi, an original celestial archer girl, long blue braid, white and sky-blue hakama outfit, a bow made of starlight.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2037
  },
  {
   "id": "ani_aoi_tecnica",
@@ -339,7 +376,8 @@
   "rareza": "rara",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big aire elemental effects. Subject: Aoi, an original celestial archer girl, long blue braid, white and sky-blue hakama outfit, a bow made of starlight.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2038
  },
  {
   "id": "ani_aoi_despertar",
@@ -348,7 +386,8 @@
   "rareza": "arte_especial",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge aire aura, dramatic sky. Subject: Aoi, an original celestial archer girl, long blue braid, white and sky-blue hakama outfit, a bow made of starlight.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2039
  },
  {
   "id": "ani_aoi_tinta",
@@ -357,7 +396,8 @@
   "rareza": "ilustracion",
   "elemento": "aire",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Aoi, an original celestial archer girl, long blue braid, white and sky-blue hakama outfit, a bow made of starlight.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2040
  },
  {
   "id": "ani_aoi_neon",
@@ -366,7 +406,8 @@
   "rareza": "neon",
   "elemento": "aire",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Aoi, an original celestial archer girl, long blue braid, white and sky-blue hakama outfit, a bow made of starlight, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2041
  },
  {
   "id": "ani_aoi_antigua",
@@ -375,7 +416,8 @@
   "rareza": "antigua",
   "elemento": "aire",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Aoi, an original celestial archer girl, long blue braid, white and sky-blue hakama outfit, a bow made of starlight, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2042
  },
  {
   "id": "ani_hikari_retrato",
@@ -384,7 +426,8 @@
   "rareza": "comun",
   "elemento": "agua",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in agua-themed colors. Subject: Hikari, an original temple healer girl, long black hair with floral ornaments, layered kimono, a water serpent spirit around her.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2043
  },
  {
   "id": "ani_hikari_tecnica",
@@ -393,7 +436,8 @@
   "rareza": "rara",
   "elemento": "agua",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big agua elemental effects. Subject: Hikari, an original temple healer girl, long black hair with floral ornaments, layered kimono, a water serpent spirit around her.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2044
  },
  {
   "id": "ani_hikari_despertar",
@@ -402,7 +446,8 @@
   "rareza": "arte_especial",
   "elemento": "agua",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge agua aura, dramatic sky. Subject: Hikari, an original temple healer girl, long black hair with floral ornaments, layered kimono, a water serpent spirit around her.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2045
  },
  {
   "id": "ani_hikari_tinta",
@@ -411,7 +456,8 @@
   "rareza": "ilustracion",
   "elemento": "agua",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Hikari, an original temple healer girl, long black hair with floral ornaments, layered kimono, a water serpent spirit around her.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2046
  },
  {
   "id": "ani_hikari_neon",
@@ -420,7 +466,8 @@
   "rareza": "neon",
   "elemento": "agua",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Hikari, an original temple healer girl, long black hair with floral ornaments, layered kimono, a water serpent spirit around her, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2047
  },
  {
   "id": "ani_hikari_antigua",
@@ -429,7 +476,8 @@
   "rareza": "antigua",
   "elemento": "agua",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Hikari, an original temple healer girl, long black hair with floral ornaments, layered kimono, a water serpent spirit around her, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2048
  },
  {
   "id": "ani_raiga_retrato",
@@ -438,7 +486,8 @@
   "rareza": "comun",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in fuego-themed colors. Subject: Raiga, an original tiger boxer boy, wild orange hair, tiger-stripe hoodie and shorts over leggings, flaming boxing gloves.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2049
  },
  {
   "id": "ani_raiga_tecnica",
@@ -447,7 +496,8 @@
   "rareza": "rara",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big fuego elemental effects. Subject: Raiga, an original tiger boxer boy, wild orange hair, tiger-stripe hoodie and shorts over leggings, flaming boxing gloves.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2050
  },
  {
   "id": "ani_raiga_despertar",
@@ -456,7 +506,8 @@
   "rareza": "arte_especial",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge fuego aura, dramatic sky. Subject: Raiga, an original tiger boxer boy, wild orange hair, tiger-stripe hoodie and shorts over leggings, flaming boxing gloves.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2051
  },
  {
   "id": "ani_raiga_tinta",
@@ -465,7 +516,8 @@
   "rareza": "ilustracion",
   "elemento": "fuego",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Raiga, an original tiger boxer boy, wild orange hair, tiger-stripe hoodie and shorts over leggings, flaming boxing gloves.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2052
  },
  {
   "id": "ani_raiga_neon",
@@ -474,7 +526,8 @@
   "rareza": "neon",
   "elemento": "fuego",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Raiga, an original tiger boxer boy, wild orange hair, tiger-stripe hoodie and shorts over leggings, flaming boxing gloves, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2053
  },
  {
   "id": "ani_raiga_antigua",
@@ -483,7 +536,8 @@
   "rareza": "antigua",
   "elemento": "fuego",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Raiga, an original tiger boxer boy, wild orange hair, tiger-stripe hoodie and shorts over leggings, flaming boxing gloves, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2054
  },
  {
   "id": "ani_nanami_retrato",
@@ -492,7 +546,8 @@
   "rareza": "comun",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Character portrait from the chest up with a confident expression, simple glowing background in sombra-themed colors. Subject: Nanami, an original spirit hunter girl, white bob haircut and fox ears, oversized white hoodie, baggy cargo pants, katana, a fox spirit companion.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2055
  },
  {
   "id": "ani_nanami_tecnica",
@@ -501,7 +556,8 @@
   "rareza": "rara",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Full-body action shot unleashing a signature special technique with big sombra elemental effects. Subject: Nanami, an original spirit hunter girl, white bob haircut and fox ears, oversized white hoodie, baggy cargo pants, katana, a fox spirit companion.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2056
  },
  {
   "id": "ani_nanami_despertar",
@@ -510,7 +566,8 @@
   "rareza": "arte_especial",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Epic awakened form: the character powered up with glowing eyes, enhanced armor details and a huge sombra aura, dramatic sky. Subject: Nanami, an original spirit hunter girl, white bob haircut and fox ears, oversized white hoodie, baggy cargo pants, katana, a fox spirit companion.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2057
  },
  {
   "id": "ani_nanami_tinta",
@@ -519,7 +576,8 @@
   "rareza": "ilustracion",
   "elemento": "sombra",
   "prompt": "Limited-palette ink illustration poster: black and white brush ink with fine hatching and screentone on a flat light grey background, one big rough pink-red circular sun behind the figure, swirling black ink smoke, only the sun in color. A huge shadowy spirit or creature made of ink looming behind. Subject: Nanami, an original spirit hunter girl, white bob haircut and fox ears, oversized white hoodie, baggy cargo pants, katana, a fox spirit companion.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2058
  },
  {
   "id": "ani_nanami_neon",
@@ -528,7 +586,8 @@
   "rareza": "neon",
   "elemento": "sombra",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Nanami, an original spirit hunter girl, white bob haircut and fox ears, oversized white hoodie, baggy cargo pants, katana, a fox spirit companion, in a dynamic pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2059
  },
  {
   "id": "ani_nanami_antigua",
@@ -537,7 +596,8 @@
   "rareza": "antigua",
   "elemento": "sombra",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in deep teal, crimson, cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Nanami, an original spirit hunter girl, white bob haircut and fox ears, oversized white hoodie, baggy cargo pants, katana, a fox spirit companion, in a calm elegant pose.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2060
  },
  {
   "id": "ani_esc_ciudad",
@@ -546,7 +606,8 @@
   "rareza": "poco_comun",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a city of pagodas and neon towers floating on islands above the clouds at sunset.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2061
  },
  {
   "id": "ani_esc_templo",
@@ -555,7 +616,8 @@
   "rareza": "poco_comun",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a mountain temple covered in glowing paper talismans fluttering in the wind.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2062
  },
  {
   "id": "ani_esc_hangar",
@@ -564,7 +626,8 @@
   "rareza": "poco_comun",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a huge hangar with giant colorful mechas being repaired under bright lights.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2063
  },
  {
   "id": "ani_esc_escenario",
@@ -573,7 +636,8 @@
   "rareza": "poco_comun",
   "elemento": "luz",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a dazzling concert stage with light beams and a cheering silhouette crowd.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2064
  },
  {
   "id": "ani_esc_bosque",
@@ -582,7 +646,8 @@
   "rareza": "poco_comun",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a misty night forest with stone lanterns and glowing fox spirit flames.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2065
  },
  {
   "id": "ani_esc_puente",
@@ -591,7 +656,8 @@
   "rareza": "poco_comun",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a red arched bridge over a river under falling cherry blossoms.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2066
  },
  {
   "id": "ani_esc_mercado",
@@ -600,7 +666,8 @@
   "rareza": "poco_comun",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a busy night market street with hundreds of paper lanterns and food stalls.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2067
  },
  {
   "id": "ani_esc_dojo",
@@ -609,7 +676,8 @@
   "rareza": "poco_comun",
   "elemento": "tierra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a wooden dojo on a rocky mountain peak above a sea of clouds.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2068
  },
  {
   "id": "ani_esc_torre",
@@ -618,7 +686,8 @@
   "rareza": "poco_comun",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a dark spiked tower under a purple stormy sky with lightning.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2069
  },
  {
   "id": "ani_esc_lago",
@@ -627,7 +696,8 @@
   "rareza": "poco_comun",
   "elemento": "agua",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Background scene with no people, wide and atmospheric: a calm turquoise lake with a giant dragon silhouette under the water.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2070
  },
  {
   "id": "ani_mit_oboro",
@@ -636,7 +706,8 @@
   "rareza": "mitica",
   "elemento": "sombra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Legendary mythic card with a golden radiant aura and epic scale: an original masked shadow emperor in flowing black and gold armor, crown of dark flames, a giant moon behind.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2071
  },
  {
   "id": "ani_mit_seiryu",
@@ -645,7 +716,8 @@
   "rareza": "mitica",
   "elemento": "agua",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Legendary mythic card with a golden radiant aura and epic scale: a colossal azure eastern dragon coiling through storm clouds and waves.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2072
  },
  {
   "id": "ani_mit_suzaku",
@@ -654,7 +726,8 @@
   "rareza": "mitica",
   "elemento": "fuego",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Legendary mythic card with a golden radiant aura and epic scale: a colossal vermilion phoenix bird of flames spreading its wings over a volcano.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2073
  },
  {
   "id": "ani_mit_byakko",
@@ -663,7 +736,8 @@
   "rareza": "mitica",
   "elemento": "aire",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Legendary mythic card with a golden radiant aura and epic scale: a colossal white tiger spirit with glowing blue stripes leaping through the wind.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2074
  },
  {
   "id": "ani_mit_genbu",
@@ -672,7 +746,8 @@
   "rareza": "mitica",
   "elemento": "tierra",
   "prompt": "Clean modern anime key-visual style: bright saturated colors, dynamic tilted camera angle, crisp thin lineart, glossy cel shading, glowing energy streaks and small flying shards. Legendary mythic card with a golden radiant aura and epic scale: a colossal black tortoise spirit with a mountain on its shell and a snake tail.",
-  "coleccion": "anime"
+  "coleccion": "anime",
+  "n": 2075
  },
  {
   "id": "fut_volcan_1",
@@ -682,7 +757,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Tito Barragán, an original fictional soccer striker, young latino man with short curly dark hair, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3001
  },
  {
   "id": "fut_volcan_2",
@@ -692,7 +768,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Iker Montaño, an original fictional soccer goalkeeper, tall man with a buzz cut and a beard, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3002
  },
  {
   "id": "fut_volcan_3",
@@ -702,7 +779,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Dámaso Ruiz, an original fictional soccer defender, broad-shouldered man with a shaved head, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3003
  },
  {
   "id": "fut_volcan_4",
@@ -712,7 +790,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Lucho Pérez, an original fictional soccer midfielder, slim young man with wavy hair in a man bun, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3004
  },
  {
   "id": "fut_volcan_5",
@@ -722,7 +801,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Gerardo «Lava» Ochoa, an original fictional soccer captain midfielder, veteran man with grey temples and a captain armband, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3005
  },
  {
   "id": "fut_volcan_neon",
@@ -732,7 +812,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Tito Barragán, an original fictional soccer striker, young latino man with short curly dark hair, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3006
  },
  {
   "id": "fut_volcan_antigua",
@@ -742,7 +823,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Gerardo «Lava» Ochoa, an original fictional soccer captain midfielder, veteran man with grey temples and a captain armband, clearly wearing his orange shirt with a navy diagonal sash, navy shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3007
  },
  {
   "id": "fut_marea_1",
@@ -752,7 +834,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Kenji Arakawa, an original fictional soccer goalkeeper, young japanese man with neat black hair, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3008
  },
  {
   "id": "fut_marea_2",
@@ -762,7 +845,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Bruno Salazar, an original fictional soccer defender, muscular man with long dark hair tied back, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3009
  },
  {
   "id": "fut_marea_3",
@@ -772,7 +856,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Joaquín Mar, an original fictional soccer midfielder, freckled young man with red curly hair, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3010
  },
  {
   "id": "fut_marea_4",
@@ -782,7 +867,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Ola Mensah, an original fictional soccer striker, tall young african man with short twists, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3011
  },
  {
   "id": "fut_marea_5",
@@ -792,7 +878,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Santiago Coral, an original fictional soccer captain defender, man with a trimmed beard and a captain armband, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3012
  },
  {
   "id": "fut_marea_neon",
@@ -802,7 +889,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Kenji Arakawa, an original fictional soccer goalkeeper, young japanese man with neat black hair, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3013
  },
  {
   "id": "fut_marea_antigua",
@@ -812,7 +900,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Santiago Coral, an original fictional soccer captain defender, man with a trimmed beard and a captain armband, clearly wearing his turquoise shirt with thin white wave stripes, white shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3014
  },
  {
   "id": "fut_brisa_1",
@@ -822,7 +911,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Santi Olmedo, an original fictional soccer midfielder, young man with a short undercut and a headband, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3015
  },
  {
   "id": "fut_brisa_2",
@@ -832,7 +922,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Pablo Viento, an original fictional soccer goalkeeper, lanky young man with messy blond hair, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3016
  },
  {
   "id": "fut_brisa_3",
@@ -842,7 +933,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Nico Albarrán, an original fictional soccer defender, man with a long ponytail and stubble, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3017
  },
  {
   "id": "fut_brisa_4",
@@ -852,7 +944,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Thiago Celeste, an original fictional soccer striker, fast young man with dyed platinum hair, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3018
  },
  {
   "id": "fut_brisa_5",
@@ -862,7 +955,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Matías Ráfaga, an original fictional soccer captain striker, man with slicked-back hair and a captain armband, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3019
  },
  {
   "id": "fut_brisa_neon",
@@ -872,7 +966,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Santi Olmedo, an original fictional soccer midfielder, young man with a short undercut and a headband, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3020
  },
  {
   "id": "fut_brisa_antigua",
@@ -882,7 +977,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Matías Ráfaga, an original fictional soccer captain striker, man with slicked-back hair and a captain armband, clearly wearing his sky blue shirt with a white chevron on the chest, sky blue shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3021
  },
  {
   "id": "fut_granito_1",
@@ -892,7 +988,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Rocco Piedra, an original fictional soccer goalkeeper, huge bearded man with a bald head, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3022
  },
  {
   "id": "fut_granito_2",
@@ -902,7 +999,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Esteban Roble, an original fictional soccer defender, stocky man with a flat-top haircut, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3023
  },
  {
   "id": "fut_granito_3",
@@ -912,7 +1010,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Aldo Cantera, an original fictional soccer midfielder, man with thick eyebrows and short wavy hair, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3024
  },
  {
   "id": "fut_granito_4",
@@ -922,7 +1021,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Moisés Sierra, an original fictional soccer striker, young indigenous man with long straight black hair, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3025
  },
  {
   "id": "fut_granito_5",
@@ -932,7 +1032,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Fermín Basalto, an original fictional soccer captain defender, tough veteran with a scar on his eyebrow and a captain armband, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3026
  },
  {
   "id": "fut_granito_neon",
@@ -942,7 +1043,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Rocco Piedra, an original fictional soccer goalkeeper, huge bearded man with a bald head, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3027
  },
  {
   "id": "fut_granito_antigua",
@@ -952,7 +1054,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Fermín Basalto, an original fictional soccer captain defender, tough veteran with a scar on his eyebrow and a captain armband, clearly wearing his stone grey shirt with green sleeves, green shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3028
  },
  {
   "id": "fut_cometa_1",
@@ -962,7 +1065,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Leo Estrella, an original fictional soccer striker, young man with spiky bleached hair, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3029
  },
  {
   "id": "fut_cometa_2",
@@ -972,7 +1076,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Óscar Halley, an original fictional soccer goalkeeper, tall man with sharp eyes and short hair, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3030
  },
  {
   "id": "fut_cometa_3",
@@ -982,7 +1087,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Rafa Órbita, an original fictional soccer defender, man with cornrows, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3031
  },
  {
   "id": "fut_cometa_4",
@@ -992,7 +1098,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Dani Fulgor, an original fictional soccer midfielder, smiling young man with dimples and curly hair, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3032
  },
  {
   "id": "fut_cometa_5",
@@ -1002,7 +1109,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Víctor Lucero, an original fictional soccer captain midfielder, experienced man with a goatee and a captain armband, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3033
  },
  {
   "id": "fut_cometa_neon",
@@ -1012,7 +1120,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Leo Estrella, an original fictional soccer striker, young man with spiky bleached hair, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3034
  },
  {
   "id": "fut_cometa_antigua",
@@ -1022,7 +1131,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Víctor Lucero, an original fictional soccer captain midfielder, experienced man with a goatee and a captain armband, clearly wearing his yellow shirt with black shoulder panels, black shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3035
  },
  {
   "id": "fut_eclipse_1",
@@ -1032,7 +1142,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Noé Sombra, an original fictional soccer goalkeeper, pale young man with long black hair, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3036
  },
  {
   "id": "fut_eclipse_2",
@@ -1042,7 +1153,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Lázaro Umbra, an original fictional soccer defender, tall serious man with a buzz cut, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3037
  },
  {
   "id": "fut_eclipse_3",
@@ -1052,7 +1164,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Iván Noctis, an original fictional soccer midfielder, young man with a mullet, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3038
  },
  {
   "id": "fut_eclipse_4",
@@ -1062,7 +1175,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Elías Luna, an original fictional soccer striker, agile young man with a high fade and a thin mustache, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3039
  },
  {
   "id": "fut_eclipse_5",
@@ -1072,7 +1186,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Gael Penumbra, an original fictional soccer captain striker, confident man with dreadlocks tied up and a captain armband, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3040
  },
  {
   "id": "fut_eclipse_neon",
@@ -1082,7 +1197,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Noé Sombra, an original fictional soccer goalkeeper, pale young man with long black hair, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3041
  },
  {
   "id": "fut_eclipse_antigua",
@@ -1092,7 +1208,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Gael Penumbra, an original fictional soccer captain striker, confident man with dreadlocks tied up and a captain armband, clearly wearing his black shirt with a purple half-moon pattern, purple shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3042
  },
  {
   "id": "fut_halcones_1",
@@ -1102,7 +1219,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Omar Duna, an original fictional soccer striker, young arab man with short wavy black hair, wearing a sand beige shirt with red side stripes, red shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3043
  },
  {
   "id": "fut_halcones_2",
@@ -1112,7 +1230,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Ramiro Arena, an original fictional soccer goalkeeper, sunburnt man with a thick mustache, wearing a sand beige shirt with red side stripes, red shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3044
  },
  {
   "id": "fut_halcones_3",
@@ -1122,7 +1241,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Hugo Cardón, an original fictional soccer defender, wide man with curly hair and a headband, wearing a sand beige shirt with red side stripes, red shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3045
  },
  {
   "id": "fut_halcones_4",
@@ -1132,7 +1252,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Samir Oasis, an original fictional soccer midfielder, slim young man with a neat beard, wearing a sand beige shirt with red side stripes, red shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3046
  },
  {
   "id": "fut_halcones_5",
@@ -1142,7 +1263,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Abel Sirocco, an original fictional soccer captain midfielder, leader with intense eyes, short beard and a captain armband, wearing a sand beige shirt with red side stripes, red shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3047
  },
  {
   "id": "fut_halcones_neon",
@@ -1152,7 +1274,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Omar Duna, an original fictional soccer striker, young arab man with short wavy black hair, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3048
  },
  {
   "id": "fut_halcones_antigua",
@@ -1162,7 +1285,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Abel Sirocco, an original fictional soccer captain midfielder, leader with intense eyes, short beard and a captain armband, clearly wearing his sand beige shirt with red side stripes, red shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3049
  },
  {
   "id": "fut_aurora_1",
@@ -1172,7 +1296,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Martina Alba, an original fictional soccer striker, young woman with a high ponytail, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a striker.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3050
  },
  {
   "id": "fut_aurora_2",
@@ -1182,7 +1307,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Sofía Rocío, an original fictional soccer goalkeeper, tall young woman with a short pixie cut, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a goalkeeper.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3051
  },
  {
   "id": "fut_aurora_3",
@@ -1192,7 +1318,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Valentina Cielo, an original fictional soccer defender, strong young woman with braids, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a defender.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3052
  },
  {
   "id": "fut_aurora_4",
@@ -1202,7 +1329,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Camila Amanecer, an original fictional soccer midfielder, young woman with curly hair and freckles, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers, a dynamic playing soccer action pose as a midfielder.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3053
  },
  {
   "id": "fut_aurora_5",
@@ -1212,7 +1340,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Subject: Renata Aurora, an original fictional soccer captain midfielder, confident woman with a bun and a captain armband, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3054
  },
  {
   "id": "fut_aurora_neon",
@@ -1222,7 +1351,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Martina Alba, an original fictional soccer striker, young woman with a high ponytail, playing soccer in mid-air.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3055
  },
  {
   "id": "fut_aurora_antigua",
@@ -1232,7 +1362,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Renata Aurora, an original fictional soccer captain midfielder, confident woman with a bun and a captain armband, clearly wearing his pink shirt with white horizontal hoops, white shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3056
  },
  {
   "id": "fut_volcan_ilus1",
@@ -1242,7 +1373,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Tito Barragán, an original fictional soccer striker, young latino man with short curly dark hair, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3057
  },
  {
   "id": "fut_marea_ilus2",
@@ -1252,7 +1384,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Kenji Arakawa, an original fictional soccer goalkeeper, young japanese man with neat black hair, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3058
  },
  {
   "id": "fut_brisa_ilus3",
@@ -1262,7 +1395,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Santi Olmedo, an original fictional soccer midfielder, young man with a short undercut and a headband, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3059
  },
  {
   "id": "fut_granito_ilus4",
@@ -1272,7 +1406,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Rocco Piedra, an original fictional soccer goalkeeper, huge bearded man with a bald head, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3060
  },
  {
   "id": "fut_cometa_ilus5",
@@ -1282,7 +1417,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Leo Estrella, an original fictional soccer striker, young man with spiky bleached hair, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3061
  },
  {
   "id": "fut_eclipse_ilus6",
@@ -1292,7 +1428,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Noé Sombra, an original fictional soccer goalkeeper, pale young man with long black hair, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3062
  },
  {
   "id": "fut_halcones_ilus7",
@@ -1302,7 +1439,8 @@
   "elemento": "fuego",
   "club": "Halcones del Desierto",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Omar Duna, an original fictional soccer striker, young arab man with short wavy black hair, wearing a sand beige shirt with red side stripes, red shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3063
  },
  {
   "id": "fut_aurora_ilus8",
@@ -1312,7 +1450,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Martina Alba, an original fictional soccer striker, young woman with a high ponytail, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3064
  },
  {
   "id": "fut_volcan_ilus9",
@@ -1322,7 +1461,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Lucho Pérez, an original fictional soccer midfielder, slim young man with wavy hair in a man bun, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3065
  },
  {
   "id": "fut_granito_ilus10",
@@ -1332,7 +1472,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Editorial sports poster, double exposure: a huge monochrome black-and-white side profile portrait of the player blending into textured light grey paper, next to it a smaller full-body action shot of the same player where the only color is the club kit, faint scribbles and thin graphic lines, a giant faded abstract shape behind, film grain. Subject: Moisés Sierra, an original fictional soccer striker, young indigenous man with long straight black hair, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3066
  },
  {
   "id": "fut_volcan_jugada",
@@ -1342,7 +1483,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. An unforgettable spectacular play with a golden glow around the ball. Subject: Dámaso Ruiz, an original fictional soccer defender, broad-shouldered man with a shaved head, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3067
  },
  {
   "id": "fut_marea_jugada",
@@ -1352,7 +1494,8 @@
   "elemento": "agua",
   "club": "Marea FC",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. An unforgettable spectacular play with a golden glow around the ball. Subject: Ola Mensah, an original fictional soccer striker, tall young african man with short twists, wearing a turquoise shirt with thin white wave stripes, white shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3068
  },
  {
   "id": "fut_brisa_jugada",
@@ -1362,7 +1505,8 @@
   "elemento": "aire",
   "club": "Atlético Brisa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. An unforgettable spectacular play with a golden glow around the ball. Subject: Nico Albarrán, an original fictional soccer defender, man with a long ponytail and stubble, wearing a sky blue shirt with a white chevron on the chest, sky blue shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3069
  },
  {
   "id": "fut_granito_jugada",
@@ -1372,7 +1516,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. An unforgettable spectacular play with a golden glow around the ball. Subject: Moisés Sierra, an original fictional soccer striker, young indigenous man with long straight black hair, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3070
  },
  {
   "id": "fut_cometa_jugada",
@@ -1382,7 +1527,8 @@
   "elemento": "luz",
   "club": "Club Cometa",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. An unforgettable spectacular play with a golden glow around the ball. Subject: Rafa Órbita, an original fictional soccer defender, man with cornrows, wearing a yellow shirt with black shoulder panels, black shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3071
  },
  {
   "id": "fut_eclipse_jugada",
@@ -1392,7 +1538,8 @@
   "elemento": "sombra",
   "club": "Deportivo Eclipse",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. An unforgettable spectacular play with a golden glow around the ball. Subject: Elías Luna, an original fictional soccer striker, agile young man with a high fade and a thin mustache, wearing a black shirt with a purple half-moon pattern, purple shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3072
  },
  {
   "id": "fut_leyenda_1",
@@ -1402,7 +1549,8 @@
   "elemento": "fuego",
   "club": "Real Volcán",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Legendary mythic card with a radiant golden aura and gold accents. Subject: El Mago Quintana, an original fictional legendary retired playmaker, older man with long grey hair, juggling a golden ball, wearing a orange shirt with a navy diagonal sash, navy shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3073
  },
  {
   "id": "fut_leyenda_2",
@@ -1412,7 +1560,8 @@
   "elemento": "luz",
   "club": "Aurora United",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Legendary mythic card with a radiant golden aura and gold accents. Subject: Doña Paz Herrera, an original fictional legendary retired woman striker with silver hair in a braid, scoring with a golden ball, wearing a pink shirt with white horizontal hoops, white shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3074
  },
  {
   "id": "fut_leyenda_3",
@@ -1422,7 +1571,8 @@
   "elemento": "tierra",
   "club": "Unión Granito",
   "prompt": "Expressive impasto oil painting style: thick palette-knife strokes of white and the club colors sweeping in a big dynamic wave around the player, parts of the body dissolving into splashes and streaks of paint, off-white textured canvas background, emotional and energetic. Legendary mythic card with a radiant golden aura and gold accents. Subject: Tata Benítez, an original fictional legendary retired goalkeeper with a white beard, diving to save a golden ball, wearing a stone grey shirt with green sleeves, green shorts with no logos and no numbers.",
-  "coleccion": "futbol"
+  "coleccion": "futbol",
+  "n": 3075
  },
  {
   "id": "bas_fenix_1",
@@ -1432,7 +1582,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Nia Okoro, an original fictional basketball point guard, young woman with long braids, wearing a gold and white jersey with gold shorts with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4001
  },
  {
   "id": "bas_fenix_2",
@@ -1442,7 +1593,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Tomás Ardiente, an original fictional basketball shooting guard, young man with a curly top fade, wearing a gold and white jersey with gold shorts with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4002
  },
  {
   "id": "bas_fenix_3",
@@ -1452,7 +1604,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Ike Soleil, an original fictional basketball small forward, tall young man with short locs, wearing a gold and white jersey with gold shorts with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4003
  },
  {
   "id": "bas_fenix_4",
@@ -1462,7 +1615,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Rubén Brasa, an original fictional basketball center, very tall man with a shaved head, wearing a gold and white jersey with gold shorts with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4004
  },
  {
   "id": "bas_fenix_5",
@@ -1472,7 +1626,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Marcus Fénix, an original fictional basketball captain power forward, veteran leader with a full beard and a headband, wearing a gold and white jersey with gold shorts with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4005
  },
  {
   "id": "bas_fenix_neon",
@@ -1482,7 +1637,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Nia Okoro, an original fictional basketball point guard, young woman with long braids, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4006
  },
  {
   "id": "bas_fenix_antigua",
@@ -1492,7 +1648,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Marcus Fénix, an original fictional basketball captain power forward, veteran leader with a full beard and a headband, clearly wearing his gold and white jersey with gold shorts (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4007
  },
  {
   "id": "bas_relampagos_1",
@@ -1502,7 +1659,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Leo Vargas, an original fictional basketball small forward, young man with spiky hair, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4008
  },
  {
   "id": "bas_relampagos_2",
@@ -1512,7 +1670,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Kai Voltio, an original fictional basketball point guard, quick young man with bleached tips, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4009
  },
  {
   "id": "bas_relampagos_3",
@@ -1522,7 +1681,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Zara Destello, an original fictional basketball shooting guard, young woman with a high puff, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4010
  },
  {
   "id": "bas_relampagos_4",
@@ -1532,7 +1692,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Otto Trueno, an original fictional basketball center, giant man with a buzz cut, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4011
  },
  {
   "id": "bas_relampagos_5",
@@ -1542,7 +1703,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Diego Rayo, an original fictional basketball captain shooting guard, man with a lightning bolt shaved into his fade, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4012
  },
  {
   "id": "bas_relampagos_neon",
@@ -1552,7 +1714,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Leo Vargas, an original fictional basketball small forward, young man with spiky hair, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4013
  },
  {
   "id": "bas_relampagos_antigua",
@@ -1562,7 +1725,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Diego Rayo, an original fictional basketball captain shooting guard, man with a lightning bolt shaved into his fade, clearly wearing his electric blue jersey with yellow lightning trim (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4014
  },
  {
   "id": "bas_titanes_1",
@@ -1572,7 +1736,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Malik Reyes, an original fictional basketball center, tall man with a short high-top fade, wearing a sea green and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4015
  },
  {
   "id": "bas_titanes_2",
@@ -1582,7 +1747,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Lía Marina, an original fictional basketball point guard, young woman with a sleek ponytail, wearing a sea green and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4016
  },
  {
   "id": "bas_titanes_3",
@@ -1592,7 +1758,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Bo Ancla, an original fictional basketball power forward, burly man with a beard, wearing a sea green and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a power forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4017
  },
  {
   "id": "bas_titanes_4",
@@ -1602,7 +1769,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Andrés Puerto, an original fictional basketball small forward, lanky young man with curly hair, wearing a sea green and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4018
  },
  {
   "id": "bas_titanes_5",
@@ -1612,7 +1780,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Ezequiel Titán, an original fictional basketball captain center, massive veteran with a calm face, wearing a sea green and white jersey with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4019
  },
  {
   "id": "bas_titanes_neon",
@@ -1622,7 +1791,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Malik Reyes, an original fictional basketball center, tall man with a short high-top fade, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4020
  },
  {
   "id": "bas_titanes_antigua",
@@ -1632,7 +1802,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Ezequiel Titán, an original fictional basketball captain center, massive veteran with a calm face, clearly wearing his sea green and white jersey (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4021
  },
  {
   "id": "bas_coyotes_1",
@@ -1642,7 +1813,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Jace Aullido, an original fictional basketball shooting guard, young man with a mohawk, wearing a black jersey with orange trim with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4022
  },
  {
   "id": "bas_coyotes_2",
@@ -1652,7 +1824,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Ximena Luna, an original fictional basketball point guard, young woman with two braids, wearing a black jersey with orange trim with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4023
  },
  {
   "id": "bas_coyotes_3",
@@ -1662,7 +1835,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Rocco Nocturno, an original fictional basketball power forward, strong man with short hair, wearing a black jersey with orange trim with no logos and no numbers, a dynamic playing basketball action pose as a power forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4024
  },
  {
   "id": "bas_coyotes_4",
@@ -1672,7 +1846,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Fede Penumbra, an original fictional basketball small forward, young man with a headband and long hair, wearing a black jersey with orange trim with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4025
  },
  {
   "id": "bas_coyotes_5",
@@ -1682,7 +1857,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Coyo Ramírez, an original fictional basketball captain point guard, sharp-eyed man with a goatee, wearing a black jersey with orange trim with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4026
  },
  {
   "id": "bas_coyotes_neon",
@@ -1692,7 +1868,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Jace Aullido, an original fictional basketball shooting guard, young man with a mohawk, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4027
  },
  {
   "id": "bas_coyotes_antigua",
@@ -1702,7 +1879,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Coyo Ramírez, an original fictional basketball captain point guard, sharp-eyed man with a goatee, clearly wearing his black jersey with orange trim (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4028
  },
  {
   "id": "bas_condores_1",
@@ -1712,7 +1890,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Inti Mamani, an original fictional basketball small forward, young andean man with straight black hair, wearing a brown and cream jersey with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4029
  },
  {
   "id": "bas_condores_2",
@@ -1722,7 +1901,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Pacha Quispe, an original fictional basketball point guard, young woman with a long braid, wearing a brown and cream jersey with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4030
  },
  {
   "id": "bas_condores_3",
@@ -1732,7 +1912,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Andes Rojas, an original fictional basketball center, very tall man with a ponytail, wearing a brown and cream jersey with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4031
  },
  {
   "id": "bas_condores_4",
@@ -1742,7 +1923,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Tupa Huamán, an original fictional basketball shooting guard, agile young man with a buzz cut, wearing a brown and cream jersey with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4032
  },
  {
   "id": "bas_condores_5",
@@ -1752,7 +1934,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Cóndor Vilca, an original fictional basketball captain power forward, veteran with a headband and a calm smile, wearing a brown and cream jersey with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4033
  },
  {
   "id": "bas_condores_neon",
@@ -1762,7 +1945,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Inti Mamani, an original fictional basketball small forward, young andean man with straight black hair, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4034
  },
  {
   "id": "bas_condores_antigua",
@@ -1772,7 +1956,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Cóndor Vilca, an original fictional basketball captain power forward, veteran with a headband and a calm smile, clearly wearing his brown and cream jersey (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4035
  },
  {
   "id": "bas_volcanes_1",
@@ -1782,7 +1967,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Dante Magma, an original fictional basketball power forward, young man with red-dyed curls, wearing a red and charcoal jersey with no logos and no numbers, a dynamic playing basketball action pose as a power forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4036
  },
  {
   "id": "bas_volcanes_2",
@@ -1792,7 +1978,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Ivy Ceniza, an original fictional basketball shooting guard, young woman with a short bob, wearing a red and charcoal jersey with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4037
  },
  {
   "id": "bas_volcanes_3",
@@ -1802,7 +1989,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Gus Cráter, an original fictional basketball center, huge man with a thick beard, wearing a red and charcoal jersey with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4038
  },
  {
   "id": "bas_volcanes_4",
@@ -1812,7 +2000,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Pedro Lava, an original fictional basketball point guard, short quick young man with a fade, wearing a red and charcoal jersey with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4039
  },
  {
   "id": "bas_volcanes_5",
@@ -1822,7 +2011,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Santos Erupción, an original fictional basketball captain small forward, intense man with braids, wearing a red and charcoal jersey with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4040
  },
  {
   "id": "bas_volcanes_neon",
@@ -1832,7 +2022,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Dante Magma, an original fictional basketball power forward, young man with red-dyed curls, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4041
  },
  {
   "id": "bas_volcanes_antigua",
@@ -1842,7 +2033,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Santos Erupción, an original fictional basketball captain small forward, intense man with braids, clearly wearing his red and charcoal jersey (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4042
  },
  {
   "id": "bas_orcas_1",
@@ -1852,7 +2044,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Noah Delfín, an original fictional basketball point guard, young man with wavy blond hair, wearing a navy and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4043
  },
  {
   "id": "bas_orcas_2",
@@ -1862,7 +2055,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Maya Coral, an original fictional basketball small forward, young woman with box braids, wearing a navy and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4044
  },
  {
   "id": "bas_orcas_3",
@@ -1872,7 +2066,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Hank Arrecife, an original fictional basketball center, giant man with a buzz cut and a beard, wearing a navy and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4045
  },
  {
   "id": "bas_orcas_4",
@@ -1882,7 +2077,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Toby Marea, an original fictional basketball shooting guard, freckled young man with red hair, wearing a navy and white jersey with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4046
  },
  {
   "id": "bas_orcas_5",
@@ -1892,7 +2088,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Oriol Orca, an original fictional basketball captain power forward, veteran with a shaved head and a smile, wearing a navy and white jersey with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4047
  },
  {
   "id": "bas_orcas_neon",
@@ -1902,7 +2099,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Noah Delfín, an original fictional basketball point guard, young man with wavy blond hair, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4048
  },
  {
   "id": "bas_orcas_antigua",
@@ -1912,7 +2110,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Oriol Orca, an original fictional basketball captain power forward, veteran with a shaved head and a smile, clearly wearing his navy and white jersey (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4049
  },
  {
   "id": "bas_tormenta_1",
@@ -1922,7 +2121,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Ray Ciclón, an original fictional basketball shooting guard, young man with a high top fade, wearing a grey and sky blue jersey with no logos and no numbers, a dynamic playing basketball action pose as a shooting guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4050
  },
  {
   "id": "bas_tormenta_2",
@@ -1932,7 +2132,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Lluvia Torres, an original fictional basketball point guard, young woman with a buzz cut, wearing a grey and sky blue jersey with no logos and no numbers, a dynamic playing basketball action pose as a point guard.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4051
  },
  {
   "id": "bas_tormenta_3",
@@ -1942,7 +2143,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Boris Granizo, an original fictional basketball center, very tall man with a crew cut, wearing a grey and sky blue jersey with no logos and no numbers, a dynamic playing basketball action pose as a center.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4052
  },
  {
   "id": "bas_tormenta_4",
@@ -1952,7 +2154,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Subject: Eli Nube, an original fictional basketball small forward, young man with silver-dyed hair, wearing a grey and sky blue jersey with no logos and no numbers, a dynamic playing basketball action pose as a small forward.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4053
  },
  {
   "id": "bas_tormenta_5",
@@ -1962,7 +2165,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. Subject: Max Tempestad, an original fictional basketball captain power forward, leader with a beard and headband, wearing a grey and sky blue jersey with no logos and no numbers, a heroic captain pose, raising a fist and shouting to the team.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4054
  },
  {
   "id": "bas_tormenta_neon",
@@ -1972,7 +2176,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "Neon line-art style: the whole subject drawn only with glowing orange, coral and warm gold neon tube lines on a pure black background with a subtle geometric asanoha pattern, strong glow and bloom, a glowing halo ring behind. Subject: Ray Ciclón, an original fictional basketball shooting guard, young man with a high top fade, playing basketball in mid-air.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4055
  },
  {
   "id": "bas_tormenta_antigua",
@@ -1982,7 +2187,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "Antique card style: aged cream parchment paper with a thin decorative border and corner ornaments, the subject rendered as an intricate mosaic of stained-glass and patchwork fragments in the club colors of his kit plus cream and gold, thin golden geometric circle lines, edges dissolving into scattered pixel squares, a dark red circle behind, flowers and leaves. Subject: Max Tempestad, an original fictional basketball captain power forward, leader with a beard and headband, clearly wearing his grey and sky blue jersey (not a robe, not a kimono, a sports kit) with no logos and no numbers, in a dignified pose holding a ball.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4056
  },
  {
   "id": "bas_fenix_ilus1",
@@ -1992,7 +2198,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Nia Okoro, an original fictional basketball point guard, young woman with long braids, wearing a gold and white jersey with gold shorts with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4057
  },
  {
   "id": "bas_relampagos_ilus2",
@@ -2002,7 +2209,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Leo Vargas, an original fictional basketball small forward, young man with spiky hair, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4058
  },
  {
   "id": "bas_titanes_ilus3",
@@ -2012,7 +2220,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Malik Reyes, an original fictional basketball center, tall man with a short high-top fade, wearing a sea green and white jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4059
  },
  {
   "id": "bas_coyotes_ilus4",
@@ -2022,7 +2231,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Jace Aullido, an original fictional basketball shooting guard, young man with a mohawk, wearing a black jersey with orange trim with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4060
  },
  {
   "id": "bas_condores_ilus5",
@@ -2032,7 +2242,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Inti Mamani, an original fictional basketball small forward, young andean man with straight black hair, wearing a brown and cream jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4061
  },
  {
   "id": "bas_volcanes_ilus6",
@@ -2042,7 +2253,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Dante Magma, an original fictional basketball power forward, young man with red-dyed curls, wearing a red and charcoal jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4062
  },
  {
   "id": "bas_orcas_ilus7",
@@ -2052,7 +2264,8 @@
   "elemento": "agua",
   "club": "Orcas del Golfo",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Noah Delfín, an original fictional basketball point guard, young man with wavy blond hair, wearing a navy and white jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4063
  },
  {
   "id": "bas_tormenta_ilus8",
@@ -2062,7 +2275,8 @@
   "elemento": "aire",
   "club": "Tormenta",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Ray Ciclón, an original fictional basketball shooting guard, young man with a high top fade, wearing a grey and sky blue jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4064
  },
  {
   "id": "bas_fenix_ilus9",
@@ -2072,7 +2286,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Rubén Brasa, an original fictional basketball center, very tall man with a shaved head, wearing a gold and white jersey with gold shorts with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4065
  },
  {
   "id": "bas_coyotes_ilus10",
@@ -2082,7 +2297,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Grunge street poster style: black, white and grey illustration with bold red accents only, large red and white stripe blocks in the background, red paint splatter and distressed ink texture, high contrast anime-influenced rendering. Subject: Fede Penumbra, an original fictional basketball small forward, young man with a headband and long hair, wearing a black jersey with orange trim with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4066
  },
  {
   "id": "bas_fenix_jugada",
@@ -2092,7 +2308,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. An unforgettable spectacular play with a golden glow around the ball. Subject: Ike Soleil, an original fictional basketball small forward, tall young man with short locs, wearing a gold and white jersey with gold shorts with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4067
  },
  {
   "id": "bas_relampagos_jugada",
@@ -2102,7 +2319,8 @@
   "elemento": "luz",
   "club": "Relámpagos de Neón",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. An unforgettable spectacular play with a golden glow around the ball. Subject: Otto Trueno, an original fictional basketball center, giant man with a buzz cut, wearing a electric blue jersey with yellow lightning trim with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4068
  },
  {
   "id": "bas_titanes_jugada",
@@ -2112,7 +2330,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. An unforgettable spectacular play with a golden glow around the ball. Subject: Bo Ancla, an original fictional basketball power forward, burly man with a beard, wearing a sea green and white jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4069
  },
  {
   "id": "bas_coyotes_jugada",
@@ -2122,7 +2341,8 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. An unforgettable spectacular play with a golden glow around the ball. Subject: Fede Penumbra, an original fictional basketball small forward, young man with a headband and long hair, wearing a black jersey with orange trim with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4070
  },
  {
   "id": "bas_condores_jugada",
@@ -2132,7 +2352,8 @@
   "elemento": "aire",
   "club": "Cóndores de Altura",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. An unforgettable spectacular play with a golden glow around the ball. Subject: Andes Rojas, an original fictional basketball center, very tall man with a ponytail, wearing a brown and cream jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4071
  },
  {
   "id": "bas_volcanes_jugada",
@@ -2142,7 +2363,8 @@
   "elemento": "fuego",
   "club": "Volcanes",
   "prompt": "1990s retro basketball card style: the player cut out over a loud 90s geometric background of neon zigzags, squiggles, triangles and confetti shapes, airbrushed glow around the figure, glossy and fun. An unforgettable spectacular play with a golden glow around the ball. Subject: Pedro Lava, an original fictional basketball point guard, short quick young man with a fade, wearing a red and charcoal jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4072
  },
  {
   "id": "bas_leyenda_1",
@@ -2152,7 +2374,8 @@
   "elemento": "agua",
   "club": "Titanes del Puerto",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Legendary mythic card with a radiant golden aura and gold accents. Subject: Big Mo Sarmiento, an original fictional legendary retired center, older giant man with a grey beard, dunking a golden ball, wearing a sea green and white jersey with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4073
  },
  {
   "id": "bas_leyenda_2",
@@ -2162,7 +2385,8 @@
   "elemento": "fuego",
   "club": "Fénix Dorado",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Legendary mythic card with a radiant golden aura and gold accents. Subject: Reina Alcázar, an original fictional legendary retired guard, woman with silver locs, shooting a golden ball, wearing a gold and white jersey with gold shorts with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4074
  },
  {
   "id": "bas_leyenda_3",
@@ -2172,6 +2396,7 @@
   "elemento": "sombra",
   "club": "Coyotes Nocturnos",
   "prompt": "Pop-art screen print card style: bold flat colors using the team colors plus black, visible halftone dots and slight color misregistration like a riso print, big graphic sunburst and stripe shapes behind, strong silhouette, streetwear magazine cover feel. Legendary mythic card with a radiant golden aura and gold accents. Subject: El Profe Ugarte, an original fictional legendary retired player, older man with sharp eyes and a white mustache, spinning a golden ball, wearing a black jersey with orange trim with no logos and no numbers.",
-  "coleccion": "basquet"
+  "coleccion": "basquet",
+  "n": 4075
  }
 ]
