@@ -12,6 +12,7 @@ local Coleccion = require(script.Parent:WaitForChild("Coleccion"))
 local Personas = require(script.Parent:WaitForChild("Personas"))
 local Progreso = require(script.Parent:WaitForChild("Progreso"))
 local Ciudad = require(script.Parent:WaitForChild("Ciudad"))
+local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
 
 local Tienda = {}
 Tienda.__index = Tienda
@@ -429,6 +430,11 @@ local function sobre3D(padre, tipo, cf, tam)
 	local d = defSobre(tipo)
 	local s = parte({ Name = "Sobre", Size = tam or Vector3.new(1, 1.5, 0.15), CFrame = cf, Color = colorHex(d.color), Material = Enum.Material.SmoothPlastic, CanCollide = false }, padre)
 	local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Front; g.PixelsPerStud = 60; g.Parent = s
+	if ArteSobres[tipo] then -- arte del sobre (con su brillo metálico); la pieza queda casi invisible detrás
+		s.Transparency = 1
+		local im = Instance.new("ImageLabel"); im.Size = UDim2.fromScale(1, 1); im.BackgroundTransparency = 1; im.Image = ArteSobres[tipo]; im.ScaleType = Enum.ScaleType.Fit; im.Parent = g
+		return s
+	end
 	local tx = Instance.new("TextLabel"); tx.Size = UDim2.fromScale(1, 1); tx.BackgroundTransparency = 1; tx.TextScaled = true; tx.Font = Enum.Font.FredokaOne
 	tx.TextColor3 = Color3.new(1, 1, 1); tx.TextStrokeTransparency = 0.6; tx.Text = "CRIATURAS\n" .. d.corto; tx.Parent = g
 	return s

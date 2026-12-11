@@ -8,6 +8,7 @@ local UserInputService = game:GetService("UserInputService")
 local jugador = Players.LocalPlayer
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido:WaitForChild("Sobres"))
+local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Remotos = ReplicatedStorage:WaitForChild("Remotos")
 
@@ -213,6 +214,19 @@ local function apertura(sobreId, cartas, nuevas, escenario)
 	texto(sobre, { Size = UDim2.new(0.85, 0, 0.16, 0), Position = UDim2.new(0.075, 0, 0.12, 0), Text = "CRIATURAS TCG", ZIndex = 23 })
 	texto(sobre, { Size = UDim2.new(0.8, 0, 0.22, 0), Position = UDim2.new(0.1, 0, 0.4, 0), Text = def.corto, ZIndex = 23, TextColor3 = ORO })
 	texto(sobre, { Size = UDim2.new(0.8, 0, 0.1, 0), Position = UDim2.new(0.1, 0, 0.78, 0), Text = "5 cartas", ZIndex = 23 })
+	if ArteSobres[sobreId] then -- arte del sobre encima (las letras de atrás quedan de respaldo si no carga)
+		sobre.Size = UDim2.new(0, 240, 0, 440)
+		local im = Instance.new("ImageLabel"); im.Size = UDim2.fromScale(1, 1); im.BackgroundTransparency = 1; im.Image = ArteSobres[sobreId]; im.ScaleType = Enum.ScaleType.Fit; im.ZIndex = 24; im.Parent = sobre
+		task.spawn(function()
+			for _ = 1, 30 do if im.IsLoaded then break end task.wait(0.1) end
+			if im.IsLoaded and sobre.Parent then sobre.BackgroundTransparency = 1; bs.Enabled = false; for _, h in ipairs(sobre:GetChildren()) do if h:IsA("TextLabel") then h.Visible = false end end end
+		end)
+		-- brillo metálico que pasa por el sobre
+		local brillo = Instance.new("Frame"); brillo.Size = UDim2.fromScale(1, 1); brillo.BackgroundColor3 = Color3.new(1, 1, 1); brillo.BackgroundTransparency = 0.4; brillo.ZIndex = 25; brillo.Parent = im
+		local gb = Instance.new("UIGradient"); gb.Rotation = 30; gb.Offset = Vector2.new(-1, 0)
+		gb.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 1), NumberSequenceKeypoint.new(0.5, 0.2), NumberSequenceKeypoint.new(0.55, 1), NumberSequenceKeypoint.new(1, 1) }); gb.Parent = brillo
+		task.spawn(function() while brillo.Parent do gb.Offset = Vector2.new(-1, 0); tw(gb, 1.4, { Offset = Vector2.new(1, 0) }, Enum.EasingStyle.Sine).Completed:Wait(); task.wait(1) end end)
+	end
 	local es = Instance.new("UIScale"); es.Scale = 0.6; es.Parent = sobre
 	tw(es, 0.35, { Scale = 1 }, Enum.EasingStyle.Back)
 
@@ -366,7 +380,11 @@ local sobresVisibles = {}
 local function filaSobre(sobreId, orden, regalo, cuantos)
 	local d = Sobres.datos.sobres[sobreId]
 	local f = E.fila(listaSobres, 66, 22, regalo and E.C.filaVerde or nil); f.LayoutOrder = orden
-	local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 38, 0, 52); cinta.Position = UDim2.new(0, 10, 0.5, -26); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
+	if ArteSobres[sobreId] then
+		local im = Instance.new("ImageLabel"); im.Size = UDim2.new(0, 34, 0, 62); im.Position = UDim2.new(0, 12, 0.5, -31); im.BackgroundTransparency = 1; im.Image = ArteSobres[sobreId]; im.ScaleType = Enum.ScaleType.Fit; im.ZIndex = 23; im.Parent = f
+	else
+		local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 38, 0, 52); cinta.Position = UDim2.new(0, 10, 0.5, -26); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
+	end
 	E.texto(f, { Size = UDim2.new(1, -200, 0, 26), Position = UDim2.new(0, 58, 0, 9), Text = (regalo and "🎁 " or "") .. "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 	local bloqueado = perfilActual and (perfilActual.nivel or 1) < (d.desbloqueo or 1)
 	E.texto(f, { Size = UDim2.new(1, -200, 0, 18), Position = UDim2.new(0, 58, 0, 38), TextColor3 = E.C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23,
