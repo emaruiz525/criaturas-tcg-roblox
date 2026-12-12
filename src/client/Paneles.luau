@@ -93,16 +93,19 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		vaciar(lCon)
 		local nivel = (r.perfil and r.perfil.nivel) or 1
 		E.texto(lCon, { Size = UDim2.new(1, 0, 0, 20), Text = string.format("Ambiente de tu tienda: %d · más ambiente = más clientes y más paciencia en la fila", r.ambiente or 0), TextColor3 = C.tinta2, LayoutOrder = 0, ZIndex = 23 }, "cuerpo")
-		-- Toño
-		local f = E.fila(lCon, 78, 22, r.empleado and C.filaVerde or nil); f.LayoutOrder = 1
-		local ic = E.icono(f, "empleado", UDim2.new(0, 56, 0, 56), 23); ic.Position = UDim2.new(0, 8, 0.5, -28)
-		E.texto(f, { Size = UDim2.new(1, -220, 0, 24), Position = UDim2.new(0, 72, 0, 10), Text = "Toño, tu empleado", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
-		E.texto(f, { Size = UDim2.new(1, -220, 0, 30), Position = UDim2.new(0, 72, 0, 38), Text = "Surte los estantes con las cajas de la plataforma · sueldo $40 por día", TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
-		if nivel < 5 then
-			E.texto(f, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -138, 0.5, -13), Text = "🔒 Nivel 5", TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
-		else
-			local b = E.boton(f, r.empleado and "Despedir" or "Contratar", r.empleado and C.rojo or C.verde, UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
-			b.Activated:Connect(function() local nr = pedir("empleado", not r.empleado); if nr then pintarConstruir(nr) end end)
+		-- Empleados: cada uno es mejor para algo (se pueden tener varios)
+		E.texto(lCon, { Size = UDim2.new(1, 0, 0, 22), Text = "👥 Empleados · cada uno es mejor para algo", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1, ZIndex = 23 }, "titulo")
+		for k, e in ipairs(r.empleados or {}) do
+			local f = E.fila(lCon, 84, 22, e.tiene and C.filaVerde or nil); f.LayoutOrder = 1 + k
+			local ic = E.icono(f, "empleado", UDim2.new(0, 56, 0, 56), 23); ic.Position = UDim2.new(0, 8, 0.5, -28)
+			E.texto(f, { Size = UDim2.new(1, -220, 0, 24), Position = UDim2.new(0, 72, 0, 8), Text = (e.genero == "mujer" and "👩 " or "👨 ") .. e.nombre .. string.format("  ·  $%d al día", e.sueldo), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(f, { Size = UDim2.new(1, -220, 0, 40), Position = UDim2.new(0, 72, 0, 34), Text = e.txt, TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
+			if nivel < e.nivel then
+				E.texto(f, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -138, 0.5, -13), Text = "🔒 Nivel " .. e.nivel, TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
+			else
+				local b = E.boton(f, e.tiene and "Despedir" or "Contratar", e.tiene and C.rojo or C.verde, UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
+				b.Activated:Connect(function() local nr = pedir("empleado", { id = e.id, si = not e.tiene }); if nr then pintarConstruir(nr) end end)
+			end
 		end
 		-- Decoración
 		for i, d in ipairs(r.decor or {}) do

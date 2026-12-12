@@ -5,6 +5,9 @@ local Players = game:GetService("Players")
 
 local Personas = {}
 
+-- Peinados cortos y largos (revisados en el catálogo) para que cada empleado se vea como debe
+local PELO_HOMBRE = { "376524487", "62234425", "7193405096", "9244008307", "9244010432", "63690008", "1103003368" }
+local PELO_MUJER = { "376527350", "7193454569", "9244150641", "376548738", "376526888", "2956239660" }
 local PELO = {
 	"376527350", "376524487", "7193454569", "9244148336", "9244150641", "7193455510", "376548738", "62234425",
 	"3814476174", "7193450455", "9244125859", "7193451306", "9244131570", "7193405096", "9244008307", "9244010432",
@@ -31,10 +34,10 @@ local function descripcion(opciones)
 	d.HeadColor = piel; d.LeftArmColor = piel; d.RightArmColor = piel; d.TorsoColor = piel; d.LeftLegColor = piel; d.RightLegColor = piel
 	d.Shirt = opciones.camisa or al(CAMISAS)
 	d.Pants = opciones.pantalon or al(PANTALONES)
-	d.HairAccessory = al(PELO)
-	if opciones.gorra or math.random() < 0.25 then d.HatAccessory = opciones.gorra or al(GORRAS) end
-	if math.random() < 0.2 then d.FaceAccessory = al(LENTES) end
-	if math.random() < 0.12 then d.NeckAccessory = al(COLLARES) end
+	d.HairAccessory = opciones.pelo or al(PELO)
+	if opciones.gorra or (not opciones.sinExtras and math.random() < 0.25) then d.HatAccessory = opciones.gorra or al(GORRAS) end
+	if not opciones.sinExtras and math.random() < 0.2 then d.FaceAccessory = al(LENTES) end
+	if not opciones.sinExtras and math.random() < 0.12 then d.NeckAccessory = al(COLLARES) end
 	if opciones.nino then
 		d.HeightScale = 0.78; d.WidthScale = 0.85; d.HeadScale = 1.05; d.DepthScale = 0.85
 	else
@@ -92,6 +95,28 @@ function Personas.cliente(pos, nino)
 	if npc then npc.Name = nino and "Niño" or "Cliente"; if nino then hum.WalkSpeed = 11 end end
 	return npc, hum
 end
+
+-- Empleado: peinado según si es hombre o mujer, siempre el mismo (por su nombre) y playera de uniforme
+function Personas.empleado(pos, genero, semilla)
+	local lista = genero == "mujer" and PELO_MUJER or PELO_HOMBRE
+	local k = 0
+	for _, cp in utf8.codes(semilla or "") do k += cp end
+	local npc, hum = armar(descripcion({ pelo = lista[k % #lista + 1], camisa = 607785314, pantalon = 382537950, sinExtras = true }), pos)
+	if npc then npc.Name = "Empleado"; hum.WalkSpeed = 12 end
+	return npc, hum
+end
+
+-- Caja en los brazos (la usan el repartidor y los empleados)
+function Personas.cargarCaja(npc, color)
+	local torso = npc and npc:FindFirstChild("UpperTorso")
+	if not torso or npc:FindFirstChild("CajaEnBrazos") then return end
+	local caja = Instance.new("Part"); caja.Name = "CajaEnBrazos"; caja.Size = Vector3.new(2.2, 1.6, 1.6); caja.Color = color or Color3.fromRGB(196, 150, 95)
+	caja.Material = Enum.Material.Cardboard; caja.CanCollide = false; caja.Massless = true; caja.CollisionGroup = "Clientes"
+	caja.CFrame = torso.CFrame * CFrame.new(0, -0.2, -1.3)
+	local w = Instance.new("WeldConstraint"); w.Part0 = torso; w.Part1 = caja; w.Parent = caja
+	caja.Parent = npc
+end
+function Personas.soltarCaja(npc) local c = npc and npc:FindFirstChild("CajaEnBrazos"); if c then c:Destroy() end end
 
 -- Repartidor: gorra, camisa fija y una caja en los brazos
 function Personas.repartidor(pos, colorCaja)

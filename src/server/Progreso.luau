@@ -16,10 +16,10 @@ P.DESBLOQUEOS = { -- web: UNLOCKS (adaptado a lo que ya existe en Roblox)
 	[2] = "Entregas más rápidas · decoración en 🛠️ Construir",
 	[3] = "Sobre Premium (mejores probabilidades)",
 	[4] = "Gradeo exprés",
-	[5] = "Contratar a Toño, el empleado que surte los estantes",
-	[6] = "Más clientes al mismo tiempo",
-	[7] = "Más decoración para tu tienda",
-	[8] = "Coleccionistas VIP: vienen más seguido y pagan más por tus gradeadas",
+	[5] = "Contratar empleados: Toño surte los estantes",
+	[6] = "Más clientes al mismo tiempo · contratar a Lupita, la cajera",
+	[7] = "Más decoración para tu tienda · contratar a Beto, surtidor veloz",
+	[8] = "Coleccionistas VIP: vienen más seguido y pagan más por tus gradeadas · contratar a Sofi, la promotora",
 }
 
 -- ===== Misiones (web: retencion.js) =====
@@ -78,7 +78,16 @@ P.DECOR = {
 }
 local DECOR = {}; for _, d in ipairs(P.DECOR) do DECOR[d.id] = d end
 P.DECOR_ID = DECOR
-P.SUELDO = 40 -- empleado, por día (web)
+P.SUELDO = 40 -- sueldo de Toño, por día (web)
+-- Empleados (como en My Trading Card Shop): cada uno es mejor para algo. Se pueden contratar varios.
+P.EMPLEADOS = {
+	{ id = "tono", nombre = "Toño", genero = "hombre", nivel = 5, sueldo = 40, rol = "surtidor", velocidad = 1, txt = "Surtidor: va por las cajas de la plataforma y acomoda los sobres en los estantes" },
+	{ id = "lupita", nombre = "Lupita", genero = "mujer", nivel = 6, sueldo = 55, rol = "cajera", txt = "Cajera: cobra en la caja con el cambio exacto, así nadie espera" },
+	{ id = "beto", nombre = "Beto", genero = "hombre", nivel = 7, sueldo = 60, rol = "surtidor", velocidad = 2, txt = "Surtidor veloz: acomoda el doble de rápido que Toño" },
+	{ id = "sofi", nombre = "Sofi", genero = "mujer", nivel = 8, sueldo = 70, rol = "promotora", txt = "Promotora: invita gente desde la banqueta; llegan más clientes y aguantan más en la fila" },
+}
+P.EMPLEADO = {}
+for _, e in ipairs(P.EMPLEADOS) do P.EMPLEADO[e.id] = e end
 
 function P.asegurar(p)
 	p.nivel = p.nivel or 1; p.xp = p.xp or 0
@@ -88,6 +97,12 @@ function P.asegurar(p)
 	p.sobresRegalo = p.sobresRegalo or { origen = 0, premium = 0 }
 	p.decor = p.decor or {}
 	p.resenas = p.resenas or {}
+	p.empleados = p.empleados or {}
+	if p.empleado then p.empleados.tono = true; p.empleado = nil end -- antes solo existía Toño
+end
+function P.tiene(p, rol)
+	for id in pairs(p.empleados or {}) do if P.EMPLEADO[id] and P.EMPLEADO[id].rol == rol then return true end end
+	return false
 end
 
 function P.ambiente(p)

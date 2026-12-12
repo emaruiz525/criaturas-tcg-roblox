@@ -413,6 +413,12 @@ local function pintarSobres()
 	for _, h in ipairs(listaSobres:GetChildren()) do if h:IsA("Frame") then h:Destroy() end end
 	local k = 0
 	local reg = perfilActual and perfilActual.regalos or {}
+	if perfilActual and perfilActual.temporadaNombre then -- aviso fijo de la temporada
+		k += 1
+		local f = E.fila(listaSobres, 50, 22, Color3.fromRGB(255, 232, 232)); f.LayoutOrder = k
+		E.texto(f, { Size = UDim2.new(1, -20, 1, -10), Position = UDim2.new(0, 10, 0, 5), TextWrapped = true, TextColor3 = Color3.fromRGB(176, 44, 74), ZIndex = 23,
+			Text = string.format("🎄 Temporada %s · quedan %d día%s · su sobre solo sale por tiempo limitado", perfilActual.temporadaNombre, perfilActual.temporadaDias or 0, (perfilActual.temporadaDias or 0) == 1 and "" or "s") }, "titulo")
+	end
 	if not modoEscenario then
 		for _, t in ipairs(Sobres.TIPOS) do if (reg[t] or 0) > 0 then k += 1; filaSobre(t, k, true, reg[t]) end end
 	end
@@ -500,6 +506,12 @@ if p then
 	end)
 	Remotos.SubioNivel.OnClientEvent:Connect(paneles.subioNivel)
 	pintarPerfil(p)
+	if p.temporadaNombre then -- etiqueta fija arriba a la derecha mientras dura la temporada
+		local chip = Instance.new("TextLabel"); chip.AnchorPoint = Vector2.new(1, 0); chip.Size = UDim2.new(0, 230, 0, 30); chip.Position = UDim2.new(1, -12, 0, 34)
+		chip.BackgroundColor3 = Color3.fromRGB(200, 40, 60); chip.TextColor3 = Color3.new(1, 1, 1); chip.Font = Enum.Font.FredokaOne; chip.TextScaled = true; chip.ZIndex = 5; chip.Parent = gui
+		chip.Text = string.format("🎄 %s · quedan %d días", p.temporadaNombre, p.temporadaDias or 0); E.redondo(chip, 10)
+		local pad = Instance.new("UIPadding"); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8); pad.PaddingTop = UDim.new(0, 4); pad.PaddingBottom = UDim.new(0, 4); pad.Parent = chip
+	end
 	if p.temporadaNombre then -- temporada activa (web: aviso de Navidad al entrar)
 		task.delay(3, function() ui.aviso(string.format("🎄 ¡Temporada %s! Sobre de temporada con cartas que solo salen ahora · quedan %d días", p.temporadaNombre, p.temporadaDias or 0), "bien") end)
 	end

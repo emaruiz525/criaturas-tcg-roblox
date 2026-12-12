@@ -333,6 +333,14 @@ function Calle.iniciar(deps)
 		return nuevoDuelo(j, nil, opciones)
 	end
 
+	-- La mesa de duelos de la banqueta arranca un duelo de práctica
+	Tienda.alPractica = function(j)
+		if Calle.enShow and Calle.enShow(j) then return end
+		if ocupado(j) then avisar(j, "Termina primero lo que estás haciendo"); return end
+		local ok, err = nuevoDuelo(j, nil)
+		if not ok and err then avisar(j, "⚠️ " .. err) end
+	end
+
 	-- Invitaciones que vencen y limpieza cuando alguien se va
 	task.spawn(function()
 		while true do

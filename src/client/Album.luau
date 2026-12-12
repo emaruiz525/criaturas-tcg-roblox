@@ -163,17 +163,26 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		local lista = listaFiltrada()
 		local paginas = math.max(1, math.ceil(#lista / POR_PAGINA))
 		if pagina > paginas then pagina = paginas end
+		-- Pestañas de colección: una por colección, con su avance; la elegida en dorado
+		local o0 = otros()
+		local TW = math.floor((880 - (#COLECS - 1) * 6) / #COLECS)
+		for i, c in ipairs(COLECS) do
+			local tengo, total = 0, #LISTAS[c[1]]
+			for _, n in ipairs(LISTAS[c[1]]) do local a, b = cuenta(n); if a + b > 0 or o0[n] then tengo += 1 end end
+			local activa = c[1] == colec
+			local t = boton(cuerpo, { Size = UDim2.new(0, TW, 0, 46), Position = UDim2.new(0, 10 + (i - 1) * (TW + 6), 0, 0), Text = "", BackgroundColor3 = activa and ORO or Color3.fromRGB(60, 48, 110) })
+			texto(t, { Size = UDim2.new(1, -8, 0, 22), Position = UDim2.new(0, 4, 0, 3), Text = c[2], TextColor3 = activa and FONDO or Color3.new(1, 1, 1), ZIndex = 52 })
+			local barra = Instance.new("Frame"); barra.Size = UDim2.new(1, -16, 0, 6); barra.Position = UDim2.new(0, 8, 0, 28); barra.BackgroundColor3 = Color3.fromRGB(20, 14, 44); barra.BorderSizePixel = 0; barra.ZIndex = 52; barra.Parent = t; redondo(barra, 3)
+			local lleno = Instance.new("Frame"); lleno.Size = UDim2.new(total > 0 and tengo / total or 0, 0, 1, 0); lleno.BackgroundColor3 = activa and Color3.fromRGB(80, 60, 20) or VERDE; lleno.BorderSizePixel = 0; lleno.ZIndex = 53; lleno.Parent = barra; redondo(lleno, 3)
+			texto(t, { Size = UDim2.new(1, -8, 0, 12), Position = UDim2.new(0, 4, 0, 34), Text = string.format("%d / %d", tengo, total), TextColor3 = activa and FONDO or Color3.fromRGB(200, 190, 240), ZIndex = 52 })
+			t.Activated:Connect(function() colec = c[1]; pagina = 1; pintar() end)
+		end
 		local function chip(x, ancho, txt, activo, fn)
-			local b = boton(cuerpo, { Size = UDim2.new(0, ancho, 0, 32), Position = UDim2.new(0, x, 0, 0), Text = txt, BackgroundColor3 = activo and ORO or Color3.fromRGB(60, 48, 110), TextColor3 = activo and FONDO or Color3.new(1, 1, 1) })
+			local b = boton(cuerpo, { Size = UDim2.new(0, ancho, 0, 30), Position = UDim2.new(0, x, 0, 52), Text = txt, BackgroundColor3 = activo and ORO or Color3.fromRGB(60, 48, 110), TextColor3 = activo and FONDO or Color3.new(1, 1, 1) })
 			b.Activated:Connect(function() fn(); pagina = 1; pintar() end)
 			return x + ancho + 6
 		end
-		local x = 10
-		-- un solo botón que va pasando por las colecciones (Set Origen, Navidad, Anime, Fútbol, Básquetbol)
-		x = chip(x, 190, "◀ " .. nombreColec(colec) .. " ▶", true, function()
-			for i, c in ipairs(COLECS) do if c[1] == colec then colec = COLECS[i % #COLECS + 1][1]; break end end
-		end)
-		x += 10
+		local x = 70
 		for _, f in ipairs({ { "todas", "Todas", 76 }, { "tengo", "Tengo", 76 }, { "faltan", "Me faltan", 104 } }) do
 			x = chip(x, f[3], f[2], filtro == f[1], function() filtro = f[1] end)
 		end
@@ -181,9 +190,9 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		x = chip(x, 52, "Todo", elem == nil, function() elem = nil end)
 		for _, e in ipairs(ELEMENTOS) do x = chip(x, 40, e[2], elem == e[1], function() elem = e[1] end) end
 		-- Dos páginas de la carpeta lado a lado (3 × 3 cada una)
-		local CW, CH, G = 104, 146, 8
+		local CW, CH, G = 96, 134, 8
 		for lado = 0, 1 do
-			local hoja = Instance.new("Frame"); hoja.Size = UDim2.new(0, 3 * CW + 4 * G, 0, 3 * CH + 4 * G); hoja.Position = UDim2.new(0, 70 + lado * (3 * CW + 4 * G + 16), 0, 42)
+			local hoja = Instance.new("Frame"); hoja.Size = UDim2.new(0, 3 * CW + 4 * G, 0, 3 * CH + 4 * G); hoja.Position = UDim2.new(0, 450 - (3 * CW + 4 * G) - 8 + lado * (3 * CW + 4 * G + 16), 0, 88)
 			hoja.BackgroundColor3 = CARPETA; hoja.ZIndex = 51; hoja.Parent = cuerpo; redondo(hoja, 14)
 			for s = 1, POR_PAGINA do
 				local idx = (pagina - 1) * POR_PAGINA + s + lado * 0
@@ -220,11 +229,11 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			end
 		end
 		local hojas = math.max(1, math.ceil(#lista / (POR_PAGINA * 2)))
-		local ant = boton(cuerpo, { Size = UDim2.new(0, 50, 0, 80), Position = UDim2.new(0, 10, 0, 230), Text = "◀", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
-		local sig = boton(cuerpo, { Size = UDim2.new(0, 50, 0, 80), Position = UDim2.new(1, -60, 0, 230), Text = "▶", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+		local ant = boton(cuerpo, { Size = UDim2.new(0, 50, 0, 80), Position = UDim2.new(0, 10, 0, 260), Text = "◀", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+		local sig = boton(cuerpo, { Size = UDim2.new(0, 50, 0, 80), Position = UDim2.new(1, -60, 0, 260), Text = "▶", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
 		ant.Activated:Connect(function() if pagina > 1 then pagina -= 1; pintar() end end)
 		sig.Activated:Connect(function() if pagina < hojas then pagina += 1; pintar() end end)
-		texto(cuerpo, { Size = UDim2.new(0, 400, 0, 26), Position = UDim2.new(0.5, -200, 0, 528), Text = string.format("Hoja %d de %d · %d cartas", pagina, hojas, #lista), TextColor3 = Color3.fromRGB(200, 190, 240) })
+		texto(cuerpo, { Size = UDim2.new(0, 400, 0, 26), Position = UDim2.new(0.5, -200, 0, 530), Text = string.format("Hoja %d de %d · %d cartas", pagina, hojas, #lista), TextColor3 = Color3.fromRGB(200, 190, 240) })
 	end
 
 	-- ===== Vista: gradeo, gradeadas, mesa =====

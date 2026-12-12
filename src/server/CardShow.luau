@@ -27,11 +27,21 @@ local FRASES = {
 	vendor = { "¡Pásele, pásele!", "¡Gradeadas a buen precio!", "¡Llévele, llévele!", "Aquí tengo lo que buscas" },
 }
 local RONDAS_TORNEO = { "Cuartos de final", "Semifinal", "Gran final" }
-local RIVALES = { "Toñito", "La Güera", "El Profe", "Memo", "Dani", "Chuy", "Valeria", "El Primo", "Sofi", "Beto", "Ximena", "Lalo" }
+local JUGADORES_TORNEO = 8
+local vistaTorneo, premioTorneo -- adelante
+local RIVALES = { "Toñito", "La Güera", "El Profe", "Memo", "Dani", "Chuy", "Valeria", "El Primo", "Pau", "Rodo", "Ximena", "Lalo" }
 local CAJA = 10
+local SUELTAS_POR_CARPETA = 10 -- las sueltas viajan en carpetas: 10 cartas = 1 espacio de la maleta
+local MAX_SUELTAS_LISTA = 160
 
 local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
 local function r05(v) return math.max(0.5, math.floor(v * 2 + 0.5) / 2) end
+-- Precio «bonito»: desde $10 en pesos enteros (nada de $21.50), abajo de $10 en medios
+local function redondo(v) if v >= 9.75 then return math.floor(v + 0.5) end return r05(v) end
+local function paso(v) return v < 10 and 0.5 or v < 50 and 1 or v < 200 and 5 or 10 end
+-- Sube/baja al siguiente escalón exacto: 8.5 → 9 → 9.5 → 10 → 11 … (los decimales se emparejan)
+local function subir(v) local s = paso(v); return redondo((math.floor(v / s + 1e-6) + 1) * s) end
+local function bajar(v) local s = paso(v - 0.01); return math.max(0.5, redondo((math.ceil(v / s - 1e-6) - 1) * s)) end
 local function hex(h) return Color3.fromHex((string.gsub(h, "#", ""))) end
 local function una(lista) return lista[math.random(1, #lista)] end
 local function frase(ciudad, clave, general)
@@ -44,24 +54,28 @@ local function alA(s) return s.art == "la" and "a la" or "al" end
 
 -- ===== Regateo (web: nuevoTrato, contraoferta, nuevoPuestoPrecio) =====
 local function nuevoTrato(valor, dem)
-	local max = math.floor(valor * dem * (0.95 + math.random() * 0.35) * 2 + 0.5) / 2
-	local oferta = math.max(0.5, math.floor(max * (0.68 + math.random() * 0.17) * 2 + 0.5) / 2)
-	return { valor = valor, max = max, oferta = oferta, rondas = 0, paciencia = 3 }
+	local max = redondo(valor * dem * (0.95 + math.random() * 0.35))
+	local oferta = math.min(max, redondo(max * (0.68 + math.random() * 0.17)))
+	return { valor = valor, max = max, oferta = oferta, rondas = 0, paciencia = 3 + (math.random() < 0.4 and 1 or 0) }
 end
+-- Ya no acepta casi siempre: mientras más cerca de su máximo pidas, menos probable que diga que sí;
+-- muchas veces contraoferta (sube un poco) y si te pasas de su máximo o se le acaba la paciencia, se va.
 local function contraoferta(t, precio)
 	t.rondas += 1
 	if precio <= t.oferta then return { acepta = true } end
 	if precio <= t.max then
-		local cerca = (precio - t.oferta) / math.max(0.5, t.max - t.oferta)
-		if math.random() > cerca * 0.8 then return { acepta = true } end
+		local cerca = (precio - t.oferta) / math.max(0.5, t.max - t.oferta) -- 0 = lo que ofrece, 1 = su máximo
+		local prob = 0.55 * (1 - cerca) ^ 1.4 + (t.rondas >= 2 and 0.12 or 0)
+		if precio - t.oferta <= paso(t.oferta) then prob = math.max(prob, 0.6) end -- ya casi: suele cerrar
+		if math.random() < prob then return { acepta = true } end
 	end
 	if precio > t.max * 1.5 or t.rondas >= t.paciencia then return { seVa = true } end
-	local sube = math.floor((t.oferta + (math.min(precio, t.max) - t.oferta) * (0.4 + math.random() * 0.3)) * 2 + 0.5) / 2
-	t.oferta = math.max(t.oferta + 0.5, math.min(sube, t.max))
+	local sube = redondo(t.oferta + (math.min(precio, t.max) - t.oferta) * (0.3 + math.random() * 0.35))
+	t.oferta = math.min(t.max, math.max(subir(t.oferta), sube))
 	return { nuevaOferta = t.oferta }
 end
 local function nuevoPuestoPrecio(valor)
-	return { pide = math.floor(valor * (1.15 + math.random() * 0.45) * 2 + 0.5) / 2, minimo = math.floor(valor * (0.95 + math.random() * 0.2) * 2 + 0.5) / 2, intentos = 0 }
+	return { pide = redondo(valor * (1.15 + math.random() * 0.45)), minimo = redondo(valor * (0.95 + math.random() * 0.2)), intentos = 0 }
 end
 
 -- Invitación: casi siempre una de las 3 sedes más grandes que tu reputación permite (web: nuevaInvitacion)
@@ -78,7 +92,7 @@ end
 local function espacioUsado(m)
 	local n = 0
 	for _, c in pairs(m.cajas) do n += c * D.ESPACIO.caja end
-	return n + #m.sueltas * D.ESPACIO.suelta + #m.gradeadas * D.ESPACIO.gradeada
+	return n + math.ceil(#m.sueltas / SUELTAS_POR_CARPETA) * D.ESPACIO.suelta + #m.gradeadas * D.ESPACIO.gradeada
 end
 
 -- Carta al azar de una rareza (para la mercancía de los otros vendedores)
@@ -189,7 +203,10 @@ function CardShow.iniciar(deps)
 				for k, n in pairs(p.coleccion) do if n > 0 and Sobres.info(k).rareza ~= "trofeo" then table.insert(ks, k) end end
 				table.sort(ks, function(a, b) local va, vb = Sobres.info(a).valor, Sobres.info(b).valor; if va ~= vb then return va > vb end return a < b end)
 				v.sueltas = {}
-				for i = 1, math.min(40, #ks) do
+				v.porCarpeta = SUELTAS_POR_CARPETA
+				v.nSueltas = #m.sueltas
+				v.totalSueltas = #ks
+				for i = 1, math.min(MAX_SUELTAS_LISTA, #ks) do
 					local k = ks[i]
 					local llevo = 0
 					for _, x in ipairs(m.sueltas) do if x == k then llevo += 1 end end
@@ -306,6 +323,64 @@ function CardShow.iniciar(deps)
 		return { modelo = m, B = B, entrada = B + Vector3.new(0, 3.5, 26), miFrente = B + Vector3.new(0, 3, -4.8), pAtender = pAtender, pTorneo = pTorneo, puestos = puestos }
 	end
 
+	-- ===== Tu stand con mercancía: cartas acostadas, cajas de sobres y gradeadas en su mica =====
+	local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
+	local function pintarStand(sh)
+		local sal = sh.salon
+		if sal.mercancia then sal.mercancia:Destroy() end
+		local f = Instance.new("Folder"); f.Name = "MiMercancia"; f.Parent = sal.modelo
+		sal.mercancia = f
+		local B, st = sal.B, sh.stock
+		local y = 4.72
+		-- Gradeadas: de pie al fondo de la mesa, en su mica, con la calificación arriba
+		for i, g in ipairs(st.gradeadas) do
+			if i > 7 then break end
+			local x = -4.6 + (i - 1) * 1.5
+			local mica = parte({ Name = "Gradeada", Size = Vector3.new(1.3, 1.9, 0.14), CFrame = CFrame.new(B + Vector3.new(x, y + 1.05, -9.05)) * CFrame.Angles(math.rad(-12), 0, 0),
+				Color = Color3.fromRGB(225, 236, 255), Material = Enum.Material.Glass, Transparency = 0.15, CanCollide = false, CastShadow = false }, f)
+			Tienda.cartaEnPieza(mica, g.clave, Enum.NormalId.Back)
+			local tag = parte({ Name = "Nota", Size = Vector3.new(1.3, 0.38, 0.16), CFrame = mica.CFrame * CFrame.new(0, 1.12, 0), Color = Color3.fromRGB(176, 108, 255), CanCollide = false }, f)
+			local gg = Instance.new("SurfaceGui"); gg.Face = Enum.NormalId.Back; gg.PixelsPerStud = 60; gg.Parent = tag
+			local l = Instance.new("TextLabel"); l.Size = UDim2.fromScale(1, 1); l.BackgroundTransparency = 1; l.TextScaled = true; l.Font = Enum.Font.FredokaOne; l.TextColor3 = Color3.new(1, 1, 1); l.Text = "🏅 " .. g.nota .. "/10"; l.Parent = gg
+		end
+		-- Sueltas: acostadas al frente, mirando a los visitantes
+		for i, k in ipairs(st.sueltas) do
+			if i > 12 then break end
+			local col, fil = (i - 1) % 6, math.floor((i - 1) / 6)
+			local c = parte({ Name = "Suelta", Size = Vector3.new(1.05, 0.04, 1.45), Position = B + Vector3.new(-4.8 + col * 1.2 + fil * 0.3, y, -7.75 + fil * 0.2 + 0.6), CanCollide = false, Transparency = 1 }, f)
+			Tienda.cartaEnPieza(c, k, Enum.NormalId.Top)
+		end
+		if #st.sueltas > 12 then -- la carpeta con las demás
+			local cp = parte({ Name = "Carpeta", Size = Vector3.new(1.6, 0.35, 2), Position = B + Vector3.new(3.4, y + 0.15, -7.6), Color = Color3.fromRGB(46, 30, 96), CanCollide = false }, f)
+			local gg = Instance.new("SurfaceGui"); gg.Face = Enum.NormalId.Top; gg.PixelsPerStud = 40; gg.Parent = cp
+			local l = Instance.new("TextLabel"); l.Size = UDim2.fromScale(1, 1); l.BackgroundTransparency = 1; l.TextScaled = true; l.Font = Enum.Font.FredokaOne; l.TextColor3 = Color3.fromRGB(255, 210, 61); l.Text = "📒 +" .. (#st.sueltas - 12); l.Parent = gg
+		end
+		-- Sobres: una caja abierta por tipo con sobres parados
+		local k = 0
+		for tipo, n in pairs(st.sobres) do
+			if n > 0 then
+				local x = 4.6 - k * 1.7
+				local def = Sobres.datos.sobres[tipo]
+				parte({ Name = "CajaSobres", Size = Vector3.new(1.5, 0.6, 1.1), Position = B + Vector3.new(x, y + 0.3, -8.8), Color = Color3.fromRGB(196, 150, 95), Material = Enum.Material.Cardboard, CanCollide = false }, f)
+				for q = 0, math.min(3, n - 1) do
+					local sob = parte({ Name = "Sobre", Size = Vector3.new(0.75, 1.05, 0.06), CFrame = CFrame.new(B + Vector3.new(x - 0.3 + q * 0.2, y + 0.95, -8.95 + q * 0.18)), Transparency = ArteSobres[tipo] and 1 or 0,
+						Color = Color3.fromHex((string.gsub(def.color, "#", ""))), CanCollide = false, CastShadow = false }, f)
+					if ArteSobres[tipo] then
+						local gg = Instance.new("SurfaceGui"); gg.Face = Enum.NormalId.Back; gg.PixelsPerStud = 80; gg.LightInfluence = 0; gg.Parent = sob
+						local im = Instance.new("ImageLabel"); im.Size = UDim2.fromScale(1, 1); im.BackgroundTransparency = 1; im.ScaleType = Enum.ScaleType.Fit; im.Image = ArteSobres[tipo]; im.Parent = gg
+					end
+				end
+				k += 1
+				if k >= 3 then break end
+			end
+		end
+		if #st.gradeadas == 0 and #st.sueltas == 0 and k == 0 then
+			local l = parte({ Name = "Vacio", Size = Vector3.new(6, 0.05, 1.2), Position = B + Vector3.new(0, y, -7.6), CanCollide = false, Color = Color3.fromRGB(250, 248, 242) }, f)
+			local gg = Instance.new("SurfaceGui"); gg.Face = Enum.NormalId.Top; gg.PixelsPerStud = 40; gg.Parent = l
+			local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(1, 1); t.BackgroundTransparency = 1; t.TextScaled = true; t.Font = Enum.Font.FredokaOne; t.TextColor3 = Color3.fromRGB(120, 110, 150); t.Text = "Hoy vengo a comprar 🛒"; t.Parent = gg
+		end
+	end
+
 	-- ===== Gente del show =====
 	local function puntoPasillo(sh)
 		local z = math.random() < 0.7 and (-5 + math.random() * 8) or (math.random() < 0.5 and -14 or 8)
@@ -392,6 +467,7 @@ function CardShow.iniciar(deps)
 		if sh.salon.modelo then sh.salon.modelo:Destroy() end
 		local t = Tienda.de(j)
 		if t and j.Character then j.Character:PivotTo(CFrame.new(t.spawn)) end
+		eCS:FireClient(j, "salir")
 		if t then t:emitir() end
 		revisar(j, p, false)
 		task.spawn(Perfiles.guardar, j, false)
@@ -464,7 +540,7 @@ function CardShow.iniciar(deps)
 				sh.t2 = (sh.t2 or 0) + 0.5
 				if sh.t2 > 3 or #sh.gente == 0 then terminar(sh) end
 			end
-			if math.floor(sh.t * 2) % 2 == 0 then eCS:FireClient(sh.j, "estado", estadoShow(sh)) end
+			if not sh.fin and math.floor(sh.t * 2) % 2 == 0 then eCS:FireClient(sh.j, "estado", estadoShow(sh)) end
 		end
 	end
 
@@ -500,6 +576,8 @@ function CardShow.iniciar(deps)
 		for _, v in ipairs(gen) do if #vend >= 8 then break end table.insert(vend, v) end
 		local sh = { j = j, p = p, s = s, stock = st, gente = {}, slots = {}, ventas = {}, compras = {}, t = 0, repAntes = p.rep or 0, avisar = t and t.avisar }
 		sh.salon = construirSalon(j, sh, s, vend)
+		sh.premioTorneo = premioTorneo(s)
+		pintarStand(sh)
 		-- mercancía de cada puesto: 3 cartas raras o mejores, algunas gradeadas
 		for _, pu in ipairs(sh.salon.puestos) do
 			pu.items = {}
@@ -524,7 +602,7 @@ function CardShow.iniciar(deps)
 			pu.prompt.Triggered:Connect(function(quien) if quien == j then eCS:FireClient(j, "abrirPuesto", table.find(sh.salon.puestos, pu)) end end)
 		end
 		sh.salon.pAtender.Triggered:Connect(function(quien) if quien == j then eCS:FireClient(j, "atender") end end)
-		sh.salon.pTorneo.Triggered:Connect(function(quien) if quien == j then eCS:FireClient(j, "torneo") end end)
+		sh.salon.pTorneo.Triggered:Connect(function(quien) if quien == j then eCS:FireClient(j, "torneo", vistaTorneo(sh)) end end)
 		shows[j] = sh
 		if j.Character then j.Character:PivotTo(CFrame.lookAt(sh.salon.entrada, sh.salon.entrada + Vector3.new(0, 0, -1))) end
 		if sh.avisar then sh.avisar("🎪 " .. (s.saludo or "¡Llegaste!") .. " Atiende tu stand y date una vuelta por los puestos.") end
@@ -532,14 +610,36 @@ function CardShow.iniciar(deps)
 		return true
 	end
 
+	-- ===== Torneo del show: cuadro de 8, premio según la sede e inscripción proporcional =====
+	premioTorneo = function(s)
+		local idx = 1
+		for i, x in ipairs(D.SHOWS) do if x.id == s.id then idx = i end end
+		local rar = idx >= 7 and "mitica" or idx >= 4 and "dia_de_muertos" or idx >= 2 and "arte_especial" or "despertar"
+		local clave = cartaDeRareza(rar)
+		local nota = idx >= 5 and 10 or 9
+		local valor = Coleccion.valorGradeada(clave, nota)
+		local dinero = 20 + idx * 10
+		local total = valor + dinero
+		-- la inscripción reparte el premio entre los 8: más o menos el 9 % de lo que vale (premio de $200 → $18)
+		return { clave = clave, nota = nota, valor = valor, dinero = dinero, segundo = math.floor(dinero / 2), total = total, cuota = math.max(5, math.floor(total * 0.09 + 0.5)) }
+	end
+	vistaTorneo = function(sh)
+		local tn, pr, p = sh.torneo, sh.premioTorneo, sh.p
+		local v = { premio = { clave = pr.clave, nombre = Sobres.info(pr.clave).nombre, nota = pr.nota, valor = redondo(pr.valor), dinero = pr.dinero, segundo = pr.segundo, total = redondo(pr.total) },
+			cuota = pr.cuota, rondasNombres = RONDAS_TORNEO, mazo = Duelo.miMazo(p), dinero = p.dinero, terminado = sh.fin }
+		if tn then
+			v.inscrito = true; v.estado = tn.estado; v.ronda = tn.ronda; v.jug = tn.jug; v.rondas = tn.rondas
+		end
+		return v
+	end
+
 	-- Vista del trato de venta
 	local function vistaTrato(sh)
 		local tr = sh.trato
 		local w, t = tr.v.want, tr.v.trato
 		return { nombre = w.nombre, tipo = w.tipo, clave = w.clave, nota = w.nota, pack = w.pack, n = w.n, oferta = t.oferta, precio = tr.precio,
-			tienda = r05(w.valor), lo = r05(w.valor * w.dem * 0.95), hi = r05(w.valor * w.dem * 1.3), intentos = t.paciencia - t.rondas, msg = tr.msg, cerrado = tr.cerrado }
+			tienda = redondo(w.valor), lo = redondo(w.valor * w.dem * 0.95), hi = redondo(w.valor * w.dem * 1.3), intentos = t.paciencia - t.rondas, msg = tr.msg, cerrado = tr.cerrado }
 	end
-	local function paso(v) return v < 10 and 0.5 or v < 50 and 1 or v < 200 and 5 or 10 end
 	local function vistaPuesto(sh, i)
 		local pu = sh.salon.puestos[i]
 		local items = {}
@@ -585,8 +685,8 @@ function CardShow.iniciar(deps)
 				if b == 1 then
 					local llevo = 0; for _, x in ipairs(m.sueltas) do if x == a then llevo += 1 end end
 					if (p.coleccion[a] or 0) <= llevo then return { ok = false, error = "No tienes más copias" } end
-					if espacioUsado(m) + 1 > s.espacio then return { ok = false, error = "Ya no cabe en tu maleta" } end
 					table.insert(m.sueltas, a)
+					if espacioUsado(m) > s.espacio then table.remove(m.sueltas); return { ok = false, error = "Ya no cabe otra carpeta en tu maleta" } end
 				else
 					local i = table.find(m.sueltas, a); if i then table.remove(m.sueltas, i) end
 				end
@@ -621,7 +721,7 @@ function CardShow.iniciar(deps)
 			for _, v in ipairs(sh.gente) do if v.estado == "espera" and (not mejor or v.espera < mejor.espera) then mejor = v end end
 			if not mejor then return { ok = false, error = "Todavía nadie se acerca a tu stand. ¡Ya vendrán!" } end
 			local w, tt = mejor.want, mejor.trato
-			sh.trato = { v = mejor, precio = math.floor(math.max(tt.oferta, w.valor * w.dem) * 2 + 0.5) / 2 }
+			sh.trato = { v = mejor, precio = redondo(math.max(subir(tt.oferta), w.valor * w.dem)) }
 			return { ok = true, trato = vistaTrato(sh) }
 		elseif accion == "venta" then
 			local tr = sh and sh.trato
@@ -629,8 +729,8 @@ function CardShow.iniciar(deps)
 			local v = tr.v
 			local w, tt = v.want, v.trato
 			local function cerrarTr() sh.trato = nil end
-			if a == "menos" then tr.precio = math.max(0.5, math.floor((tr.precio - paso(tr.precio)) * 2 + 0.5) / 2); return { ok = true, trato = vistaTrato(sh) }
-			elseif a == "mas" then tr.precio = math.floor((tr.precio + paso(tr.precio)) * 2 + 0.5) / 2; return { ok = true, trato = vistaTrato(sh) }
+			if a == "menos" then tr.precio = bajar(tr.precio); return { ok = true, trato = vistaTrato(sh) }
+			elseif a == "mas" then tr.precio = subir(tr.precio); return { ok = true, trato = vistaTrato(sh) }
 			elseif a == "salir" then cerrarTr(); return { ok = true } -- el visitante sigue esperando
 			elseif a == "no" then cerrarTr(); globo(v.npc, una(FRASES.no), 3); aPasear(sh, v); return { ok = true, cerrado = true } end
 			local precio = a == "acepta" and tt.oferta or tr.precio
@@ -638,9 +738,10 @@ function CardShow.iniciar(deps)
 				local r = contraoferta(tt, tr.precio)
 				if r.seVa then
 					tr.cerrado = true; cerrarTr(); globo(v.npc, una(FRASES.no), 3); aPasear(sh, v); p.rep = math.max(0, (p.rep or 0) - 1)
-					return { ok = true, cerrado = true, msg = "😤 Se fue: pediste demasiado" }
+					return { ok = true, cerrado = true, final = "😤 «No, gracias, está muy caro.» Se fue sin comprar.", msg = "😤 Se fue: pediste demasiado" }
 				elseif not r.acepta then
-					tr.msg = string.format("«Mmm… te doy $%s» (le quedan %d intento%s)", Coleccion.fmt(r.nuevaOferta), tt.paciencia - tt.rondas, tt.paciencia - tt.rondas == 1 and "" or "s")
+					tr.msg = string.format("«No tanto… te ofrezco $%s» (le quedan %d intento%s)", Coleccion.fmt(r.nuevaOferta), tt.paciencia - tt.rondas, tt.paciencia - tt.rondas == 1 and "" or "s")
+					globo(v.npc, "Te ofrezco $" .. Coleccion.fmt(r.nuevaOferta), 3)
 					return { ok = true, trato = vistaTrato(sh) }
 				end
 			end
@@ -657,7 +758,8 @@ function CardShow.iniciar(deps)
 			Progreso.darXP(p, w.tipo == "gradeada" and 15 or 6, t and t.alSubir)
 			globo(v.npc, una(FRASES.deal), 3); v.visitas = 9; aPasear(sh, v)
 			cerrarTr()
-			return { ok = true, cerrado = true, msg = string.format("🤝 ¡Vendido en $%s!%s", Coleccion.fmt(precio), precio > w.valor and string.format(" (+$%s sobre su valor en tienda)", Coleccion.fmt(r05(precio - w.valor))) or ""), perfil = resumen(p, j) }
+			pintarStand(sh)
+			return { ok = true, cerrado = true, final = string.format("🤝 «¡Va, trato hecho en $%s!»", Coleccion.fmt(precio)), msg = string.format("🤝 ¡Vendido en $%s!%s", Coleccion.fmt(precio), precio > w.valor and string.format(" (+$%s sobre su valor en tienda)", Coleccion.fmt(r05(precio - w.valor))) or ""), perfil = resumen(p, j) }
 		elseif accion == "puesto" then
 			if not sh then return { ok = false } end
 			local i = tonumber(a)
@@ -673,11 +775,25 @@ function CardShow.iniciar(deps)
 			if modo == "ofrece" then
 				if it.enojado then return { ok = false, error = "Ya no te rebaja nada" } end
 				if not oferta or oferta <= 0 then return { ok = false } end
-				oferta = math.min(it.pide, r05(oferta))
-				if oferta < it.minimo then
+				oferta = math.min(it.pide, redondo(oferta))
+				local acepta = oferta >= it.pide
+				if not acepta and oferta >= it.minimo then
+					-- arriba de su mínimo: acepta más seguido mientras más cerca estés de lo que pide
+					local k = (oferta - it.minimo) / math.max(0.5, it.pide - it.minimo)
+					acepta = math.random() < 0.3 + 0.6 * k
+					if not acepta then
+						it.intentos += 1
+						it.pide = math.max(subir(oferta), redondo(it.pide - (it.pide - oferta) * (0.35 + math.random() * 0.3)))
+						if it.pide <= oferta then acepta = true
+						else
+							return { ok = true, puesto = vistaPuesto(sh, i), contra = it.pide, msg = "«Mmm… ni tú ni yo: te la dejo en $" .. Coleccion.fmt(it.pide) .. "»" }
+						end
+					end
+				end
+				if not acepta and oferta < it.minimo then
 					it.intentos += 1
 					if it.intentos >= 3 then it.enojado = true; return { ok = true, puesto = vistaPuesto(sh, i), msg = "«Ya no te rebajo nada. Si la quieres, son $" .. Coleccion.fmt(it.pide) .. "»" } end
-					it.pide = math.max(it.minimo, math.floor((it.pide - (it.pide - oferta) * (0.3 + math.random() * 0.3)) * 2 + 0.5) / 2)
+					it.pide = math.max(it.minimo, redondo(it.pide - (it.pide - oferta) * (0.3 + math.random() * 0.3)))
 					return { ok = true, puesto = vistaPuesto(sh, i), msg = "«No, no… lo menos que te la dejo es $" .. Coleccion.fmt(it.pide) .. "»" .. (it.intentos == 2 and "\n⚠️ Último intento: si vuelves a ofrecer menos, ya no te rebaja" or "") }
 				end
 			end
@@ -688,36 +804,76 @@ function CardShow.iniciar(deps)
 			if it.nota > 0 then table.insert(sh.stock.gradeadas, { id = p.sigId or 1, clave = it.clave, nota = it.nota, valor = it.valor }); p.sigId = (p.sigId or 1) + 1
 			else table.insert(sh.stock.sueltas, it.clave) end
 			table.insert(sh.compras, { nombre = Sobres.info(it.clave).nombre, precio = precio, valor = it.valor })
+			pintarStand(sh)
 			return { ok = true, puesto = vistaPuesto(sh, i), msg = string.format("¡Es tuya por $%s!%s", Coleccion.fmt(precio), precio < it.valor and " Buen negocio 👌" or ""), perfil = resumen(p, j) }
-		elseif accion == "torneo" then
+		elseif accion == "torneoVer" then
+			if not sh then return { ok = false } end
+			return { ok = true, torneo = vistaTorneo(sh) }
+		elseif accion == "torneoInscribir" then
+			if not sh or sh.fin then return { ok = false, error = "El show ya terminó" } end
+			if sh.torneo then return { ok = false, error = "Ya estás inscrito" } end
+			local pr = sh.premioTorneo
+			if #Duelo.miMazo(p) < 5 then return { ok = false, error = "Necesitas al menos 5 cartas distintas de criaturas para jugar" } end
+			if p.dinero < pr.cuota then return { ok = false, error = "La inscripción cuesta $" .. pr.cuota } end
+			p.dinero = r2(p.dinero - pr.cuota)
+			local nombres = table.clone(RIVALES)
+			for i = #nombres, 2, -1 do local k = math.random(1, i); nombres[i], nombres[k] = nombres[k], nombres[i] end
+			local jug = { j.DisplayName .. " (tú)" }
+			for i = 1, JUGADORES_TORNEO - 1 do jug[i + 1] = nombres[i] end
+			sh.torneo = { jug = jug, rondas = { { 1, 2, 3, 4, 5, 6, 7, 8 } }, ronda = 1, estado = "jugando" }
+			return { ok = true, torneo = vistaTorneo(sh), perfil = resumen(p, j), msg = "🏆 ¡Inscrito al torneo! Te toca " .. RONDAS_TORNEO[1] }
+		elseif accion == "torneoJugar" then
 			if not sh or sh.fin then return { ok = false } end
-			if sh.torneoHecho then return { ok = false, error = "Ya jugaste el torneo de este show" } end
-			local r = sh.torneoRonda or 0
-			local ok, err = Calle.dueloBot(j, { nombre = RIVALES[math.random(1, #RIVALES)], titulo = "Torneo · " .. RONDAS_TORNEO[r + 1], fuerza = Duelo.FUERZA.torneo[r + 1],
+			local tn = sh.torneo
+			if not tn or tn.estado ~= "jugando" then return { ok = false, error = "No tienes partida pendiente en el torneo" } end
+			local r = tn.ronda
+			local actual = tn.rondas[r]
+			local rival = actual[2] -- tú siempre estás en el primer lugar de tu llave
+			local ok, err = Calle.dueloBot(j, { nombre = tn.jug[rival], titulo = "Torneo · " .. RONDAS_TORNEO[r], fuerza = Duelo.FUERZA.torneo[r],
 				alTerminar = function(gano, rendido)
-					if rendido then sh.torneoHecho = true; sh.torneoTexto = "Te retiraste del torneo"; return "Te retiraste del torneo: sin premio" end
-					if not gano then
-						sh.torneoHecho = true
-						Progreso.darXP(p, 10 + r * 10, t and t.alSubir)
-						if r == 2 then
-							p.sobresRegalo.origen = (p.sobresRegalo.origen or 0) + 1; p.rep += 3
-							sh.torneoTexto = "🥈 Subcampeón del torneo"
-							return "🥈 Subcampeón: sobre Origen de regalo · +3 ⭐ · +" .. (10 + r * 10) .. " XP"
+					local pr = sh.premioTorneo
+					-- se juegan las demás llaves de la ronda
+					local function avanzar(lista, tuGanas)
+						local sig = {}
+						for m = 1, #lista, 2 do
+							local a2, b2 = lista[m], lista[m + 1]
+							if a2 == 1 then table.insert(sig, tuGanas and 1 or b2)
+							elseif b2 == 1 then table.insert(sig, tuGanas and 1 or a2)
+							else table.insert(sig, math.random() < 0.5 and a2 or b2) end
 						end
-						sh.torneoTexto = "Quedaste en " .. RONDAS_TORNEO[r + 1]
-						return "Quedaste en " .. RONDAS_TORNEO[r + 1] .. " · +" .. (10 + r * 10) .. " XP"
+						return sig
 					end
-					if r < 2 then
-						sh.torneoRonda = r + 1
+					local sig = avanzar(actual, gano and not rendido)
+					table.insert(tn.rondas, sig)
+					if not gano or rendido then
+						-- se termina de jugar el resto del torneo para que veas quién ganó
+						while #tn.rondas[#tn.rondas] > 1 do table.insert(tn.rondas, avanzar(tn.rondas[#tn.rondas], false)) end
+						if r == 3 and not rendido then
+							tn.estado = "subcampeon"
+							p.dinero = r2(p.dinero + pr.segundo); p.sobresRegalo.origen = (p.sobresRegalo.origen or 0) + 1; p.rep += 3
+							Progreso.darXP(p, 30, t and t.alSubir)
+							sh.torneoTexto = "🥈 Subcampeón del torneo"
+						else
+							tn.estado = "eliminado"
+							Progreso.darXP(p, rendido and 0 or (10 + (r - 1) * 10), t and t.alSubir)
+							sh.torneoTexto = rendido and "Te retiraste del torneo" or ("Quedaste en " .. RONDAS_TORNEO[r])
+						end
+					elseif r < 3 then
+						tn.ronda = r + 1
 						Progreso.darXP(p, 10, t and t.alSubir)
-						return "¡Pasas a " .. RONDAS_TORNEO[r + 2] .. "! Vuelve al escenario del torneo · +10 XP"
+					else
+						tn.estado = "campeon"
+						p.dinero = r2(p.dinero + pr.dinero); p.rep += 6; p.trofeos = (p.trofeos or 0) + 1
+						table.insert(sh.stock.gradeadas, { id = p.sigId or 1, clave = pr.clave, nota = pr.nota, valor = pr.valor }); p.sigId = (p.sigId or 1) + 1
+						Progreso.darXP(p, 40, t and t.alSubir)
+						sh.torneoTexto = "🏆 ¡Campeón del torneo!"
+						pintarStand(sh)
 					end
-					sh.torneoHecho = true
-					p.sobresRegalo.premium = (p.sobresRegalo.premium or 0) + 1; p.dinero = r2(p.dinero + 50); p.rep += 6
-					p.trofeos = (p.trofeos or 0) + 1
-					Progreso.darXP(p, 40, t and t.alSubir)
-					sh.torneoTexto = "🏆 ¡Campeón del torneo!"
-					return "🏆 ¡CAMPEÓN! Sobre Premium de regalo · $50 · +6 ⭐ · +40 XP"
+					task.delay(2.5, function() if shows[j] == sh then eCS:FireClient(j, "torneoAct", vistaTorneo(sh)) end end)
+					if tn.estado == "campeon" then return string.format("🏆 ¡GANASTE EL TORNEO! Te llevas %s %d/10 + $%d", Sobres.info(pr.clave).nombre, pr.nota, pr.dinero) end
+					if tn.estado == "subcampeon" then return string.format("🥈 Perdiste la final: subcampeón · $%d + sobre Origen", pr.segundo) end
+					if tn.estado == "eliminado" then return rendido and "Te retiraste del torneo" or ("❌ Quedaste eliminado en " .. RONDAS_TORNEO[r]) end
+					return "✅ ¡Ganaste " .. RONDAS_TORNEO[r] .. "! Sigue: " .. RONDAS_TORNEO[r + 1] .. ". Te abro el cuadro del torneo."
 				end })
 			if not ok then return { ok = false, error = err } end
 			return { ok = true }

@@ -3,6 +3,11 @@
 -- visitantes, los puestos de otros vendedores, el torneo y el resumen al terminar.
 local CardShow = {}
 
+local ArteSobres = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("ArteSobres"))
+local function redondo(v) if v >= 9.75 then return math.floor(v + 0.5) end return math.max(0.5, math.floor(v * 2 + 0.5) / 2) end
+local function paso(v) return v < 10 and 0.5 or v < 50 and 1 or v < 200 and 5 or 10 end
+local function subir(v) local s = paso(v); return redondo((math.floor(v / s + 1e-6) + 1) * s) end
+local function bajar(v) local s = paso(v - 0.01); return math.max(0.5, redondo((math.ceil(v / s - 1e-6) - 1) * s)) end
 local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
 
 function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
@@ -89,7 +94,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		local _ = tit
 		local barra = Instance.new("Frame"); barra.Size = UDim2.new(1, 0, 0, 12); barra.BackgroundTransparency = 1; barra.LayoutOrder = o(); barra.ZIndex = 22; barra.Parent = cuerpo
 		local poner = E.barra(barra, UDim2.new(1, 0, 1, 0), UDim2.new(), v.usado >= i.espacio and C.naranja or C.verde, 23); poner(v.usado / i.espacio)
-		texto(cuerpo, "Todo sale de tu tienda: cajas cerradas de la plataforma de entregas (3 espacios), cartas de tu álbum y gradeadas de tu vitrina (1 espacio cada una). Lo que no vendas regresa. Si no llevas nada, igual puedes ir a comprar.", o(), 40)
+		texto(cuerpo, string.format("Todo sale de tu tienda: cada caja cerrada ocupa 3 espacios, cada gradeada 1 y las sueltas viajan en carpetas de %d cartas (1 espacio por carpeta). Lo que no vendas regresa. Si no llevas nada, igual puedes ir a comprar.", v.porCarpeta or 10), o(), 40)
 		if #v.cajas == 0 then texto(cuerpo, "📦 No tienes cajas cerradas en tu plataforma de entregas. Pide en 🏪 Tienda si quieres llevar sobres.", o(), 22) end
 		for _, c in ipairs(v.cajas) do
 			local fc = E.fila(cuerpo, 58, 22, c.llevo > 0 and C.filaVerde or nil); fc.LayoutOrder = o()
@@ -112,7 +117,9 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 				b.Activated:Connect(function() local r = pedir("gradeada", x.i); if r and r.vista then pintar(r.vista) end end)
 			end
 		end
-		texto(cuerpo, "🃏 Cartas sueltas (toca para llevar una copia; otra vez para quitarla)", o(), 24, "titulo")
+		local carp = math.ceil((v.nSueltas or 0) / (v.porCarpeta or 10))
+		texto(cuerpo, string.format("🃏 Cartas sueltas · llevas %d en %d carpeta%s (toca para llevar una copia; otra vez para quitarla)", v.nSueltas or 0, carp, carp == 1 and "" or "s"), o(), 24, "titulo")
+		if (v.totalSueltas or 0) > #v.sueltas then texto(cuerpo, string.format("Se muestran tus %d cartas más valiosas de %d.", #v.sueltas, v.totalSueltas), o()) end
 		if #v.sueltas == 0 then texto(cuerpo, "Abre sobres para tener cartas que llevar.", o()) end
 		if #v.sueltas > 0 then
 			local g = rejilla(cuerpo, 130, o(), UDim2.new(0, 78, 0, 132))
@@ -152,15 +159,23 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	local bPide = E.boton(vTr.cuerpo, "Pedir", C.azul, UDim2.new(0, 190, 0, 54), UDim2.new(0, 252, 1, -134), 23)
 	local bNo = E.boton(vTr.cuerpo, "No vender", C.rojo, UDim2.new(0, 150, 0, 54), UDim2.new(1, -168, 1, -134), 23)
 	local trAbierto = false
+	local function botonesTrato(si) for _, b in ipairs({ bAcepta, bMenos, bMas, bPide, bNo }) do b.Visible = si end; lPrecio.Visible = si end
 	local function pintarTrato(t)
 		trAbierto = true
+		botonesTrato(true)
 		vaciar(trArte)
 		if t.clave then
 			carta(trArte, t.clave, 160, 224, 24)
 		else
 			local s = Sobres.datos.sobres[t.pack]
 			local f = Instance.new("Frame"); f.Size = UDim2.new(0, 150, 0, 210); f.BackgroundColor3 = Color3.fromHex((string.gsub(s.color, "#", ""))); f.ZIndex = 24; f.Parent = trArte; E.redondo(f, 16)
-			E.texto(f, { Size = UDim2.new(1, -16, 0.5, 0), Position = UDim2.new(0, 8, 0.25, 0), Text = "📦\n" .. s.corto .. "\n×" .. t.n, ZIndex = 25 }, "hud")
+			E.texto(f, { Size = UDim2.new(1, -16, 0.5, 0), Position = UDim2.new(0, 8, 0.25, 0), Text = "📦\n" .. s.corto, ZIndex = 25 }, "hud")
+			if ArteSobres[t.pack] then
+				f.BackgroundTransparency = 1
+				local im = Instance.new("ImageLabel"); im.Size = UDim2.fromScale(1, 1); im.BackgroundTransparency = 1; im.ScaleType = Enum.ScaleType.Fit; im.Image = ArteSobres[t.pack]; im.ZIndex = 26; im.Parent = f
+			end
+			local n = Instance.new("TextLabel"); n.Size = UDim2.new(0, 54, 0, 32); n.Position = UDim2.new(1, -50, 1, -30); n.BackgroundColor3 = C.oro or Color3.fromRGB(255, 210, 61); n.TextColor3 = Color3.fromRGB(27, 21, 56)
+			n.Font = Enum.Font.FredokaOne; n.TextScaled = true; n.Text = "×" .. t.n; n.ZIndex = 27; n.Parent = f; E.redondo(n, 10)
 		end
 		trNombre.Text = t.nombre
 		trInfo.Text = string.format("🏪 En tu tienda vale ~$%s\n🎪 En este show suelen pagar $%s–$%s", fmt(t.tienda), fmt(t.lo), fmt(t.hi))
@@ -174,7 +189,15 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		local r = pedir("venta", a)
 		if not r then return end
 		if r.trato then pintarTrato(r.trato) end
-		if r.cerrado then trAbierto = false; vTr.cerrar() end
+		if r.cerrado then
+			trAbierto = false
+			if r.final then -- deja ver la respuesta del visitante antes de cerrar
+				trMsg.Text = r.final; botonesTrato(false)
+				task.delay(1.8, function() if not trAbierto then vTr.cerrar() end end)
+			else
+				vTr.cerrar()
+			end
+		end
 	end
 	bAcepta.Activated:Connect(function() venta("acepta") end)
 	bPide.Activated:Connect(function() venta("pide") end)
@@ -195,7 +218,6 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	local bOMas = E.boton(vPu.cuerpo, "+", C.verde, UDim2.new(0, 50, 0, 46), UDim2.new(0, 508, 1, -140), 23)
 	local bOfrece = E.boton(vPu.cuerpo, "Ofrecer", C.azul, UDim2.new(0, 190, 0, 54), UDim2.new(0, 566, 1, -144), 23)
 	local puActual, sel, oferta
-	local function paso(v) return v < 10 and 0.5 or v < 50 and 1 or v < 200 and 5 or 10 end
 	local function pintarPuesto(pu, msg)
 		puActual = pu
 		vPu.titulo.Text = "🛒 " .. pu.nombre
@@ -222,7 +244,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 			carta(puArte, it.clave, 150, 210, 24)
 			puInfo.Text = string.format("%s\n📊 Vale $%s\n%s", it.rareza, fmt(it.valor), it.tengo > 0 and ("✅ Ya la tienes (" .. it.tengo .. ")") or "⭐ ¡Te falta para tu álbum!")
 			puMsg.Text = msg or (it.enojado and ("«Ya no te rebajo nada. Si la quieres, son $" .. fmt(it.pide) .. "»") or ("«Esa te la dejo en $" .. fmt(it.pide) .. "»"))
-			oferta = math.min(it.pide, oferta or it.pide)
+			oferta = math.min(it.pide, oferta or bajar(it.pide))
 			bCompra.Visible = not it.vendido; E.pintarBoton(bCompra, C.verde, "Comprar $" .. fmt(it.pide))
 			local regatea = not it.vendido and not it.enojado
 			for _, b in ipairs({ bOMenos, bOMas, bOfrece }) do b.Visible = regatea end
@@ -238,11 +260,72 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	end
 	bCompra.Activated:Connect(function() comprar("compra") end)
 	bOfrece.Activated:Connect(function() comprar("ofrece") end)
-	bOMenos.Activated:Connect(function() if oferta then oferta = math.max(0.5, oferta - paso(oferta)); lOferta.Text = "$" .. fmt(oferta); E.pintarBoton(bOfrece, C.azul, "Ofrecer $" .. fmt(oferta)) end end)
+	bOMenos.Activated:Connect(function() if oferta then oferta = bajar(oferta); lOferta.Text = "$" .. fmt(oferta); E.pintarBoton(bOfrece, C.azul, "Ofrecer $" .. fmt(oferta)) end end)
 	bOMas.Activated:Connect(function()
 		local it = puActual and sel and puActual.items[sel]
-		if oferta and it then oferta = math.min(it.pide, oferta + paso(oferta)); lOferta.Text = "$" .. fmt(oferta); E.pintarBoton(bOfrece, C.azul, "Ofrecer $" .. fmt(oferta)) end
+		if oferta and it then oferta = math.min(it.pide, subir(oferta)); lOferta.Text = "$" .. fmt(oferta); E.pintarBoton(bOfrece, C.azul, "Ofrecer $" .. fmt(oferta)) end
 	end)
+
+	-- ===================== Torneo del show: cuadro de 8 =====================
+	local vTo = E.ventana(gui, "🏆 Torneo del show", "duelo", 860, 560, C.morado)
+	local toCuerpo = Instance.new("Frame"); toCuerpo.Size = UDim2.new(1, -28, 1, -56); toCuerpo.Position = UDim2.new(0, 14, 0, 44); toCuerpo.BackgroundTransparency = 1; toCuerpo.ZIndex = 22; toCuerpo.Parent = vTo.cuerpo
+	local function pintarTorneo(v)
+		vaciar(toCuerpo)
+		-- Cuadro: 4 columnas (cuartos, semis, final, campeón)
+		local cols = { "Cuartos", "Semifinal", "Final", "Campeón" }
+		local CW, CH = 118, 30
+		local rondas = v.rondas or { { 1, 2, 3, 4, 5, 6, 7, 8 } }
+		local jug = v.jug or { "Tú", "?", "?", "?", "?", "?", "?", "?" }
+		for c = 1, 4 do
+			local x = (c - 1) * (CW + 16)
+			E.texto(toCuerpo, { Size = UDim2.new(0, CW, 0, 20), Position = UDim2.new(0, x, 0, 0), Text = cols[c], TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+			local n = 8 / 2 ^ (c - 1)
+			local lista = rondas[c]
+			local alto = 330
+			for k = 1, n do
+				local y = 26 + (k - 0.5) * (alto / n) - CH / 2
+				local id = lista and lista[k]
+				local esTu = id == 1
+				local perdio = id and rondas[c + 1] and not table.find(rondas[c + 1], id)
+				local f = Instance.new("Frame"); f.Size = UDim2.new(0, CW, 0, CH); f.Position = UDim2.new(0, x, 0, y); f.ZIndex = 23; f.Parent = toCuerpo; E.redondo(f, 8)
+				f.BackgroundColor3 = (c == 4 and id) and C.oro or esTu and (perdio and C.rojo or C.verde) or (perdio and C.gris or C.fila)
+				E.texto(f, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.new(0, 5, 0, 3), Text = id and ((c == 4 and "🏆 " or "") .. jug[id]) or "—", TextColor3 = (esTu or (c == 4 and id)) and Color3.new(1, 1, 1) or C.tinta, ZIndex = 24, TextXAlignment = Enum.TextXAlignment.Left }, "cuerpo")
+				if c < 4 then -- línea hacia la siguiente ronda
+					local l = Instance.new("Frame"); l.Size = UDim2.new(0, 16, 0, 2); l.Position = UDim2.new(0, x + CW, 0, y + CH / 2); l.BackgroundColor3 = C.gris; l.BorderSizePixel = 0; l.ZIndex = 22; l.Parent = toCuerpo
+				end
+			end
+		end
+		-- Premio, inscripción y botón
+		local px = 4 * (CW + 16)
+		local pr = v.premio
+		local tarj = Instance.new("Frame"); tarj.Size = UDim2.new(1, -px, 0, 360); tarj.Position = UDim2.new(0, px, 0, 0); tarj.BackgroundColor3 = C.fila; tarj.ZIndex = 22; tarj.Parent = toCuerpo; E.redondo(tarj, 14)
+		E.texto(tarj, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 8), Text = "🎁 Premio del campeón", ZIndex = 23 }, "titulo")
+		local img = carta(tarj, pr.clave, 96, 134, 24); img.Position = UDim2.new(0, 10, 0, 40)
+		local et = Instance.new("TextLabel"); et.Size = UDim2.new(0, 96, 0, 22); et.Position = UDim2.new(0, 10, 0, 176); et.BackgroundColor3 = Color3.fromRGB(176, 108, 255); et.TextColor3 = Color3.new(1, 1, 1)
+		et.Font = Enum.Font.FredokaOne; et.TextScaled = true; et.Text = "🏅 " .. pr.nota .. "/10"; et.ZIndex = 25; et.Parent = tarj; E.redondo(et, 6)
+		E.texto(tarj, { Size = UDim2.new(1, -124, 0, 150), Position = UDim2.new(0, 116, 0, 40), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23, TextColor3 = C.tinta2,
+			Text = string.format("%s gradeada %d/10 (vale ~$%s)\n+ $%d en efectivo\n\n🥈 Subcampeón: $%d + sobre Origen\n\nTotal del premio: ~$%s", pr.nombre, pr.nota, fmt(pr.valor), pr.dinero, pr.segundo, fmt(pr.total)) }, "cuerpo")
+		local estadoTxt, color
+		if not v.inscrito then estadoTxt = string.format("Inscripción: $%d · 8 jugadores · 3 rondas", v.cuota); color = C.tinta
+		elseif v.estado == "jugando" then estadoTxt = "Te toca: " .. v.rondasNombres[v.ronda]; color = C.verdeSombra
+		elseif v.estado == "campeon" then estadoTxt = "🏆 ¡CAMPEÓN DEL TORNEO! El premio va a tu vitrina"; color = C.verdeSombra
+		elseif v.estado == "subcampeon" then estadoTxt = "🥈 Subcampeón: perdiste la final"; color = C.naranjaSombra
+		else estadoTxt = "❌ Quedaste eliminado. Así terminó el torneo."; color = C.rojoSombra end
+		E.texto(tarj, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.new(0, 8, 0, 208), Text = estadoTxt, TextWrapped = true, TextColor3 = color, ZIndex = 23 }, "titulo")
+		if not v.inscrito and not v.terminado then
+			local b = E.boton(tarj, "Inscribirme $" .. v.cuota, C.verde, UDim2.new(1, -20, 0, 54), UDim2.new(0, 10, 1, -66), 23)
+			b.Activated:Connect(function() local r = pedir("torneoInscribir"); if r and r.torneo then pintarTorneo(r.torneo) end end)
+		elseif v.estado == "jugando" then
+			local b = E.boton(tarj, "⚔️ Jugar " .. v.rondasNombres[v.ronda], C.naranja, UDim2.new(1, -20, 0, 54), UDim2.new(0, 10, 1, -66), 23)
+			b.Activated:Connect(function() local r = pedir("torneoJugar"); if r and r.ok then vTo.cerrar() end end)
+		end
+		-- Tus cartas
+		E.texto(toCuerpo, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 368), Text = "🃏 Juegas con tus 5 cartas más fuertes (o el mazo que armaste en 🏘️ La calle):", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+		for i, k in ipairs(v.mazo or {}) do
+			local c = carta(toCuerpo, k, 76, 106, 24); c.Position = UDim2.new(0, (i - 1) * 86, 0, 394)
+		end
+		if not vTo.visible() then vTo.abrir() end
+	end
 
 	-- ===================== Resumen al terminar =====================
 	local vFin = E.ventana(gui, "Card Show", "cardshow", 520, 500, C.naranja)
@@ -255,7 +338,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	end
 	local function pintarFin(r)
 		contB.Visible = false
-		trAbierto = false; vTr.cerrar(); vPu.cerrar()
+		trAbierto = false; vTr.cerrar(); vPu.cerrar(); vTo.cerrar()
 		vFin.titulo.Text = "🎪 " .. r.nombre
 		vaciar(finLista)
 		fila("Ventas en tu stand", tostring(r.ventas), nil, 1)
@@ -269,7 +352,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		if r.ciudades then texto(finLista, "¡Con tu reputación ya te invitan a shows en otras ciudades!", 9, 24, "titulo", C.verdeSombra) end
 		vFin.abrir()
 	end
-	bVolver.Activated:Connect(function() local r = pedir("volver"); if r then vFin.cerrar(); ui.aviso("🏪 De regreso en tu tienda: ya es un día nuevo", "bien") end end)
+	bVolver.Activated:Connect(function() local r = pedir("volver"); if r then contB.Visible = false; vFin.cerrar(); ui.aviso("🏪 De regreso en tu tienda: ya es un día nuevo", "bien") end end)
 	vFin.alCerrar = function() task.defer(function() if not vFin.visible() then pedir("volver") end end) end
 
 	-- ===================== Eventos del servidor =====================
@@ -286,10 +369,12 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 			sel = nil; oferta = nil
 			local r = pedir("puesto", a)
 			if r and r.puesto then pintarPuesto(r.puesto) end
-		elseif que == "torneo" then
-			pedir("torneo")
+		elseif que == "torneo" or que == "torneoAct" then
+			pintarTorneo(a)
 		elseif que == "fin" then
 			pintarFin(a)
+		elseif que == "salir" then
+			contB.Visible = false; trAbierto = false; vTr.cerrar(); vPu.cerrar(); vTo.cerrar()
 		end
 	end)
 

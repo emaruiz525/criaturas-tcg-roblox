@@ -65,7 +65,7 @@ local function resumen(p, j)
 	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, xpNec = Progreso.xpNecesaria(p.nivel), unicas = unicas, total = total,
 		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
 		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = p.sobresRegalo, coleccion0 = p.coleccion0,
-		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = p.empleado == true,
+		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = next(p.empleados or {}) ~= nil,
 		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil }
 end
 
@@ -285,7 +285,8 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 	elseif accion == "comprarDecor" then
 		res.ok, res.error = t:comprarDecor(a)
 	elseif accion == "empleado" then
-		res.ok, res.error = t:contratar(a == true)
+		if type(a) == "table" then res.ok, res.error = t:contratar(tostring(a.id), a.si == true)
+		else res.ok, res.error = t:contratar("tono", a == true) end
 	elseif accion == "exclusivo" then
 		res.ok, res.error = t:comprarExclusivo()
 	end
@@ -305,7 +306,8 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 	res.decor = {}
 	for _, d in ipairs(Progreso.DECOR) do table.insert(res.decor, { id = d.id, nombre = d.nombre, desc = d.desc, costo = d.costo, nivel = d.nivel, amb = d.amb, tiene = table.find(p.decor, d.id) ~= nil }) end
 	res.ambiente = Progreso.ambiente(p)
-	res.empleado = p.empleado == true
+	res.empleados = {}
+	for _, e in ipairs(Progreso.EMPLEADOS) do table.insert(res.empleados, { id = e.id, nombre = e.nombre, genero = e.genero, nivel = e.nivel, sueldo = e.sueldo, txt = e.txt, tiene = p.empleados[e.id] == true }) end
 	res.exclusivo = Progreso.exclusivoHoy(p)
 	res.perfil = resumen(p, j)
 	if res.ok == false and not res.error then res.error = "No se pudo" end
