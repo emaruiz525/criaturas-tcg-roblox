@@ -55,7 +55,7 @@ h2{font-size:24px;margin:0 0 12px}h3{margin:18px 0 8px;font-size:17px}
 .listo{border-radius:10px;padding:8px 12px;margin-top:8px;background:#3ddc9714;font-size:13px}
 /* gantt */
 .gantt{overflow-x:auto;border:1px solid var(--ln);border-radius:14px;background:var(--card)}
-.g-grid{display:grid;grid-template-columns:220px repeat(14,minmax(46px,1fr));min-width:880px}
+.g-grid{display:grid;grid-template-columns:220px repeat(28,minmax(30px,1fr));min-width:1100px}.g-h.fin{background:rgba(255,255,255,.07)}.g-c.lun{border-left:2px solid rgba(255,255,255,.25)}
 .g-h{font-size:11px;color:var(--mu);padding:8px 4px;border-bottom:1px solid var(--ln);text-align:center}
 .g-h.l{text-align:left;padding-left:12px;color:var(--or);font-weight:800}
 .g-n{padding:8px 12px;font-size:13px;border-bottom:1px solid #ffffff0a}
@@ -127,7 +127,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
     <tr><td><b>Roblox Studio</b></td><td>Solo cuando haga falta revisar algo a fondo, desde un chat nuevo en la app de Claude (con MCP)</td><td>Investigar fallas difíciles.</td></tr>
   </table>
   <div class="regla"><b>Importante:</b> mientras pruebas, ten <b>Roblox Studio cerrado</b>. Con la Creación en equipo prendida, Studio deja la partida apartada y Roblox no me deja publicar la versión nueva.</div>
-  <div class="regla"><b>Testers:</b> el juego es privado. Para que Emmanuel o tus amigos lo prueben (desde la entrega 5), se invitan en <i>Publicar → Gestionar audiencia → Invitar evaluadores</i>.</div>
+  <div class="regla"><b>Testers:</b> el juego es privado. Para que JL o tus amigos lo prueben: en Roblox Studio, <i>Archivo → Invitar a evaluadores anticipados</i> (en inglés, <i>File → Invite early testers</i>), y elige a la persona de tu lista de amigos de Roblox (hasta 10). Para jugar juntos, entra tú primero y que el otro entre con el botón <b>Unirse</b> de tu perfil, o invítalo desde el menú de Roblox dentro del juego.</div>
 </section>
 
 <section id="entregas">
@@ -138,7 +138,8 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 
 <section id="gantt">
   <h2>📅 Calendario</h2>
-  <p class="sub">Semanas a partir del lunes 8 de diciembre de 2026.</p>
+  <p class="sub">Por días, con las fechas reales. Arrancamos el 7 de diciembre de 2026.</p>
+  <div class="regla"><b>Plan original:</b> lanzamiento 16+ el 23 de febrero y todas las edades a inicios de marzo. <b>Tiempo real:</b> vamos mucho más rápido; estimamos el lanzamiento 16+ hacia el 18 de diciembre y todas las edades a inicios de enero.</div>
   <div class="leg"><span><i style="background:var(--vd)"></i>Hecha</span><span><i style="background:var(--or)"></i>En curso</span><span><i style="background:var(--az)"></i>Por hacer</span><span><i style="background:var(--or);transform:rotate(45deg);width:10px;height:10px"></i>Hito</span><span><i style="background:var(--rj);width:3px"></i>Hoy</span></div>
   <div class="gantt"><div class="g-grid" id="g"></div></div>
 </section>
@@ -222,18 +223,18 @@ const E=[
  inc:['Leyendas de Hoshizora (anime), Liga Estelar (fútbol) y Liga Aro de Oro (básquetbol): 75 cartas cada una, todos los personajes y equipos inventados','Rarezas nuevas: Ilustración especial (≈1 de cada 12 sobres, estilo propio por colección), Neón (≈1 de 25) y Antigua (≈1 de 40)','Arte nuevo para todos los sobres (Origen, Premium, Navidad y los 3 nuevos) en la apertura, la ventana de Sobres, los pedidos y los estantes','Al empezar eliges tu colección y te regalan 2 sobres; las otras dos se desbloquean en los niveles 4 y 6','Álbum con un botón que pasa por Set Origen, Navidad, Anime, Fútbol y Básquetbol','Las cartas nuevas sirven en duelos, gradeo, mesa y Card Shows','Después: fútbol americano, también con equipos inventados'],
  pr:['El arte de los 3 sobres nuevos se ve en la ventana de Sobres y al abrirlos (después de dar sus permisos)','Elegir una colección y recibir 2 sobres de regalo','Abrir un sobre de tu colección: solo salen cartas de esa colección','Ver las cartas nuevas en el álbum con el botón de colecciones','Pedir una caja del sobre nuevo en Tienda → Pedido y venderla en un estante','Subir al nivel 4 y que se desbloquee la segunda colección; al 6, la tercera','Gradear o poner en la mesa una carta nueva','Usar cartas nuevas en un duelo de práctica'],
  listo:'Lista cuando las tres colecciones se pueden abrir, coleccionar y usar en el juego.'},
-{n:'8',t:'Pagos e idiomas',f:'9–15 feb',e:'sig',
+{n:'8',t:'Pagos e idiomas',f:'14–16 dic (estimado)',e:'sig',
  inc:['Pases y productos con Robux: VIP, estantes extra, empleado, decoraciones','Probabilidades visibles en cada sobre','Español e inglés','Cuestionario de contenido de Roblox'],
  pr:['Comprar un pase en modo de prueba (sin cobro real)','Ver las probabilidades de un sobre','Cambiar Roblox a inglés y revisar los textos'],
  listo:'Lista cuando los pagos funcionan en modo de prueba y todo está traducido.'},
-{n:'9',t:'Lanzamiento 16+',f:'16–23 feb',e:'sig',
+{n:'9',t:'Lanzamiento 16+',f:'17–18 dic (estimado)',e:'sig',
  inc:['Juego abierto al público mayor de 16','Ícono, miniaturas y descripción','Ajustes de balance con datos reales'],
  pr:['Buscar el juego en Roblox y entrar como cualquier jugador','Revisar el panel de análisis del Creator Hub'],
- listo:'Lista cuando el juego está público. ◆ Hito: lanzamiento 16+ (23 feb).'},
-{n:'10',t:'Abrir a todas las edades',f:'23 feb – ~9 mar',e:'sig',
+ listo:'Lista cuando el juego está público. ◆ Hito: lanzamiento 16+ (estimado 18 dic; el plan original decía 23 feb).'},
+{n:'10',t:'Abrir a todas las edades',f:'18 dic – ~2 ene (estimado)',e:'sig',
  inc:['Juntar 100 jugadas de jugadores reales en 60 días','Pagar la cuota reembolsable de 1,000 Robux','Pasar la evaluación de Roblox'],
  pr:['Invitar a jugar a tu comunidad','Revisar el avance en Publicar → Gestionar audiencia'],
- listo:'Lista cuando Roblox lo abre a todas las edades. ◆ Hito estimado: inicios de marzo.'},
+ listo:'Lista cuando Roblox lo abre a todas las edades. ◆ Hito estimado: inicios de enero (depende de juntar 100 jugadas y de la evaluación de Roblox; el plan original decía inicios de marzo).'},
 ];
 const K='roadmap_roblox_pruebas';let P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 for(let i=0;i<E.length;i++)for(const j of (E[i].ok||[]))if(P[i+'_'+j]===undefined)P[i+'_'+j]=true;
@@ -265,14 +266,16 @@ function pinta(){
  document.getElementById('pb').style.width=(h/E.length*100)+'%';const act=E.filter(x=>x.e==='ahora').map(x=>x.n).join(' y ');document.getElementById('pt').textContent=`Preparación lista · ${E.slice(1).filter(x=>x.e==='hecha').length} de ${E.length-1} entregas terminadas · entregas ${act} en prueba`;
 }
 pinta();
-// gantt [nombre, inicio semana (decimal), duración semanas, estado]
+// gantt por días [nombre, día de inicio (1 = 7 dic), duración en días, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
-const T=[['Preparación',1,0.4,'hecha'],['1 · Sobres y guardado',1.2,0.3,'hecha'],['2 · Arte y apertura',1.3,0.3,'hecha'],['3 · La tienda',1.4,0.3,'hecha'],['4 · Álbum y gradeo',1.6,0.4,'hecha'],['3.5 · Tienda como la web',1.2,0.4,'hecha'],['4.8 · Pulido visual',1.5,0.3,'hecha'],['4.5 · Botones y menús',1.4,0.3,'hecha'],['4.6 · Tienda que parece tienda',1.5,0.2,'hecha'],['4.7 · Abrir frente a la multitud',1.5,0.2,'hecha'],['5 · Progreso',1.5,0.5,'hecha'],['◆ Versión jugable privada',1.6,0,'hito'],['6 · Multijugador',1.5,0.4,'ahora'],['7 · Card Shows y temporadas',1.5,0.4,'ahora'],['7.5 · Colecciones nuevas',1.6,0.6,'ahora'],['8 · Pagos e idiomas',10,1,'sig'],['9 · Lanzamiento 16+',10,2,'sig'],['◆ Público 16+',12,0,'hito'],['10 · Todas las edades',12,3,'sig'],['◆ Todas las edades',14.6,0,'hito']];
-const g=document.getElementById('g');const ini=new Date(2026,11,8);const HOY=1+(new Date(2026,11,10)-ini)/(7*864e5);
-let s='<div class="g-h l">Entrega</div>';for(let w=0;w<14;w++){const d=new Date(ini.getTime()+w*7*864e5);s+=`<div class="g-h">S${w+1}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
-for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=14;w++){let c='';
- if(Math.floor(a)===w){const off=(a-w)*100;if(e==='hito')c=`<span class="hito" style="left:calc(${off}% + 4px)"></span>`;else c=`<span class="bar" style="left:calc(${off}% + 3px);width:calc(${Math.min(d,15-a)*100}% - 6px);background:${C[e]}">${d>=1?d+' sem':''}</span>`}
- if(w===Math.floor(HOY))c+=`<span class="hoy" style="left:${(HOY-w)*100}%"></span>`;s+=`<div class="g-c">${c}</div>`}}
+const DIAS=28;
+const T=[['Preparación',1,2,'hecha'],['1 · Sobres y guardado',3,1,'hecha'],['2 · Arte y apertura',3,1,'hecha'],['3 · La tienda',3,1,'hecha'],['3.5 · Tienda como la web',4,1,'hecha'],['4 · Álbum y gradeo',4,1,'hecha'],['4.5 · Botones y menús',4,1,'hecha'],['4.6 · Tienda que parece tienda',4,1,'hecha'],['4.7 · Abrir frente a la multitud',4,1,'hecha'],['4.8 · Pulido visual',4,1,'hecha'],['5 · Progreso',4,1,'hecha'],['◆ Versión jugable privada',4.9,0,'hito'],['6 · Multijugador',4,3,'ahora'],['7 · Card Shows y temporadas',4,3,'ahora'],['7.5 · Colecciones nuevas',4,3,'ahora'],['8 · Pagos e idiomas',8,3,'sig'],['9 · Lanzamiento 16+',11,2,'sig'],['◆ Público 16+',12.9,0,'hito'],['10 · Todas las edades',13,15,'sig'],['◆ Todas las edades',27.9,0,'hito']];
+const g=document.getElementById('g');const ini=new Date(2026,11,7);const HOY=1+(Date.now()-ini.getTime())/864e5;
+const DS=['D','L','M','M','J','V','S'];
+let s='<div class="g-h l">Entrega</div>';for(let k=0;k<DIAS;k++){const d=new Date(ini.getTime()+k*864e5);const fin=d.getDay()===0||d.getDay()===6;s+=`<div class="g-h${fin?' fin':''}">${DS[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}</div>`}
+for(const [n,a,d,e] of T){s+=`<div class="g-n">${n}</div>`;for(let w=1;w<=DIAS;w++){let c='';
+ if(Math.floor(a)===w){const off=(a-w)*100;if(e==='hito')c=`<span class="hito" style="left:calc(${off}% + 2px)"></span>`;else c=`<span class="bar" style="left:calc(${off}% + 2px);width:calc(${Math.min(d,DIAS+1-a)*100}% - 4px);background:${C[e]}">${d>=3?d+' días':''}</span>`}
+ if(w===Math.floor(HOY))c+=`<span class="hoy" style="left:${(HOY-w)*100}%"></span>`;const lun=new Date(ini.getTime()+(w-1)*864e5).getDay()===1;s+=`<div class="g-c${lun?' lun':''}">${c}</div>`}}
 g.innerHTML=s;
 const links=[...document.querySelectorAll('aside a')];const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'});document.querySelectorAll('section').forEach(x=>obs.observe(x));
 </script>
