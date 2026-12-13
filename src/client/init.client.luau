@@ -11,6 +11,20 @@ local Sobres = require(Compartido:WaitForChild("Sobres"))
 local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Remotos = ReplicatedStorage:WaitForChild("Remotos")
+-- Avisar al servidor cuando ya se ve el piso de mi tienda (hasta entonces me tiene congelado para no caerme)
+task.spawn(function()
+	local inicio = os.clock()
+	while os.clock() - inicio < 30 do
+		for _, m in ipairs(workspace:GetChildren()) do
+			if m:IsA("Model") and m:GetAttribute("Dueno") == Players.LocalPlayer.UserId and m:FindFirstChild("Piso") then
+				task.wait(0.3)
+				Remotos:WaitForChild("TiendaVisible"):FireServer()
+				return
+			end
+		end
+		task.wait(0.25)
+	end
+end)
 local Musica = require(script:WaitForChild("Musica"))
 
 local TOTAL_SET = 206

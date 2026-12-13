@@ -27,7 +27,11 @@ end
 
 function Perfiles.cargar(jugador: Player)
 	local clave = "j_" .. jugador.UserId
-	local ok, datos = conReintentos(function()
+	-- Al cambiar de servidor, el servidor anterior tarda unos segundos en soltar la partida. Antes se sacaba
+	-- al jugador al instante («No pudimos cargar tu partida»); ahora se espera hasta ~60 s a que la suelte.
+	local ok, datos
+	for espera = 1, 12 do
+		ok, datos = conReintentos(function()
 		return store:UpdateAsync(clave, function(viejo)
 			viejo = viejo or nuevo()
 			local s = viejo._sesion
@@ -37,7 +41,12 @@ function Perfiles.cargar(jugador: Player)
 			viejo._sesion = { job = game.JobId, t = os.time() }
 			return viejo
 		end)
-	end)
+		end)
+		local tomada = ok and datos and not (datos._sesion and datos._sesion.job ~= game.JobId)
+		if tomada or not jugador.Parent then break end
+		task.wait(5)
+	end
+	if not jugador.Parent then return nil end
 	if not ok or not datos or (datos._sesion and datos._sesion.job ~= game.JobId) then
 		jugador:Kick("No pudimos cargar tu partida. Vuelve a entrar en un minuto.")
 		return nil

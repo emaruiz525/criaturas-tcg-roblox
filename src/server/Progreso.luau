@@ -37,6 +37,7 @@ P.MISIONES = {
 	{ id = "duelos", txt = "Gana {n} duelos (práctica, torneo o contra otros)", key = "duelosGanados", meta = function() return 3 end, min = 2 },
 	{ id = "reciclar", txt = "Recicla {n} cajas vacías", key = "cajasTiradas", meta = function(l) return 6 + math.floor(l / 2) end },
 }
+local MISION = {}; for _, m in ipairs(P.MISIONES) do MISION[m.id] = m end -- se borró por error en 85ebdc4 y rompía «ver»
 function P.premioMision(l) return { dinero = 40 + 12 * l, xp = 25 + 8 * l } end -- más premio porque piden más juego
 
 -- ===== Recompensas diarias (web: RACHA; se repite cada 7 días) =====

@@ -43,6 +43,28 @@ paso("el lote ocupado no recibe «local disponible» y los demás sí", function
 	assert(mundo:FindFirstChild("LocalDisponible1") == nil, "el «local disponible» tapó la tienda del lote 1")
 	assert(mundo:FindFirstChild("LocalDisponible2") ~= nil, "falta el «local disponible» del lote 2")
 end)
+-- Nada sólido del mundo puede quedar dentro de una tienda (donde caminan el jugador y los empleados)
+local function dentroDeTienda(t)
+	local o = t.o
+	local x0, x1, z0, z1 = o.X - 23, o.X + 23, o.Z - 21, o.Z + 17
+	local malas = {}
+	for _, d in ipairs(R.workspace:GetDescendants()) do
+		if (d.ClassName == "Part" or d.ClassName == "Seat") and d.CanCollide ~= false and d:IsDescendantOf(R.workspace:FindFirstChild("Mundo")) then
+			local p, s = d.Position, d.Size
+			local ax0, ax1 = p.X - s.X / 2, p.X + s.X / 2
+			local ay0, ay1 = p.Y - s.Y / 2, p.Y + s.Y / 2
+			local az0, az1 = p.Z - s.Z / 2, p.Z + s.Z / 2
+			if ax1 > x0 and ax0 < x1 and az1 > z0 and az0 < z1 and ay1 > 1.6 and ay0 < 5 then
+				table.insert(malas, d.Name .. " de " .. tostring(d.Parent and d.Parent.Name) .. " en " .. tostring(p))
+			end
+		end
+	end
+	return malas
+end
+paso("nada sólido de la ciudad dentro de la tienda del jugador", function()
+	local m = dentroDeTienda(tNuevo)
+	assert(#m == 0, #m .. " piezas: " .. table.concat(m, " | ", 1, math.min(#m, 8)))
+end)
 paso("ningún edificio encima del SpawnLocation (versión 38)", function()
 	for _, d in ipairs(R.workspace:GetDescendants()) do
 		if d.ClassName == "Part" and d.Name == "Cuerpo" and d.Parent and d.Parent.Name == "Torre" then
@@ -81,4 +103,15 @@ end)
 
 paso("salir un jugador y que vuelva el «local disponible»", function() tNuevo:destruir() end)
 
+paso("misiones: textos y avance de todas (versión 37 rompió «ver» con «grade»)", function()
+	local Progreso = require("./Progreso")
+	local p = tAvanzado.perfil
+	for _, m in ipairs(Progreso.MISIONES) do
+		assert(type(Progreso.textoMision({ id = m.id, meta = 3 })) == "string", "texto de " .. m.id)
+	end
+	p.misiones = nil
+	Progreso.revisarMisiones(p)
+	for _, m in ipairs(p.misiones.lista) do Progreso.sumar(p, Progreso.MISIONES[1].key, 1, function() end) end
+	if Progreso.vistaResenas then Progreso.vistaResenas(p) end
+end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

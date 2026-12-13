@@ -62,13 +62,45 @@ def preparar():
                 open(os.path.join(destino, a), "w", encoding="utf-8").write(cabecera(prof) + t)
     shutil.copy(os.path.join(RAIZ, "pruebas/simulador/escenario.luau"), os.path.join(SIM, "server", "_escenario.luau"))
 
+ROBLOX_GLOBALES = set("""Enum Instance task CFrame UDim UDim2 game script TweenInfo workspace NumberSequenceKeypoint warn
+NumberSequence ColorSequence Random ColorSequenceKeypoint NumberRange Vector3 Vector2 Color3 typeof tick time wait delay spawn
+utf8 Rect BrickColor PhysicalProperties Font RaycastParams OverlapParams Region3 Ray elapsedTime DateTime shared buffer
+Faces Axes settings UserSettings version Content SharedTable""".split())
+
+def globales_desconocidas():
+    """Variables que no existen (ni locales ni de Roblox). Así se coló MISION en la versión 37 y rompió «ver»."""
+    tmp = "/tmp/sim_globales"
+    if os.path.exists(tmp): shutil.rmtree(tmp)
+    os.makedirs(tmp)
+    for d, _, archivos in os.walk(os.path.join(RAIZ, "src")):
+        for a in archivos:
+            if a.endswith(".luau"):
+                t = open(os.path.join(d, a), encoding="utf-8").read()
+                t = re.sub(r"^--!\w+\s*\n", "", t)
+                nombre = os.path.relpath(os.path.join(d, a), RAIZ).replace(os.sep, "__")
+                open(os.path.join(tmp, nombre), "w", encoding="utf-8").write(t)
+    analiza = os.path.expanduser("~/bin/luau-analyze")
+    if not os.path.exists(analiza): analiza = "luau-analyze"
+    r = subprocess.run([analiza] + [os.path.join(tmp, x) for x in sorted(os.listdir(tmp))], capture_output=True, text=True)
+    malas = []
+    for linea in (r.stdout + r.stderr).splitlines():
+        m = re.search(r"([^/]+\.luau)\((\d+),\d+\): \w+: Unknown global '(\w+)'", linea)
+        if m and m.group(3) not in ROBLOX_GLOBALES:
+            malas.append("%s línea %s: «%s» no existe" % (m.group(1).replace("__", "/"), m.group(2), m.group(3)))
+    return malas
+
 def main():
+    malas = globales_desconocidas()
+    if malas:
+        print("❌ variables que no existen:\n   " + "\n   ".join(malas))
+    else:
+        print("✅ ninguna variable sin definir")
     preparar()
     luau = os.path.expanduser("~/bin/luau")
     if not os.path.exists(luau): luau = "luau"
     r = subprocess.run([luau, os.path.join(SIM, "server", "_escenario.luau")], capture_output=True, text=True, timeout=120)
     print(r.stdout[-6000:]); print(r.stderr[-3000:])
-    sys.exit(0 if "TODO BIEN" in r.stdout else 1)
+    sys.exit(0 if "TODO BIEN" in r.stdout and not malas else 1)
 
 if __name__ == "__main__":
     main()

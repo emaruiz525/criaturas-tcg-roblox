@@ -28,6 +28,7 @@ local fPrecio = Instance.new("RemoteFunction"); fPrecio.Name = "Precio"; fPrecio
 local fAbrirTienda = Instance.new("RemoteFunction"); fAbrirTienda.Name = "AbrirTienda"; fAbrirTienda.Parent = remotos
 local eEstado = Instance.new("RemoteEvent"); eEstado.Name = "Estado"; eEstado.Parent = remotos
 local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent = remotos
+local eVisible = Instance.new("RemoteEvent"); eVisible.Name = "TiendaVisible"; eVisible.Parent = remotos -- el celular avisa cuando ya «ve» el piso de su tienda
 local eResumenDia = Instance.new("RemoteEvent"); eResumenDia.Name = "ResumenDia"; eResumenDia.Parent = remotos
 local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "IniciarCobro"; fIniciarCobro.Parent = remotos
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
@@ -121,9 +122,34 @@ local function prepararTienda(j, p)
 		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j), god)
 	end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
+	-- Llevar al jugador a su tienda SIN que se caiga a través del piso. El personaje lo mueve el celular, y si
+	-- el piso de la tienda todavía no le llega (la ciudad son miles de piezas), se cae y queda atorado debajo
+	-- (versión 39: tú y los empleados «entre el piso»). Por eso: se congela el personaje, se lleva a la tienda
+	-- y se suelta hasta que el celular avisa que ya ve el piso (o a los 15 s). Y un vigilante lo regresa si cae.
+	local visto = false
+	local conVisto = eVisible.OnServerEvent:Connect(function(quien) if quien == j then visto = true end end)
+	t.alDestruir = function() conVisto:Disconnect() end
 	local function llevar(char)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
-		if raiz then task.wait(0.2); char:PivotTo(CFrame.new(t.spawn)) end
+		if raiz then
+			raiz.Anchored = true
+			task.wait(0.2)
+			char:PivotTo(CFrame.new(t.spawn))
+			local inicio = os.clock()
+			while not visto and os.clock() - inicio < 15 and raiz.Parent do task.wait(0.25) end
+			task.wait(0.5)
+			if raiz.Parent then char:PivotTo(CFrame.new(t.spawn)); raiz.Anchored = false end
+			-- vigilante: si el personaje queda debajo del piso (todos los pisos están a la altura 0-1), regresa a la tienda
+			task.spawn(function()
+				while raiz.Parent and j.Parent do
+					task.wait(2)
+					if raiz.Parent and raiz.Position.Y < 1.2 and not raiz.Anchored then
+						char:PivotTo(CFrame.new(t.spawn))
+						raiz.AssemblyLinearVelocity = Vector3.zero
+					end
+				end
+			end)
+		end
 		-- Sin saltos: en una tienda no hace falta y así nadie se sube a los muebles (también quita el botón de saltar del celular)
 		local hum = char:FindFirstChildOfClass("Humanoid")
 		if hum then hum.UseJumpPower = false; hum.JumpHeight = 0 end

@@ -85,7 +85,9 @@ local function armar(desc, pos)
 	for _, p in ipairs(npc:GetDescendants()) do
 		if p:IsA("BasePart") then p.CollisionGroup = "Clientes" end
 	end
-	if npc.PrimaryPart then pcall(function() npc.PrimaryPart:SetNetworkOwner(nil) end) end
+	-- El servidor mueve a los clientes y empleados (si los moviera el celular, se caerían cuando su piso aún no le llega)
+	local raizNpc = npc.PrimaryPart or npc:FindFirstChild("HumanoidRootPart")
+	if raizNpc then pcall(function() raizNpc:SetNetworkOwner(nil) end) end
 	animar(hum)
 	return npc, hum
 end

@@ -1583,6 +1583,7 @@ function Tienda:cerrar()
 end
 
 function Tienda:destruir()
+	if self.alDestruir then pcall(self.alDestruir) end
 	self.abierta = false
 	if self.modelo then self.modelo:Destroy() end
 	ocupados[self.lote] = nil
