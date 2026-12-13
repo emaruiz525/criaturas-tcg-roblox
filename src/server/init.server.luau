@@ -81,7 +81,17 @@ local function prepararTienda(j, p)
 	t.abrirMenu = function(cual) eMenu:FireClient(j, cual) end
 	t.alSubir = function(nivel, premio, desbloqueo) eNivel:FireClient(j, nivel, premio, desbloqueo) end
 	Progreso.asegurar(p)
-	if not p.misiones then Progreso.nuevasMisiones(p, p.tienda.dia) end
+	Progreso.revisarMisiones(p) -- misiones del día real
+	-- si sigue conectado a la medianoche, le llegan las misiones nuevas
+	task.spawn(function()
+		while j.Parent do
+			task.wait(math.min(600, Progreso.faltaMedianoche() + 2))
+			if j.Parent and Perfiles.cargados[j] == p and Progreso.revisarMisiones(p) then
+				if t.avisar then t.avisar("🎯 ¡Nuevo día! Ya tienes misiones nuevas en 🎯 Misiones") end
+				t:emitir()
+			end
+		end
+	end)
 	if Progreso.revisarRacha(p) then task.delay(4, function() if j.Parent then eMenu:FireClient(j, "racha") end end) end
 	-- «Tomar uno» del estante: se abre gratis (el sobre ya se pagó con la caja)
 	t.abrirTomado = function(tipo)
@@ -256,6 +266,7 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 	local t = Tienda.de(j)
 	if not p or not t then return nil end
 	Progreso.asegurar(p)
+	Progreso.revisarMisiones(p)
 	local ahora = os.clock()
 	if accion ~= "ver" then
 		if ultimaAccion[j] and ahora - ultimaAccion[j] < 0.3 then return { ok = false, error = "Más despacio" } end
@@ -301,6 +312,7 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 	res.misiones = lista
 	res.premioMision = Progreso.premioMision(p.nivel)
 	res.bono = p.misiones and p.misiones.bono
+	res.faltaMisiones = Progreso.faltaMedianoche()
 	res.racha = { dias = p.racha.dias, cobrado = p.racha.cobrado, premios = Progreso.RACHA }
 	res.logros = Progreso.listaLogros(p, u)
 	res.decor = {}

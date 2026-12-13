@@ -1192,7 +1192,7 @@ function Tienda:abrir()
 	self.avisar("🔓 ¡Abriste la tienda! Día " .. self.perfil.tienda.dia)
 	-- Misiones nuevas cada día y sueldo de Toño (web: nextDay)
 	local pp = self.perfil
-	if not pp.misiones or pp.misiones.dia ~= pp.tienda.dia then Progreso.nuevasMisiones(pp, pp.tienda.dia) end
+	Progreso.revisarMisiones(pp) -- las misiones cambian cada día real, no cada día de la tienda
 	pp.sueldos = pp.sueldos or {}
 	for _, def in ipairs(Progreso.EMPLEADOS) do
 		if pp.empleados[def.id] and pp.sueldos[def.id] ~= pp.tienda.dia then

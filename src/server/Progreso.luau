@@ -124,6 +124,22 @@ function P.darXP(p, n, alSubir)
 	end
 end
 
+-- ===== Días reales (hora de la Ciudad de México): misiones diarias y recompensas diarias =====
+local OFFSET_MX = -6 * 3600
+local function fecha(t) return string.format("%04d-%02d-%02d", t.year, t.month, t.day) end
+function P.hoyReal(segundos) return fecha(os.date("!*t", (segundos or os.time()) + OFFSET_MX)) end
+-- Segundos que faltan para la medianoche (hora de la Ciudad de México): ahí cambian las misiones
+function P.faltaMedianoche()
+	local t = os.time() + OFFSET_MX
+	return 86400 - (t % 86400)
+end
+-- Misiones nuevas cada día real (no cada día de la tienda). Regresa true si las cambió.
+function P.revisarMisiones(p)
+	local hoy = P.hoyReal()
+	if not p.misiones or p.misiones.dia ~= hoy then P.nuevasMisiones(p, hoy); return true end
+	return false
+end
+
 -- ===== Misiones =====
 function P.nuevasMisiones(p, dia)
 	local pool = {}
@@ -175,12 +191,13 @@ function P.cobrarMision(p, i, alSubir, avisar)
 	return true, pr
 end
 
--- ===== Recompensas diarias (días reales, UTC) =====
-local function fecha(t) return string.format("%04d-%02d-%02d", t.year, t.month, t.day) end
+-- ===== Recompensas diarias (días reales, hora de la Ciudad de México) =====
 function P.revisarRacha(p)
 	local ahora = os.time()
-	local hoy, ayer = fecha(os.date("!*t", ahora)), fecha(os.date("!*t", ahora - 86400))
+	local hoy, ayer = P.hoyReal(ahora), P.hoyReal(ahora - 86400)
 	local r = p.racha
+	-- antes se contaba en hora UTC (6 horas adelante): una fecha «de mañana» se toma como hoy para no romper la racha
+	if r.ultimo and r.ultimo > hoy then r.ultimo = hoy end
 	if r.ultimo ~= hoy then
 		r.dias = (r.ultimo == ayer) and (r.dias + 1) or 1
 		r.ultimo = hoy; r.cobrado = false
