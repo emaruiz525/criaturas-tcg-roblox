@@ -11,6 +11,7 @@ local Sobres = require(Compartido:WaitForChild("Sobres"))
 local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Remotos = ReplicatedStorage:WaitForChild("Remotos")
+local Musica = require(script:WaitForChild("Musica"))
 
 local TOTAL_SET = 206
 local ORO = Color3.fromRGB(255, 210, 61)
@@ -102,8 +103,31 @@ local function mostrarAviso(msg) ui.aviso(msg, "error") end
 local globSobres, globMisiones, globLogros, globShow
 local perfilActual
 local abrirElegir, elegirMostrado -- ventana «Elige tu colección» (se crea más abajo)
+local abrirCS -- abre el panel del Card Show (se asigna más abajo)
+local csChip -- etiqueta fija del Card Show (cuántos días faltan)
+local musicaIniciada = false
+local function pintarCardShow(inf, hayTemporada)
+	if not csChip then
+		csChip = Instance.new("TextButton"); csChip.AnchorPoint = Vector2.new(1, 0); csChip.Size = UDim2.new(0, 260, 0, 30)
+		csChip.TextColor3 = Color3.new(1, 1, 1); csChip.Font = Enum.Font.FredokaOne; csChip.TextScaled = true; csChip.ZIndex = 5; csChip.AutoButtonColor = true; csChip.Parent = gui
+		local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = csChip
+		local pad = Instance.new("UIPadding"); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8); pad.PaddingTop = UDim.new(0, 4); pad.PaddingBottom = UDim.new(0, 4); pad.Parent = csChip
+		csChip.Activated:Connect(function() if abrirCS then abrirCS() end end)
+	end
+	csChip.Position = UDim2.new(1, -12, 0, hayTemporada and 68 or 34)
+	csChip.Visible = inf ~= nil
+	if not inf then return end
+	if inf.inscrito then
+		if inf.faltan <= 0 then csChip.Text = "🎪 ¡HOY es el Card Show " .. inf.ciudad .. "! Toca para ir"; csChip.BackgroundColor3 = Color3.fromRGB(46, 160, 90)
+		else csChip.Text = string.format("🎪 Card Show %s en %d día%s (día %d)", inf.ciudad, inf.faltan, inf.faltan == 1 and "" or "s", inf.dia); csChip.BackgroundColor3 = Color3.fromRGB(110, 70, 200) end
+	else
+		csChip.Text = string.format("📨 Invitación: Card Show %s (día %d)", inf.ciudad, inf.dia); csChip.BackgroundColor3 = Color3.fromRGB(230, 120, 40)
+	end
+end
 local function pintarPerfil(p)
 	perfilActual = p
+	pintarCardShow(p.csInfo, p.temporadaNombre ~= nil)
+	if not musicaIniciada then musicaIniciada = true; Musica.iniciar(p.temporadaNombre ~= nil) end
 	ui.dinero("$" .. fmt(p.dinero), string.format("📒 %d/%d", p.unicas, TOTAL_SET))
 	if p.nivel then ui.nivel(p.nivel, p.xp, p.xpNec) end
 	if globSobres and p.regalos then local n = 0; for _, v in pairs(p.regalos) do n += v end; globSobres(n) end
@@ -176,7 +200,7 @@ local function limpiar()
 end
 
 local abriendo = false
-local function apertura(sobreId, cartas, nuevas, escenario)
+local function apertura(sobreId, cartas, nuevas, escenario, god)
 	limpiar(); abriendo = true
 	capa.Visible = true; bAlbum.Visible = false; bGuardar.Visible = false; bOtro.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
 	pista.Position = UDim2.new(0, 0, 1, -26)
@@ -249,6 +273,18 @@ local function apertura(sobreId, cartas, nuevas, escenario)
 	bSaltar.Activated:Once(function() saltar = true; if fase == "sobre" then sobre:Destroy(); abierto:Fire() end end)
 	abierto.Event:Wait()
 	fase = "mazo"
+	if god then -- God Pack: lo anuncia antes de la primera carta (que ya es especial)
+		if Musica then Musica.efecto("god") end
+		local g = texto(escena, { Size = UDim2.new(0, 620, 0, 90), Position = UDim2.new(0.5, -310, 0.5, -60), Text = "✨ ¡GOD PACK! ✨", TextColor3 = ORO, ZIndex = 40 })
+		g:SetAttribute("temporal", true)
+		local sub = texto(escena, { Size = UDim2.new(0, 620, 0, 34), Position = UDim2.new(0.5, -310, 0.5, 34), Text = "Muy pocas veces sale: todas tus cartas son especiales", ZIndex = 40 })
+		sub:SetAttribute("temporal", true)
+		local sc = Instance.new("UIScale"); sc.Scale = 0.2; sc.Parent = g
+		tw(sc, 0.5, { Scale = 1.15 }, Enum.EasingStyle.Back)
+		task.wait(2.2)
+		g:Destroy(); sub:Destroy()
+		titulo.Text = "✨ GOD PACK ✨ · " .. def.nombre
+	end
 
 	-- 2) El mazo: cada carta se voltea; desliza o toca para pasar a la siguiente
 	local function mostrarResumen()
@@ -384,7 +420,7 @@ local function abrir(sobreId, escenario)
 	pintarPerfil(res.perfil)
 	otraApertura = { modo = "compra", sobre = sobreId, escenario = escenario == true }
 	if escenario then task.wait(1.2) end -- que llegue el público
-	task.spawn(apertura, sobreId, res.cartas, res.nuevas, escenario)
+	task.spawn(apertura, sobreId, res.cartas, res.nuevas, escenario, res.god)
 end
 local function abrirRegalo(sobreId)
 	if ocupado or abriendo then return end
@@ -394,7 +430,7 @@ local function abrirRegalo(sobreId)
 	if not r or r.ok == false then mostrarAviso(r and r.error or "Algo falló"); return end
 	pintarPerfil(r.perfil)
 	otraApertura = { modo = "regalo", sobre = sobreId }
-	task.spawn(apertura, sobreId, r.cartas, r.nuevas, false)
+	task.spawn(apertura, sobreId, r.cartas, r.nuevas, false, r.god)
 end
 bOtro.Activated:Connect(function()
 	local o = otraApertura
@@ -463,11 +499,11 @@ local function mostrarSobres(escenario)
 end
 Remotos.Escenario.OnClientEvent:Connect(function() mostrarSobres(true) end)
 -- «Tomar uno» del estante: el servidor ya abrió el sobre, aquí solo se muestra
-Remotos.SobreTomado.OnClientEvent:Connect(function(tipo, cartas, nuevas, perfil)
+Remotos.SobreTomado.OnClientEvent:Connect(function(tipo, cartas, nuevas, perfil, god)
 	if perfil then pintarPerfil(perfil) end
 	if abriendo then return end
 	otraApertura = nil -- «Tomar uno» del estante no tiene «Abrir otro»
-	task.spawn(apertura, tipo, cartas, nuevas, false)
+	task.spawn(apertura, tipo, cartas, nuevas, false, god)
 end)
 
 -- Precarga de las hojas de cartas (se lanza abajo, cuando ya sabemos si es probador) para que la primera apertura no salga en blanco
@@ -490,7 +526,10 @@ if p then
 	perfilActual = p
 	local hud = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil, ui, p)
 	hud.pintar(p.tienda)
-	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil)
+	local paquete
+	abrirAlbumFn = require(script:WaitForChild("Album")).iniciar(gui, Remotos, pintarPerfil, function(items) if paquete then paquete.mostrar(items) end end)
+	paquete = require(script:WaitForChild("Paquete")).iniciar(gui, E, Musica, function() abrirAlbumFn("gradeo") end)
+	Remotos.PaqueteGradeo.OnClientEvent:Connect(function(items) paquete.mostrar(items) end)
 	-- ===== Elige tu colección (Anime, Fútbol o Básquetbol) =====
 	local vElegir = E.ventana(gui, "Elige tu colección", "album", 780, 500, E.C.morado)
 	E.texto(vElegir.cuerpo, { Size = UDim2.new(1, -40, 0, 40), Position = UDim2.new(0, 20, 0, 40), TextWrapped = true, TextColor3 = E.C.tinta2, ZIndex = 23,
@@ -526,6 +565,13 @@ if p then
 	ui.icono("calle", "Calle", nil, calle.calle)
 	local cs = require(script:WaitForChild("CardShow")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	globShow = ui.icono("cardshow", "Card Show", nil, cs.abrir)
+	abrirCS = cs.abrir
+	hud.abrirCardShow = cs.abrir
+	-- botón para silenciar la música
+	local bMus = Instance.new("TextButton"); bMus.AnchorPoint = Vector2.new(1, 0); bMus.Size = UDim2.new(0, 34, 0, 30); bMus.Position = UDim2.new(1, -278, 0, 34)
+	bMus.BackgroundColor3 = Color3.fromRGB(60, 48, 110); bMus.TextColor3 = Color3.new(1, 1, 1); bMus.Text = "🔊"; bMus.TextScaled = true; bMus.Font = Enum.Font.FredokaOne; bMus.ZIndex = 5; bMus.Parent = gui
+	E.redondo(bMus, 10)
+	bMus.Activated:Connect(function() Musica.silenciar(not Musica.callada()); bMus.Text = Musica.callada() and "🔇" or "🔊" end)
 	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual)
 		if abriendo then return end
 		if cual == "racha" then paneles.racha() elseif cual == "cardshow" then cs.abrir() else abrirAlbumFn(cual) end
@@ -547,6 +593,8 @@ if p then
 			local r = Remotos.DineroPrueba:InvokeServer()
 			if r then pintarPerfil(r) end
 		end)
+		ui.icono("prueba", "🧪 God Pack", nil, function() local r = Remotos.DineroPrueba:InvokeServer("god"); if r then pintarPerfil(r) end end)
+		ui.icono("prueba", "🧪 Gradeo ya", nil, function() local r = Remotos.DineroPrueba:InvokeServer("gradeo"); if r then pintarPerfil(r) end end)
 	end
 else
 	mostrarAviso("No se pudo cargar tu partida")

@@ -88,6 +88,27 @@ function Sobres.sacarCarta(sobreId: string, rng: () -> number): string
 	return conBrillo(elegir(fuente[rareza] or fuente.comun, rng), rng)
 end
 
+-- God Pack: muy raro (1 de cada 500 sobres). Las 5 cartas son especiales (de Despertar / Arte especial para arriba).
+Sobres.PROB_GOD = 1 / 500
+local NO_ESPECIAL = { comun = true, poco_comun = true, rara = true }
+function Sobres.sacarEspecial(sobreId: string, rng: () -> number): string
+	local odds = SobresD.sobres[sobreId].probabilidades
+	local total = 0
+	for k, p in pairs(odds) do if not NO_ESPECIAL[k] then total += p end end
+	local r, acc, rareza = rng() * total, 0, nil
+	for _, k in ipairs(Rarezas.orden) do
+		local p = odds[k]
+		if p and not NO_ESPECIAL[k] then
+			acc += p
+			rareza = k
+			if r < acc then break end
+		end
+	end
+	local col = SobresD.sobres[sobreId].coleccion
+	local fuente = col and poolCol[col] or pool
+	return conBrillo(elegir(fuente[rareza] or fuente.comun, rng), rng)
+end
+
 -- Una carta navideña según ODDS_NAVIDAD
 function Sobres.sacarNavidad(rng: () -> number): string
 	local orden = { "navidad", "navidad_rara", "navidad_epica", "navidad_ilustracion" }
@@ -100,15 +121,29 @@ function Sobres.sacarNavidad(rng: () -> number): string
 end
 
 -- Las 5 cartas de un sobre (el navideño trae 3 del Set Origen + 2 navideñas)
-function Sobres.abrir(sobreId: string, rng: () -> number): { string }
+function Sobres.abrir(sobreId: string, rng: () -> number, sinGod: boolean?, forzarGod: boolean?): ({ string }, boolean)
 	local res = {}
+	if forzarGod or (not sinGod and rng() < Sobres.PROB_GOD) then
+		-- God Pack: todas especiales (el navideño: 3 especiales del Set Origen + 2 navideñas de las raras para arriba)
+		if sobreId == "navidad" then
+			for _ = 1, 3 do table.insert(res, Sobres.sacarEspecial("origen", rng)) end
+			for _ = 1, 2 do
+				local k
+				repeat k = Sobres.sacarNavidad(rng) until Cartas[tonumber(k)].rareza ~= "navidad"
+				table.insert(res, k)
+			end
+		else
+			for _ = 1, SobresD.cartasPorSobre do table.insert(res, Sobres.sacarEspecial(sobreId, rng)) end
+		end
+		return res, true
+	end
 	if sobreId == "navidad" then
 		for _ = 1, 3 do table.insert(res, Sobres.sacarCarta("origen", rng)) end
 		for _ = 1, 2 do table.insert(res, Sobres.sacarNavidad(rng)) end
 	else
 		for _ = 1, SobresD.cartasPorSobre do table.insert(res, Sobres.sacarCarta(sobreId, rng)) end
 	end
-	return res
+	return res, false
 end
 
 -- Nivel en que se desbloquea un sobre para este jugador (p: perfil o resumen con «coleccion0»).

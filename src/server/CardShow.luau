@@ -163,7 +163,7 @@ function CardShow.iniciar(deps)
 	end
 
 	-- ===== Invitaciones (web: revisarInvitacion) =====
-	local function revisar(j, p, alEntrar)
+	local function revisar(j, p, alEntrar, desdeResumen)
 		asegurar(p)
 		local t = Tienda.de(j)
 		local avisar = t and t.avisar or function() end
@@ -187,11 +187,18 @@ function CardShow.iniciar(deps)
 				if j.Parent then avisar(string.format("📨 ¡Te invitaron %s %s (%s) el día %d! Revisa 🎪 Card Show", alA(s), s.nombre, s.ciudad, p.cs and p.cs.dia or dia + 2)) end
 			end)
 		end
-		if p.cs and p.cs.inscrito and dia == p.cs.dia and t and t.abrirMenu then
+		if p.cs and p.cs.inscrito and dia == p.cs.dia and t and t.abrirMenu and not desdeResumen then -- desde el cierre del día lo ofrece el resumen
 			task.delay(alEntrar and 5 or 1.5, function() if j.Parent and not shows[j] then t.abrirMenu("cardshow") end end)
 		end
 	end
 	CardShow.revisar = revisar
+	-- Para la etiqueta fija y el cierre del día: a qué show vas y cuántos días faltan
+	CardShow.info = function(p)
+		if not p.cs then return nil end
+		local s = sede(p)
+		if not s then return nil end
+		return { nombre = s.nombre, ciudad = s.ciudad, articulo = articulo(s), dia = p.cs.dia, faltan = p.cs.dia - p.tienda.dia, inscrito = p.cs.inscrito == true }
+	end
 
 	-- ===== Vista del panel (invitación y maleta) =====
 	local function vista(j, p)

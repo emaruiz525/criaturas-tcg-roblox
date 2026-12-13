@@ -3,6 +3,7 @@
 -- visitantes, los puestos de otros vendedores, el torneo y el resumen al terminar.
 local CardShow = {}
 
+local Musica = require(script.Parent:WaitForChild("Musica"))
 local ArteSobres = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("ArteSobres"))
 local function redondo(v) if v >= 9.75 then return math.floor(v + 0.5) end return math.max(0.5, math.floor(v * 2 + 0.5) / 2) end
 local function paso(v) return v < 10 and 0.5 or v < 50 and 1 or v < 200 and 5 or 10 end
@@ -360,6 +361,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	-- ===================== Eventos del servidor =====================
 	Remotos.CardShowEv.OnClientEvent:Connect(function(que, a)
 		if que == "estado" then
+			if not contB.Visible then Musica.contexto("show") end
 			contB.Visible = true
 			local m = math.floor(a.restante / 60)
 			lShow.Text = string.format("🎪 %s · ⏱ %d:%02d", a.nombre, m, a.restante % 60)
@@ -377,6 +379,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 			pintarFin(a)
 		elseif que == "salir" then
 			contB.Visible = false; trAbierto = false; vTr.cerrar(); vPu.cerrar(); vTo.cerrar()
+			Musica.contexto("tienda")
 		end
 	end)
 

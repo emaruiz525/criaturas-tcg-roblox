@@ -102,8 +102,8 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 </section>
 
 <section id="pendientes">
-  <h2>🧪 Pruebas pendientes</h2>
-  <p class="sub">Todo lo que falta probar de las entregas en curso. Toca una prueba para marcarla (se queda palomeada); vuelve a tocarla para desmarcarla. Se guarda en este navegador.</p>
+  <h2>🧪 Lista única de pruebas</h2>
+  <p class="sub">Todo lo que falta probar, en un solo lugar y ordenado por parte del juego (ya sin repetir lo de cada entrega). Toca una prueba para palomearla; vuelve a tocarla para quitarla. Se guarda en este navegador. Lo que ya me confirmaste (pestañas del álbum, Toño, Lupita, maleta con más cartas y etiqueta de Navidad) ya no aparece aquí. Con «Copiar todo lo pendiente» me mandas el reporte.</p>
   <div id="pend"></div>
   <div class="btns"><button id="copiaPend">📋 Copiar todo lo pendiente</button></div>
 </section>
@@ -223,7 +223,7 @@ const E=[
  inc:['Leyendas de Hoshizora (anime), Liga Estelar (fútbol) y Liga Aro de Oro (básquetbol): 75 cartas cada una, todos los personajes y equipos inventados','Rarezas nuevas: Ilustración especial (≈1 de cada 12 sobres, estilo propio por colección), Neón (≈1 de 25) y Antigua (≈1 de 40)','Arte nuevo para todos los sobres (Origen, Premium, Navidad y los 3 nuevos) en la apertura, la ventana de Sobres, los pedidos y los estantes','Al empezar eliges tu colección y te regalan 2 sobres; las otras dos se desbloquean en los niveles 4 y 6','Álbum con un botón que pasa por Set Origen, Navidad, Anime, Fútbol y Básquetbol','Las cartas nuevas sirven en duelos, gradeo, mesa y Card Shows','Después: fútbol americano, también con equipos inventados'],
  pr:['El arte de los 3 sobres nuevos se ve en la ventana de Sobres y al abrirlos (después de dar sus permisos)','Elegir una colección y recibir 2 sobres de regalo','Abrir un sobre de tu colección: solo salen cartas de esa colección','Ver las cartas nuevas en el álbum con el botón de colecciones','Pedir una caja del sobre nuevo en Tienda → Pedido y venderla en un estante','Subir al nivel 4 y que se desbloquee la segunda colección; al 6, la tercera','Gradear o poner en la mesa una carta nueva','Usar cartas nuevas en un duelo de práctica'],
  listo:'Probada por Emmanuel el 12 de diciembre. El cambio de colección en el álbum se aclaró en la entrega 7.6.'},
-{n:'7.6',t:'Ajustes de las pruebas del 12 dic',f:'12 dic · en prueba',e:'ahora',ok:[0,1,2,3,4,6],
+{n:'7.6',t:'Ajustes de las pruebas del 12 dic',f:'12 dic · en prueba',e:'ahora',ok:[0,1,2,3,4,6,16],
  inc:['Álbum: una pestaña por colección con su avance (cartas que tienes / total) y la elegida en dorado','Empleados: Toño (surtidor), Lupita (cajera, nivel 6), Beto (surtidor veloz, nivel 7) y Sofi (promotora, nivel 8); hombres y mujeres, cada uno con su sueldo y se pueden tener varios','Los surtidores caminan a la plataforma de entregas, cargan la caja, la llevan al estante y acomodan sobre por sobre','Card Show: las sueltas viajan en carpetas de 10 cartas por espacio y se pueden escoger hasta 160','Tu stand muestra lo que llevas: cartas acostadas, cajas con sobres y gradeadas en su mica con la calificación','El sobre que te piden se ve con su arte en la ventana de regateo','Regateo más real: el visitante contraoferta y la ventana se actualiza («Te ofrezco $45»); ya no acepta siempre, y los vendedores tampoco aceptan siempre tus ofertas','Precios parejos: desde $10 van en pesos enteros (21.50 → 22 → 23) y abajo de $10 en medios','Torneo del show con cuadro de 8 jugadores: ves rivales, quién va pasando, el premio (gradeada + dinero según la sede), la inscripción (~9 % del premio) y tus 5 cartas; al ganar una ronda se abre el cuadro con «Jugar Semifinal»','La barra del show ya no se queda al regresar a tu tienda','Mesa de duelos en la banqueta para el duelo de práctica','Navidad: etiqueta fija arriba a la derecha y aviso en Sobres con los días que quedan'],
  pr:['En el álbum se ven 5 pestañas con su avance y al tocar una cambia la colección','En 🛠️ Construir aparecen 4 empleados con su especialidad y sueldo','Toño se ve como hombre; Lupita y Sofi como mujeres','Toño camina a la plataforma, carga la caja y acomoda en el estante','Lupita cobra sola a los clientes en la caja','Con Sofi llegan más clientes y aguantan más en la fila','En la maleta del Card Show caben muchas más cartas sueltas (10 por espacio)','En el show tu stand muestra tus cartas, sobres y gradeadas','El sobre de Navidad (u otro) se ve con su arte cuando te lo piden','Al pedir más, el visitante contraoferta y la ventana se queda abierta con la nueva oferta','A veces el visitante o el vendedor no acepta y te contraoferta','Con − y + los precios pasan a pesos enteros (21.50 → 22)','Inscribirte al torneo, ver el cuadro de 8, el premio y la cuota','Al ganar cuartos se abre el cuadro con «Jugar Semifinal»; al final queda claro si fuiste campeón','Al regresar del show ya no se queda la barra de arriba','La mesa de duelos de la banqueta abre un duelo de práctica','Se ve la etiqueta de Navidad arriba a la derecha'],
  listo:'Emmanuel ya probó el álbum, a Toño, a Lupita y la maleta (12 dic); lo que encontró se resolvió en la 7.7.'},
@@ -231,6 +231,10 @@ const E=[
  inc:['Maleta: lo que guardas sale de tu tienda (cajas de la plataforma o de tus manos, gradeadas de la vitrina o sin acomodar) y ya no se puede vender; si lo quitas o no vas, regresa a su lugar','Si traes una caja en las manos, con + se guarda en la maleta (ya no te quedas cargándola)','Las gradeadas que regresan de un show con la vitrina llena ya no pierden su calificación','Gradeo: lista «Para gradear» de la más cara a la más barata, con cuánto valdría con 10/10 y botón Gradear','Álbum: botón para ordenar por precio; si llegas desde Gradeo se ordena por precio solo','Al abrir un sobre: botón «Otro» para abrir otro igual sin regresar al menú (gratis si te quedan de regalo)','Duelos con iniciativa: en las rondas impares tu rival juega primero boca arriba y tú respondes; en las pares tú juegas primero y él responde','Ves la mano del rival boca abajo con su elemento, y en tu mano se marca con ✅ qué cartas le ganan a la que puso','Revelado en el tablero: tu carta, la suya boca abajo que se voltea, y los poderes contando','Armar mazo en 🏘️ La calle: eliges tus 5 criaturas (o automático) y ves qué elementos cubres','Práctica más pareja: jugando al azar se gana como la mitad; respondiendo con ventaja, casi siempre','Misiones diarias por día real: cambian a medianoche (hora de la Ciudad de México), no al pasar días en la tienda; la ventana dice cuánto falta','Recompensas diarias también a medianoche de la Ciudad de México (antes cambiaban a las 6 PM)'],
  pr:['Meter una gradeada a la maleta: desaparece de la vitrina y ya no se vende','Quitarla de la maleta: regresa a la vitrina','Meter una caja a la maleta: sale de la plataforma de entregas','Cargar una caja y tocar + en la maleta: se guarda y ya no la traes en las manos','En Gradeo aparece la lista «Para gradear» de la más cara a la más barata','En el álbum el botón «# Número / 💲 Precio» cambia el orden','Al terminar de abrir un sobre, «Otro» abre uno igual','En práctica, el rival pone su carta primero y tus cartas marcan ✅ / ❌','En las rondas pares tú juegas primero y el rival responde','Se ve la mano del rival boca abajo con sus elementos','La carta del rival se voltea y los poderes cuentan','Armar mazo con 5 criaturas, guardarlo y verlo en La calle y en el torneo','La práctica ya no se gana siempre','Pasar varios días en la tienda: las misiones siguen siendo las mismas','En 🎯 Misiones se ve cuánto falta para las nuevas'],
  listo:'Lista cuando la maleta guarda de verdad y los duelos se sienten de estrategia.'},
+{n:'7.8',t:'Card Show con cuenta regresiva, música, paquete de gradeo y God Packs',f:'12 dic · en prueba',e:'ahora',
+ inc:['Etiqueta fija arriba a la derecha: «Card Show Guadalajara en 1 día (día 15)»; el día del show dice «¡HOY!» y al tocarla abre el panel; si solo tienes la invitación, te recuerda inscribirte','En el resumen del cierre del día se ve cuántos días faltan; si el día siguiente es el show, en vez de «Abrir el siguiente día» salen dos botones: «🏪 Abrir mi tienda» y «🎪 Ir al Card Show»','Si el día del show tocas Abrir la tienda (puerta o letrero), te avisa que te lo perderías y te abre el Card Show; si de verdad quieres abrir, vuelve a tocar Abrir','Música: lounge y lo-fi en la tienda, villancicos mezclados en Navidad y música animada en el Card Show; botón 🔊 / 🔇 arriba a la derecha (pistas de APM con licencia de Roblox)','Paquete de gradeo: al abrir el día aparece una caja morada con listón dorado junto a tu plataforma; la abres y ves carta por carta en qué calificación regresó (de la peor a la mejor) y cuánto vale','También se abre desde 🏅 Gradeo con el botón «¡Llegó tu paquete!»','Probabilidad de cada calificación: botón «📊 ¿Qué calificación saldrá?» al mandar a gradear (con lo que valdría con cada una) y el resumen en 🏅 Gradeo (10 → 6 %, 9 → 20 %…)','God Pack: 1 de cada 500 sobres; las 5 cartas son especiales (de Despertar / Arte especial para arriba) y antes de la primera carta sale «✨ ¡GOD PACK! ✨»','Botones de prueba solo para ti: «🧪 God Pack» (el siguiente sobre sale God Pack) y «🧪 Gradeo ya» (lo que está en gradeo regresa en su paquete)'],
+ pr:['Las pruebas de esta entrega están en la lista única de arriba'],
+ listo:'Lista cuando sabes siempre cuándo es tu Card Show y puedes ir sin abrir la tienda.'},
 {n:'8',t:'Pagos e idiomas',f:'13 – 14 dic (estimado)',e:'sig',
  inc:['Pases y productos con Robux: VIP, estantes extra, empleado, decoraciones','Probabilidades visibles en cada sobre','Español e inglés','Cuestionario de contenido de Roblox'],
  pr:['Comprar un pase en modo de prueba (sin cobro real)','Ver las probabilidades de un sobre','Cambiar Roblox a inglés y revisar los textos'],
@@ -244,6 +248,42 @@ const E=[
  pr:['Invitar a jugar a tu comunidad','Revisar el avance en Publicar → Gestionar audiencia'],
  listo:'Lista cuando Roblox lo abre a todas las edades. ◆ Hito estimado: 31 dic a 2 ene (depende de juntar 100 jugadas y de la evaluación de Roblox; el plan original decía inicios de marzo).'},
 ];
+// Lista única de pruebas: [área, id, prueba, entrega de donde viene, ya confirmada]
+const LU=[
+['🏪 Tienda y misiones','t1','Contratar a Sofi (nivel 8): llegan más clientes y aguantan más en la fila','7.6'],
+['🏪 Tienda y misiones','t2','Pasar varios días en la tienda: las misiones siguen siendo las mismas hasta la medianoche','7.7'],
+['🏪 Tienda y misiones','t3','En 🎯 Misiones se ve cuánto falta para las nuevas','7.7'],
+['🏪 Tienda y misiones','t4','Se oye música en la tienda (con villancicos de vez en cuando) y el botón 🔊 / 🔇 la apaga y la prende','7.8'],
+['🏪 Tienda y misiones','t5','La mesa de duelos de la banqueta abre un duelo de práctica','7.6'],
+['📦 Sobres','s1','Al terminar de abrir un sobre, «Otro» abre uno igual (gratis si te quedan de regalo)','7.7'],
+['📦 Sobres','s2','Tocar «🧪 God Pack» y abrir un sobre: sale «✨ ¡GOD PACK! ✨» y las 5 cartas son especiales','7.8'],
+['🏅 Álbum y gradeo','g1','En 🏅 Gradeo aparece «Para gradear» de la más cara a la más barata, con lo que valdría con 10/10','7.7'],
+['🏅 Álbum y gradeo','g2','En el álbum el botón «# Número / 💲 Precio» cambia el orden (y desde Gradeo entra ordenado por precio)','7.7'],
+['🏅 Álbum y gradeo','g3','Mandar una carta a gradear y tocar «🧪 Gradeo ya»: aparece la caja junto a la plataforma; al abrirla se revela carta por carta la calificación','7.8'],
+['🏅 Álbum y gradeo','g4','En el zoom de una carta, «📊 ¿Qué calificación saldrá?» muestra la probabilidad y el precio de cada calificación; en Gradeo sale el resumen','7.8'],
+['🎪 Card Show','c1','Arriba a la derecha se ve en cuántos días es tu Card Show (o la invitación pendiente) y al tocarla se abre el panel','7.8'],
+['🎪 Card Show','c2','Al cerrar el día antes del show salen los botones «🏪 Abrir mi tienda» y «🎪 Ir al Card Show»','7.8'],
+['🎪 Card Show','c3','El día del show, tocar Abrir la tienda: te avisa; solo abre si vuelves a tocar','7.8'],
+['🎪 Card Show','c4','Meter una gradeada a la maleta: desaparece de la vitrina; al quitarla regresa','7.7'],
+['🎪 Card Show','c5','Meter una caja a la maleta: sale de la plataforma; con una caja en las manos, + la guarda y quedas con las manos libres','7.7'],
+['🎪 Card Show','c6','En el show suena música distinta y tu stand muestra tus cartas, sobres y gradeadas','7.6'],
+['🎪 Card Show','c7','El sobre que te piden se ve con su arte en la ventana de regateo','7.6'],
+['🎪 Card Show','c8','Al pedir más, el visitante contraoferta y la ventana se queda abierta; a veces el visitante o el vendedor no aceptan','7.6'],
+['🎪 Card Show','c9','Con − y + los precios pasan a pesos enteros (21.50 → 22)','7.6'],
+['🎪 Card Show','c10','Torneo: cuadro de 8, premio y cuota; al ganar cuartos sale «Jugar Semifinal»; al final queda claro si fuiste campeón','7.6'],
+['🎪 Card Show','c11','Al regresar del show ya no se queda la barra de arriba y vuelve la música de la tienda','7.6'],
+['⚔️ Duelos','d1','Armar tu mazo de 5 en 🏘️ La calle, guardarlo y verlo en La calle y en el torneo','7.7'],
+['⚔️ Duelos','d2','En práctica el rival pone su carta primero y tus cartas marcan ✅ / ❌; en las rondas pares tú juegas primero','7.7'],
+['⚔️ Duelos','d3','Se ve la mano del rival boca abajo con sus elementos y su carta se voltea con los poderes contando','7.7'],
+['⚔️ Duelos','d4','La práctica ya no se gana siempre','7.7'],
+['🏘️ Multijugador (con JL)','m1','Entrar con JL al mismo servidor: las dos tiendas aparecen en la misma calle y se ven en 🏘️ Calle','6'],
+['🏘️ Multijugador (con JL)','m2','Visitarlo con «Visitar» (le llega el aviso) y en su tienda solo ver «Ver cartas en venta» y «Ver su vitrina»','6'],
+['🏘️ Multijugador (con JL)','m3','Comprarle una carta de su mesa: a ti se te descuenta y a él le llega el dinero','6'],
+['🏘️ Multijugador (con JL)','m4','Intercambiar una carta; si uno cambia su oferta después de aceptar, se borra la aceptación de los dos','6'],
+['🏘️ Multijugador (con JL)','m5','Jugar un duelo entre los dos hasta que alguien gane','6'],
+];
+const KU='roadmap_roblox_lista_unica';let PU={};try{PU=JSON.parse(localStorage.getItem(KU)||'{}')}catch(e){}
+const guardaU=()=>{try{localStorage.setItem(KU,JSON.stringify(PU))}catch(e){}};
 const K='roadmap_roblox_pruebas';let P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
 for(let i=0;i<E.length;i++)for(const j of (E[i].ok||[]))if(P[i+'_'+j]===undefined)P[i+'_'+j]=true;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
@@ -261,12 +301,12 @@ function pinta(){
   const t=`Reporte de la entrega ${x.n} (${x.t}) de Criaturas TCG en Roblox:\n`+x.pr.map((s,j)=>(P[i+'_'+j]?'✅ ':'❌ ')+s).join('\n')+`\n\nDónde lo probé (compu / celular): \nLo que falló o se sintió raro: \n(Te adjunto capturas o video)`;
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   b.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>b.textContent='📋 Copiar reporte de esta entrega',2500)});
- // Pruebas pendientes de las entregas en curso
- const D=document.getElementById('pend');let tot=0;
- D.innerHTML=E.map((x,i)=>{if(x.e!=='ahora')return '';const f=x.pr.map((s,j)=>`<li data-k="${i}_${j}" class="${P[i+'_'+j]?'ok':''}"><i></i><span>${s}</span></li>`).join('');const n=x.pr.filter((s,j)=>!P[i+'_'+j]).length;tot+=n;
-  return `<div class="ent ahora abierta"><div class="eh"><span class="en">${x.n}</span><div><b>Entrega ${x.n}: ${x.t}</b><small>${n?n+' de '+x.pr.length+' pruebas pendientes':'✅ Todas probadas: avísame para cerrarla'}</small></div></div><div class="eb"><ul class="chk">${f}</ul></div></div>`}).join('')+(tot?'':'<p>🎉 No hay pruebas pendientes.</p>');
- D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();pinta()});
- document.getElementById('copiaPend').onclick=async(ev)=>{const t='Pruebas de Criaturas TCG en Roblox:\n'+E.map((x,i)=>x.e!=='ahora'?'':`\nEntrega ${x.n} · ${x.t}\n`+x.pr.map((s,j)=>(P[i+'_'+j]?'✅ ':'❌ ')+s).join('\n')).join('')+'\n\nLo que falló o se sintió raro: \n(Te adjunto capturas o video)';
+ // Lista única de pruebas, por área
+ const D=document.getElementById('pend');let tot=0;const areas=[...new Set(LU.map(x=>x[0]))];
+ D.innerHTML=areas.map(a=>{const it=LU.filter(x=>x[0]===a);const n=it.filter(x=>!PU[x[1]]).length;tot+=n;
+  return `<div class="ent ahora abierta"><div class="eh"><span class="en">${n||'✓'}</span><div><b>${a}</b><small>${n?n+' de '+it.length+' pendientes':'✅ Todo probado'}</small></div></div><div class="eb"><ul class="chk">${it.map(x=>`<li data-u="${x[1]}" class="${PU[x[1]]?'ok':''}"><i></i><span>${x[2]} <small style="color:var(--mu)">· entrega ${x[3]}</small></span></li>`).join('')}</ul></div></div>`}).join('')+(tot?`<p class="sub">Faltan <b>${tot}</b> de ${LU.length} pruebas.</p>`:'<p>🎉 No hay pruebas pendientes.</p>');
+ D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{PU[li.dataset.u]=!PU[li.dataset.u];guardaU();pinta()});
+ document.getElementById('copiaPend').onclick=async(ev)=>{const t='Pruebas de Criaturas TCG en Roblox:\n'+areas.map(a=>`\n${a}\n`+LU.filter(x=>x[0]===a).map(x=>(PU[x[1]]?'✅ ':'❌ ')+x[2]).join('\n')).join('')+'\n\nLo que falló o se sintió raro: \n(Te adjunto capturas o video)';
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   ev.target.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>ev.target.textContent='📋 Copiar todo lo pendiente',2500)};
  L.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();pinta()});
@@ -277,7 +317,7 @@ pinta();
 // gantt por días [nombre, día de inicio (1 = 7 dic), duración en días, estado]
 const C={hecha:'var(--vd)',ahora:'var(--or)',sig:'var(--az)'};
 const DIAS=28;
-const T=[['Preparación',1,2,'hecha'],['1 · Sobres y guardado',3,1,'hecha'],['2 · Arte y apertura',3,1,'hecha'],['3 · La tienda',3,1,'hecha'],['3.5 · Tienda como la web',4,1,'hecha'],['4 · Álbum y gradeo',4,1,'hecha'],['4.5 · Botones y menús',4,1,'hecha'],['4.6 · Tienda que parece tienda',4,1,'hecha'],['4.7 · Abrir frente a la multitud',4,1,'hecha'],['4.8 · Pulido visual',4,1,'hecha'],['5 · Progreso',4,1,'hecha'],['◆ Versión jugable privada',4.9,0,'hito'],['6 · Multijugador',4,3,'ahora'],['7 · Card Shows y temporadas',4,3,'hecha'],['7.5 · Colecciones nuevas',4,3,'hecha'],['7.6 · Ajustes del 12 dic',6,1,'ahora'],['7.7 · Maleta y duelos',6,1,'ahora'],['8 · Pagos e idiomas',7,2,'sig'],['9 · Lanzamiento 16+',9,2,'sig'],['◆ Público 16+',10.9,0,'hito'],['10 · Todas las edades',10,15,'sig'],['◆ Todas las edades',25.9,0,'hito']];
+const T=[['Preparación',1,2,'hecha'],['1 · Sobres y guardado',3,1,'hecha'],['2 · Arte y apertura',3,1,'hecha'],['3 · La tienda',3,1,'hecha'],['3.5 · Tienda como la web',4,1,'hecha'],['4 · Álbum y gradeo',4,1,'hecha'],['4.5 · Botones y menús',4,1,'hecha'],['4.6 · Tienda que parece tienda',4,1,'hecha'],['4.7 · Abrir frente a la multitud',4,1,'hecha'],['4.8 · Pulido visual',4,1,'hecha'],['5 · Progreso',4,1,'hecha'],['◆ Versión jugable privada',4.9,0,'hito'],['6 · Multijugador',4,3,'ahora'],['7 · Card Shows y temporadas',4,3,'hecha'],['7.5 · Colecciones nuevas',4,3,'hecha'],['7.6 · Ajustes del 12 dic',6,1,'ahora'],['7.7 · Maleta y duelos',6,1,'ahora'],['7.8 · Card Show, música y gradeo',6,1,'ahora'],['8 · Pagos e idiomas',7,2,'sig'],['9 · Lanzamiento 16+',9,2,'sig'],['◆ Público 16+',10.9,0,'hito'],['10 · Todas las edades',10,15,'sig'],['◆ Todas las edades',25.9,0,'hito']];
 const g=document.getElementById('g');const ini=new Date(2026,11,7);const HOY=1+(Date.now()-ini.getTime())/864e5;
 const DS=['D','L','M','M','J','V','S'];
 let s='<div class="g-h l">Entrega</div>';for(let k=0;k<DIAS;k++){const d=new Date(ini.getTime()+k*864e5);const fin=d.getDay()===0||d.getDay()===6;s+=`<div class="g-h${fin?' fin':''}">${DS[d.getDay()]}<br>${d.getDate()} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]}</div>`}

@@ -34,6 +34,7 @@ local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"
 local eEscenario = Instance.new("RemoteEvent"); eEscenario.Name = "Escenario"; eEscenario.Parent = remotos
 local eShow = Instance.new("RemoteEvent"); eShow.Name = "Show"; eShow.Parent = remotos
 local eTomado = Instance.new("RemoteEvent"); eTomado.Name = "SobreTomado"; eTomado.Parent = remotos
+local ePaquete = Instance.new("RemoteEvent"); ePaquete.Name = "PaqueteGradeo"; ePaquete.Parent = remotos
 local eMenu = Instance.new("RemoteEvent"); eMenu.Name = "AbrirMenu"; eMenu.Parent = remotos
 local eNivel = Instance.new("RemoteEvent"); eNivel.Name = "SubioNivel"; eNivel.Parent = remotos
 local fProgreso = Instance.new("RemoteFunction"); fProgreso.Name = "Progreso"; fProgreso.Parent = remotos
@@ -65,8 +66,8 @@ local function resumen(p, j)
 	return { tienda = t and t:estado() or nil, probador = esProbador(j), dinero = p.dinero, nivel = p.nivel, xp = p.xp, xpNec = Progreso.xpNecesaria(p.nivel), unicas = unicas, total = total,
 		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
 		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = p.sobresRegalo, coleccion0 = p.coleccion0,
-		rachaPend = p.racha and not p.racha.cobrado, calificacion = cal, resenas = nRes, empleado = next(p.empleados or {}) ~= nil,
-		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil }
+		rachaPend = p.racha and not p.racha.cobrado, paquete = #(p.paquete or {}), calificacion = cal, resenas = nRes, empleado = next(p.empleados or {}) ~= nil,
+		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), csInfo = CardShow.info and CardShow.info(p) or nil, temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil }
 end
 
 local abrirSobreDe -- se define más abajo
@@ -74,10 +75,29 @@ local function prepararTienda(j, p)
 	local t = Tienda.construir(j, p, function(msg) eAviso:FireClient(j, msg) end)
 	t.emitir = function(self) eEstado:FireClient(j, resumen(p, j)) end
 	t.emitirResumen = function(r)
+		-- primero se revisan invitaciones del día nuevo, para que el resumen diga si mañana (ya «hoy») hay Card Show
+		if CardShow.revisar then CardShow.revisar(j, p, false, true) end
+		r.cardshow = CardShow.info and CardShow.info(p) or nil
 		eResumenDia:FireClient(j, r)
-		if CardShow.revisar then CardShow.revisar(j, p, false) end -- día nuevo: invitaciones a Card Shows
 	end
 	t.abrirEscenario = function() eEscenario:FireClient(j) end
+	-- Paquete de gradeo en la plataforma: al abrirlo se muestran las calificaciones
+	t.alAbrirPaquete = function()
+		local ok, items = Coleccion.abrirPaquete(p)
+		if ok then ePaquete:FireClient(j, items); t:pintarPaquete(); t:emitir() end
+	end
+	-- El día del Card Show (si estás inscrito), abrir la tienda hace que te lo pierdas: hay que confirmarlo
+	-- (volver a tocar Abrir en menos de 20 segundos, o el botón del resumen del día)
+	local avisoShow = 0
+	t.antesDeAbrir = function()
+		if not (p.cs and p.cs.inscrito and p.tienda.dia == p.cs.dia) then return true end
+		if os.clock() - avisoShow < 20 then return true end
+		avisoShow = os.clock()
+		local inf = CardShow.info(p)
+		t.avisar(string.format("🎪 ¡Hoy es %s %s! Ve desde 🎪 Card Show. Si de todos modos quieres abrir la tienda (y perderte el show), toca Abrir otra vez.", inf.articulo, inf.nombre))
+		if t.abrirMenu then t.abrirMenu("cardshow") end
+		return false
+	end
 	t.abrirMenu = function(cual) eMenu:FireClient(j, cual) end
 	t.alSubir = function(nivel, premio, desbloqueo) eNivel:FireClient(j, nivel, premio, desbloqueo) end
 	Progreso.asegurar(p)
@@ -95,8 +115,8 @@ local function prepararTienda(j, p)
 	if Progreso.revisarRacha(p) then task.delay(4, function() if j.Parent then eMenu:FireClient(j, "racha") end end) end
 	-- «Tomar uno» del estante: se abre gratis (el sobre ya se pagó con la caja)
 	t.abrirTomado = function(tipo)
-		local cartas, nuevas = abrirSobreDe(j, p, tipo)
-		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j))
+		local cartas, nuevas, god = abrirSobreDe(j, p, tipo)
+		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j), god)
 	end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
 	local function llevar(char)
@@ -149,6 +169,10 @@ fColeccion.OnServerInvoke = function(j, accion, a, b)
 	elseif accion == "resolver" then ok, extra = Coleccion.resolver(p, tonumber(a), b); if ok and b == "vender" then Progreso.darXP(p, 2, tt and tt.alSubir) end
 	elseif accion == "mesa" then ok, extra = Coleccion.ponerEnMesa(p, a, tonumber(b))
 	elseif accion == "quitarMesa" then ok, extra = Coleccion.quitarDeMesa(p, tonumber(a))
+	elseif accion == "abrirPaquete" then
+		ok, extra = Coleccion.abrirPaquete(p)
+		if ok and tt then tt:pintarPaquete() end
+		if ok then return { ok = true, paquete = extra, estado = Coleccion.estado(p), perfil = resumen(p, j) } end
 	end
 	local t = Tienda.de(j)
 	if t and accion ~= "ver" then t:pintarExhibicion() end
@@ -183,13 +207,28 @@ fAbrirTienda.OnServerInvoke = function(j, accion)
 	if CardShow.enShow and CardShow.enShow(j) and accion ~= "tutorial" then t.avisar("Estás en el Card Show: tu tienda no abre hoy"); return false end
 	if accion == "cerrar" then t:cerrarPuertas()
 	elseif accion == "tutorial" then t.perfil.tutorial = true
+	elseif accion == "confirmar" then t:abrir(true)
 	else t:abrir() end
 	return true
 end
 
-fPrueba.OnServerInvoke = function(j)
+fPrueba.OnServerInvoke = function(j, que)
 	local p = Perfiles.cargados[j]
 	if not p or not esProbador(j) then return nil end
+	local t0 = Tienda.de(j)
+	if que == "god" then -- solo para probar: el siguiente sobre que abras es God Pack
+		p.forzarGod = true
+		if t0 then t0.avisar("🧪 El siguiente sobre que abras será God Pack") end
+		return resumen(p, j)
+	elseif que == "gradeo" then -- solo para probar: lo que está en gradeo regresa ya, en su paquete
+		Coleccion.asegurar(p)
+		for _, g in ipairs(p.gradeando) do g.listoDia = 0 end
+		local n = Coleccion.revisar(p)
+		if t0 then
+			if n > 0 then t0.avisar("🧪 Llegó el paquete de gradeo junto a tu plataforma"); t0:pintarPaquete() else t0.avisar("🧪 No tienes cartas en gradeo: manda una primero") end
+		end
+		return resumen(p, j)
+	end
 	p.dinero += 100
 	-- solo para probar: también da experiencia para poder probar niveles, desbloqueos y a Toño
 	local t = Tienda.de(j)
@@ -207,7 +246,8 @@ end
 
 -- Abre un sobre: cuenta para misiones y logros. Lo usan la compra, los regalos y «Tomar uno».
 abrirSobreDe = function(j, p, sobreId)
-	local cartas = Sobres.abrir(sobreId, aleatorio)
+	local cartas, god = Sobres.abrir(sobreId, aleatorio, nil, p.forzarGod == true)
+	p.forzarGod = nil
 	local nuevas = {}
 	for i, k in ipairs(cartas) do
 		nuevas[i] = (p.coleccion[k] or 0) == 0
@@ -223,7 +263,8 @@ abrirSobreDe = function(j, p, sobreId)
 		end
 		t.hoy.abiertos = (t.hoy.abiertos or 0) + 1
 	end
-	return cartas, nuevas
+	if god then p.godPacks = (p.godPacks or 0) + 1 end
+	return cartas, nuevas, god
 end
 
 fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
@@ -244,12 +285,12 @@ fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
 	if p.nivel < nivelMin then return { ok = false, error = "Se desbloquea en el nivel " .. nivelMin } end
 	if p.dinero < def.costo then return { ok = false, error = "No te alcanza: cuesta $" .. def.costo } end
 	p.dinero -= def.costo
-	local cartas, nuevas = abrirSobreDe(j, p, sobreId)
+	local cartas, nuevas, god = abrirSobreDe(j, p, sobreId)
 	if enEscenario == true then
 		local t = Tienda.de(j)
 		if t then t:iniciarShow(cartas) end
 	end
-	return { ok = true, cartas = cartas, nuevas = nuevas, perfil = resumen(p, j) }
+	return { ok = true, cartas = cartas, nuevas = nuevas, god = god, perfil = resumen(p, j) }
 end
 
 -- ===== Progreso: misiones, recompensas diarias, logros, regalos, decoración, empleado y exclusivo =====
@@ -285,7 +326,7 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 	elseif accion == "regalo" then
 		if typeof(a) ~= "string" or not Sobres.datos.sobres[a] or (p.sobresRegalo[a] or 0) <= 0 then return { ok = false, error = "No tienes ese sobre de regalo" } end
 		p.sobresRegalo[a] -= 1
-		res.cartas, res.nuevas = abrirSobreDe(j, p, a)
+		res.cartas, res.nuevas, res.god = abrirSobreDe(j, p, a)
 	elseif accion == "elegirColeccion" then
 		-- Colecciones nuevas: la que elijas sale desde ya (con 2 sobres de regalo); las otras dos en los niveles 4 y 6
 		if p.coleccion0 then return { ok = false, error = "Ya elegiste tu colección" } end

@@ -188,6 +188,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		pintarPerfil(p); pintar(p.tienda)
 	end)
 
+	local api = {}
 	-- ===== Resumen al cerrar el día (como My Trading Card Shop) =====
 	local vR = E.ventana(gui, "Día completado", "tienda", 680, 430, C.verde)
 	local function tarjetaNum(padre, x, titulo, valor, sub, colorValor)
@@ -240,14 +241,32 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 			E.texto(cu, { Size = UDim2.new(0, 216, 0, 26), Position = UDim2.new(0, 446, 0, 290), Text = string.format("Calificación: %.1f ★", r.calificacion), TextColor3 = Color3.fromRGB(190, 140, 0), ZIndex = 23 }, "titulo")
 			E.texto(cu, { Size = UDim2.new(0, 216, 0, 18), Position = UDim2.new(0, 446, 0, 318), Text = (r.nResenas or 0) .. " reseñas", TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
 		end
-		local bOk = E.boton(cu, "De acuerdo", C.azul, UDim2.new(0, 200, 0, 56), UDim2.new(0.5, -210, 1, -68), 24)
-		local bSig = E.boton(cu, "Abrir el siguiente día", C.verde, UDim2.new(0, 220, 0, 56), UDim2.new(0.5, 10, 1, -68), 24)
-		bOk.Activated:Connect(vR.cerrar)
-		bSig.Activated:Connect(function() vR.cerrar(); Remotos.AbrirTienda:InvokeServer() end)
+		-- Card Show: cuántos días faltan, y si es hoy, elegir entre abrir la tienda o ir al evento
+		local cs = r.cardshow
+		if cs then
+			local txt, col
+			if cs.inscrito and cs.faltan <= 0 then txt = string.format("🎪 ¡Hoy es %s %s (%s)! Elige: ir al evento o abrir tu tienda (no se puede las dos)", cs.articulo, cs.nombre, cs.ciudad); col = C.verdeSombra
+			elseif cs.inscrito then txt = string.format("🎪 %s %s (%s) es el día %d: faltan %d día%s", cs.articulo, cs.nombre, cs.ciudad, cs.dia, cs.faltan, cs.faltan == 1 and "" or "s"); col = C.morado
+			else txt = string.format("📨 Te invitaron %s %s (%s) el día %d: inscríbete en 🎪 Card Show", cs.articulo, cs.nombre, cs.ciudad, cs.dia); col = C.naranjaSombra end
+			E.texto(cu, { Size = UDim2.new(1, -36, 0, 22), Position = UDim2.new(0, 18, 1, -96), Text = txt, TextColor3 = col, TextWrapped = true, ZIndex = 24 }, "titulo")
+		end
+		if cs and cs.inscrito and cs.faltan <= 0 then
+			local bTienda = E.boton(cu, "🏪 Abrir mi tienda", C.naranja, UDim2.new(0, 220, 0, 56), UDim2.new(0.5, -230, 1, -68), 24)
+			local bShow = E.boton(cu, "🎪 Ir al Card Show", C.verde, UDim2.new(0, 220, 0, 56), UDim2.new(0.5, 10, 1, -68), 24)
+			bTienda.Activated:Connect(function() vR.cerrar(); Remotos.AbrirTienda:InvokeServer("confirmar") end)
+			bShow.Activated:Connect(function() vR.cerrar(); if api.abrirCardShow then api.abrirCardShow() end end)
+		else
+			local bOk = E.boton(cu, "De acuerdo", C.azul, UDim2.new(0, 200, 0, 56), UDim2.new(0.5, -210, 1, -68), 24)
+			local bSig = E.boton(cu, "Abrir el siguiente día", C.verde, UDim2.new(0, 220, 0, 56), UDim2.new(0.5, 10, 1, -68), 24)
+			bOk.Activated:Connect(vR.cerrar)
+			bSig.Activated:Connect(function() vR.cerrar(); Remotos.AbrirTienda:InvokeServer() end)
+		end
 		vR.abrir()
 	end)
 
-	return { pintar = pintar, abrirPedidos = function() if vT.visible() then vT.cerrar() else vT.abrir() end end }
+	api.pintar = pintar
+	api.abrirPedidos = function() if vT.visible() then vT.cerrar() else vT.abrir() end end
+	return api
 end
 
 return HudTienda

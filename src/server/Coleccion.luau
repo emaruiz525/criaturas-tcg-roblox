@@ -78,6 +78,7 @@ function Coleccion.estado(p)
 		coleccion = p.coleccion, gradeando = p.gradeando, gradeListas = p.gradeListas, mesa = p.mesa, vitrina = p.vitrina,
 		dia = p.tienda.dia, nivel = p.nivel, servicios = Coleccion.SERVICIOS, etiquetas = Coleccion.ETIQUETA, mult = Coleccion.MULT,
 		maxVitrina = Coleccion.MAX_VITRINA, maxMesa = Coleccion.MAX_MESA, maxGradeo = Coleccion.MAX_GRADEO,
+		probNota = PROB_NOTA, paquete = #(p.paquete or {}),
 	}
 end
 
@@ -115,10 +116,26 @@ function Coleccion.revisar(p)
 			table.remove(p.gradeando, i)
 			local nota = notaAlAzar()
 			table.insert(p.gradeListas, { id = p.sigId, clave = g.clave, nota = nota, valor = Coleccion.valorGradeada(g.clave, nota) })
+			p.paquete = p.paquete or {}
+			table.insert(p.paquete, p.sigId) -- llegan en un paquete que el jugador abre para ver las calificaciones
 			p.sigId += 1; n += 1
 		end
 	end
 	return n
+end
+
+-- Abrir el paquete de gradeo: regresa las cartas con su calificación (siguen en «gradeadas listas» para decidir)
+function Coleccion.abrirPaquete(p)
+	asegurar(p)
+	local ids = p.paquete or {}
+	if #ids == 0 then return false, "No tienes paquetes por abrir" end
+	local items = {}
+	for _, id in ipairs(ids) do
+		for _, g in ipairs(p.gradeListas) do if g.id == id then table.insert(items, { clave = g.clave, nota = g.nota, valor = g.valor }) end end
+		for _, g in ipairs(p.vitrina) do if g.id == id then table.insert(items, { clave = g.clave, nota = g.nota, valor = g.valor }) end end
+	end
+	p.paquete = {}
+	return true, items
 end
 
 -- Decidir qué hacer con una gradeada que regresó

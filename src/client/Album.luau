@@ -54,7 +54,7 @@ local function nombreColec(id) for _, c in ipairs(COLECS) do if c[1] == id then 
 for n = 1, 206 do if Sobres.cartas[n] then table.insert(LISTAS.origen, n) end end
 for n = 1001, 1100 do if Sobres.cartas[n] then table.insert(LISTAS.navidad, n) end end
 
-function Album.iniciar(gui, Remotos, pintarPerfil)
+function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 	local estado = nil
 	local vista, filtro, pagina, colec, elem = "album", "todas", 1, "origen", nil
 	local ordenPor = "numero" -- "numero" o "precio" (de la más cara a la más barata)
@@ -114,6 +114,25 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		local r = info.rareza
 		local puedeGradear = r ~= "comun" and r ~= "trofeo" and normal + brill > 0
 		texto(zEsc, { Size = UDim2.new(0, 440, 0, 24), Position = UDim2.new(0, x, 0, 232), Text = puedeGradear and "🏅 Mandar a gradear:" or (r == "trofeo" and "Los trofeos no se gradean ni se venden" or "Las comunes no se gradean"), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 56 })
+		if puedeGradear and estado.probNota then
+			-- 📊 qué calificación puede sacar y cuánto valdría con cada una
+			local bP = boton(zEsc, { Size = UDim2.new(0, 210, 0, 30), Position = UDim2.new(0, x + 240, 0, 228), ZIndex = 57, Text = "📊 ¿Qué calificación saldrá?", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+			local panelP = Instance.new("Frame"); panelP.Size = UDim2.new(0, 460, 0, 300); panelP.Position = UDim2.new(0, x, 0, 262); panelP.BackgroundColor3 = Color3.fromRGB(30, 22, 64); panelP.Visible = false; panelP.ZIndex = 60; panelP.Parent = zEsc
+			redondo(panelP, 12)
+			texto(panelP, { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.new(0, 10, 0, 6), Text = "📊 Probabilidad de cada calificación (igual para todas las cartas)", ZIndex = 61, TextXAlignment = Enum.TextXAlignment.Left })
+			local base = Sobres.info(clave).valor
+			for i, par in ipairs(estado.probNota) do
+				local nota, pr = par[1], par[2]
+				local col, fil = (i - 1) // 5, (i - 1) % 5
+				local fx = 10 + col * 225
+				local fy = 38 + fil * 50
+				local barraF = Instance.new("Frame"); barraF.Size = UDim2.new(0, 210, 0, 44); barraF.Position = UDim2.new(0, fx, 0, fy); barraF.BackgroundColor3 = Color3.fromRGB(50, 40, 96); barraF.ZIndex = 61; barraF.Parent = panelP; redondo(barraF, 8)
+				local lleno = Instance.new("Frame"); lleno.Size = UDim2.new(math.min(1, pr / 0.3), 0, 1, 0); lleno.BackgroundColor3 = nota >= 10 and ORO or nota >= 9 and Color3.fromRGB(176, 108, 255) or nota >= 7 and VERDE or Color3.fromRGB(90, 85, 130); lleno.BackgroundTransparency = 0.35; lleno.BorderSizePixel = 0; lleno.ZIndex = 61; lleno.Parent = barraF; redondo(lleno, 8)
+				texto(barraF, { Size = UDim2.new(1, -12, 1, 0), Position = UDim2.new(0, 6, 0, 0), ZIndex = 62, TextXAlignment = Enum.TextXAlignment.Left,
+					Text = string.format("%d/10 · %s%% · $%s", nota, pr * 100 >= 1 and tostring(math.floor(pr * 1000 + 0.5) / 10) or tostring(pr * 100), fmt(math.floor(base * (estado.mult[nota] or 1) * 10 + 0.5) / 10)) })
+			end
+			bP.Activated:Connect(function() panelP.Visible = not panelP.Visible end)
+		end
 		if puedeGradear then
 			for i, sv in ipairs(estado.servicios) do
 				local bloqueado = sv.nivel and (estado.nivel or 1) < sv.nivel
@@ -282,6 +301,14 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			texto(f, { Size = UDim2.new(0, 420, 0, 24), Position = UDim2.new(0, 70, 0, 42), Text = t2, TextColor3 = col2 or GRIS, TextXAlignment = Enum.TextXAlignment.Left })
 			return f
 		end
+		if (estado.paquete or 0) > 0 then
+			orden += 1
+			local b = boton(scroll, { Size = UDim2.new(0, 420, 0, 50), Text = string.format("📦 ¡Llegó tu paquete! Ábrelo (%d carta%s)", estado.paquete, estado.paquete == 1 and "" or "s"), LayoutOrder = orden, BackgroundColor3 = ORO })
+			b.Activated:Connect(function()
+				local r = Remotos.Coleccion:InvokeServer("abrirPaquete")
+				if r and r.ok then estado = r.estado; if r.perfil then pintarPerfil(r.perfil) end; pintar(); if mostrarPaquete then mostrarPaquete(r.paquete) end end
+			end)
+		end
 		if #estado.gradeListas > 0 then
 			seccion("📬 ¡Regresaron del gradeo! Elige qué hacer")
 			for _, g in ipairs(estado.gradeListas) do
@@ -310,6 +337,14 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			orden += 1
 			local b = boton(scroll, { Size = UDim2.new(0, 360, 0, 40), Text = "Ver todas en el álbum (ordenadas por precio)", LayoutOrder = orden })
 			b.Activated:Connect(function() vista = "album"; ordenPor = "precio"; filtro = "tengo"; pagina = 1; pintar() end)
+		end
+		if estado.probNota then
+			local t = {}
+			for _, par in ipairs(estado.probNota) do if par[1] >= 7 then table.insert(t, string.format("%d → %s%%", par[1], tostring(math.floor(par[2] * 1000 + 0.5) / 10))) end end
+			local resto = 0
+			for _, par in ipairs(estado.probNota) do if par[1] < 7 then resto += par[2] end end
+			table.insert(t, string.format("6 o menos → %s%%", tostring(math.floor(resto * 1000 + 0.5) / 10)))
+			nota("📊 Calificación que puede salir: " .. table.concat(t, " · "))
 		end
 		seccion(string.format("✉️ En gradeo (%d / %d)", #estado.gradeando, estado.maxGradeo))
 		if #estado.gradeando == 0 then nota("Nada por ahora. Abre una carta rara o mejor en el álbum y elige un servicio.") end

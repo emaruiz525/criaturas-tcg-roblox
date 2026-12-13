@@ -305,7 +305,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	t:migrar()
 	Progreso.asegurar(perfil)
 	t:pintarDecor()
-	task.defer(function() t:pintarEmpleados() end)
+	task.defer(function() t:pintarEmpleados(); t:pintarPaquete() end)
 	-- Mesa de duelos en la banqueta: duelo de práctica contra la compu (y se ve desde la calle)
 	do
 		local MD = o + Vector3.new(17.5, 0.6, 24.5)
@@ -567,6 +567,28 @@ local function cartaEnPieza(parteBase, clave, cara)
 end
 
 Tienda.cartaEnPieza = cartaEnPieza
+
+-- Paquete de gradeo: una caja envuelta junto a la plataforma de entregas mientras haya cartas sin ver
+function Tienda:pintarPaquete()
+	local p = self.perfil
+	local viejo = self.modelo:FindFirstChild("PaqueteGradeo")
+	local n = #(p.paquete or {})
+	if n == 0 then if viejo then viejo:Destroy() end return end
+	if viejo then viejo:Destroy() end
+	local pos = self.zona + Vector3.new(6.6, 1.5, 0)
+	local caja = parte({ Name = "PaqueteGradeo", Size = Vector3.new(2.2, 1.6, 2.2), Position = pos, Color = Color3.fromRGB(108, 60, 224), Material = Enum.Material.SmoothPlastic }, self.modelo)
+	parte({ Name = "Liston1", Size = Vector3.new(2.25, 1.65, 0.35), Position = pos, Color = Color3.fromRGB(255, 210, 61), CanCollide = false }, caja)
+	parte({ Name = "Liston2", Size = Vector3.new(0.35, 1.65, 2.25), Position = pos, Color = Color3.fromRGB(255, 210, 61), CanCollide = false }, caja)
+	local b = Instance.new("BillboardGui"); b.Size = UDim2.new(0, 200, 0, 40); b.StudsOffset = Vector3.new(0, 2.2, 0); b.AlwaysOnTop = true; b.MaxDistance = 80; b.Parent = caja
+	local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(1, 1); t.BackgroundColor3 = Color3.fromRGB(108, 60, 224); t.TextColor3 = Color3.new(1, 1, 1); t.Font = Enum.Font.FredokaOne; t.TextScaled = true
+	t.Text = "📦 Gradeo ×" .. n .. " · ¡ábrelo!"; t.Parent = b
+	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 10); c.Parent = t
+	local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Abrir paquete"; pr.ObjectText = "Paquete de gradeo"
+	pr.HoldDuration = 0; pr.MaxActivationDistance = 10; pr.RequiresLineOfSight = false; pr.Parent = caja
+	pr.Triggered:Connect(function(quien) if quien == self.jugador and self.alAbrirPaquete then self.alAbrirPaquete() end end)
+	local luz = Instance.new("PointLight"); luz.Color = Color3.fromRGB(255, 210, 61); luz.Range = 10; luz.Brightness = 2; luz.Parent = caja
+	local ch = Instance.new("Sparkles"); ch.SparkleColor = Color3.fromRGB(255, 230, 120); ch.Parent = caja
+end
 
 -- Mesa de sueltas y vitrina de gradeadas
 function Tienda:pintarExhibicion()
@@ -1185,7 +1207,8 @@ function Tienda:terminarCobro(id, valor)
 end
 
 -- ===== El día =====
-function Tienda:abrir()
+function Tienda:abrir(confirmado)
+	if not confirmado and not self.abierta and self.antesDeAbrir and not self.antesDeAbrir() then return end
 	if self.abierta then return end
 	self.abierta = true; self.restante = DURACION_DIA; self.puertasCerradas = false
 	self.hoy = nuevoHoy()
@@ -1220,7 +1243,10 @@ function Tienda:abrir()
 		self:pintarEstantes()
 	end
 	local n = Coleccion.revisar(self.perfil)
-	if n > 0 then self.avisar(string.format("📬 ¡Regres%s %d carta%s de gradeo! Revísala%s en 🏅 Gradeo", n > 1 and "aron" or "ó", n, n > 1 and "s" or "", n > 1 and "s" or "")) end
+	if n > 0 then
+		self.avisar(string.format("📦 ¡Llegó tu paquete de gradeo con %d carta%s! Está junto a tu plataforma de entregas: ábrelo para ver sus calificaciones", n, n > 1 and "s" or ""))
+		self:pintarPaquete()
+	end
 	self:emitir()
 	task.spawn(function()
 		local siguiente = 3
