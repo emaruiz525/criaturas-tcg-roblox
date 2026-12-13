@@ -11,7 +11,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SIM = "/tmp/sim_criaturas"
 NOMBRES = ["game", "workspace", "Instance", "Vector3", "CFrame", "Color3", "UDim2", "UDim", "Vector2", "Enum", "task", "Random",
            "NumberRange", "ColorSequence", "NumberSequence", "NumberSequenceKeypoint", "ColorSequenceKeypoint", "TweenInfo",
-           "typeof", "tick", "warn", "BrickColor", "PhysicalProperties"]
+           "typeof", "tick", "warn", "BrickColor", "PhysicalProperties", "os"]
 
 def cabecera(prof):
     ruta = "../" * prof + "roblox"

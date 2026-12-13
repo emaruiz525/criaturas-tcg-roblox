@@ -23,10 +23,13 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 	-- ===== Ventana TIENDA: pestañas Pedido, Precios y Personal =====
 	local vT = E.ventana(gui, "Tienda", "tienda", 580, 460, C.verde)
 	local pestana = "pedido"
-	local bPed = E.boton(vT.cuerpo, "📦 Pedido", C.azul, UDim2.new(0, 150, 0, 46), UDim2.new(0, 18, 0, 40), 23)
-	local bPre = E.boton(vT.cuerpo, "🏷️ Precios", C.gris, UDim2.new(0, 150, 0, 46), UDim2.new(0, 176, 0, 40), 23)
-	local bPer = E.boton(vT.cuerpo, "👥 Personal", C.gris, UDim2.new(0, 150, 0, 46), UDim2.new(0, 334, 0, 40), 23)
+	-- 4 pestañas: Pedido y Precios aquí; Personal y Torneo abren su ventana
+	local bPed = E.boton(vT.cuerpo, "📦 Pedido", C.azul, UDim2.new(0, 128, 0, 46), UDim2.new(0, 14, 0, 40), 23)
+	local bPre = E.boton(vT.cuerpo, "🏷️ Precios", C.gris, UDim2.new(0, 128, 0, 46), UDim2.new(0, 150, 0, 40), 23)
+	local bPer = E.boton(vT.cuerpo, "👥 Personal", C.gris, UDim2.new(0, 128, 0, 46), UDim2.new(0, 286, 0, 40), 23)
+	local bTor = E.boton(vT.cuerpo, "🏆 Torneo", C.gris, UDim2.new(0, 128, 0, 46), UDim2.new(0, 422, 0, 40), 23)
 	bPer.Activated:Connect(function() vT.cerrar(); if api.abrirPersonal then api.abrirPersonal() end end)
+	bTor.Activated:Connect(function() vT.cerrar(); if api.abrirTorneo then api.abrirTorneo() end end)
 	local lInv = E.texto(vT.cuerpo, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 18, 0, 94), Text = "", TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 	local filas = Instance.new("ScrollingFrame"); filas.Size = UDim2.new(1, -28, 1, -128); filas.Position = UDim2.new(0, 14, 0, 118); filas.BackgroundTransparency = 1; filas.BorderSizePixel = 0
 	filas.ScrollBarThickness = 6; filas.AutomaticCanvasSize = Enum.AutomaticSize.Y; filas.CanvasSize = UDim2.new(); filas.ZIndex = 22; filas.Parent = vT.cuerpo

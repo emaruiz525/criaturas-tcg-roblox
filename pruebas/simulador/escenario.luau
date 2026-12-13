@@ -53,6 +53,20 @@ paso("locales disponibles: letreros mirando a la calle y letrero flotante delant
 	end
 	assert(n == 3, "faltan letreros: " .. n)
 end)
+paso("ningún edificio de la ciudad invade el espacio de las ampliaciones (hasta 62 pasos al fondo)", function()
+	for lote = 1, 6 do
+		local o = Ciudad.origen(lote)
+		for _, d in ipairs(R.workspace.Mundo:GetDescendants()) do
+			if d.ClassName == "Part" and d.CanCollide ~= false and d.Size.Y > 6 then
+				local p, s = d.Position, d.Size
+				local dentroX = math.abs(p.X - o.X) < 24 + s.X / 2
+				local zMin, zMax = p.Z - s.Z / 2, p.Z + s.Z / 2
+				local dentroZ = zMax > o.Z - 62 and zMin < o.Z - 22
+				assert(not (dentroX and dentroZ), string.format("%s (%s) invade el fondo del lote %d", d.Name, tostring(d.Parent and d.Parent.Name), lote))
+			end
+		end
+	end
+end)
 paso("ciudad ligera: presupuesto de piezas para celular", function()
 	local partes, medias, guis, sombras = 0, 0, 0, 0
 	for _, d in ipairs(R.workspace.Mundo:GetDescendants()) do
@@ -153,5 +167,74 @@ paso("empezar de cero: respaldo y partida nueva en la misma tabla", function()
 	Perfiles.reiniciar(j)
 	assert(p.dinero == 120 and p.nivel == 1 and next(p.coleccion) == nil, "no quedó como nueva")
 	assert(tAvanzado.puntoAparicion and tAvanzado.puntoAparicion.ClassName == "SpawnLocation", "la tienda no tiene punto de aparición")
+	tAvanzado:destruir() -- como en el juego: al empezar de cero se arma una tienda nueva
+end)
+-- ===== 7.11b: construir libre, zona de coleccionistas y torneo =====
+local tC
+paso("7.11b · comprar sala, mesas, zona de coleccionistas, vitrina 2 y mesa de sueltas 2", function()
+	tC = Tienda.construir(jugador(3, "Constructor"), { dinero = 99999, xp = 0, nivel = 9, coleccion = {}, sobresAbiertos = 0, creado = os.time() }, function() end)
+	tC.emitir = function() end
+	for _, id in ipairs({ "sala", "mesa1", "mesa2", "mesa3", "estante5", "zona", "vitrina2", "mesaSueltas2" }) do
+		local ok, err = tC:comprarLocal(id); assert(ok, id .. ": " .. tostring(err))
+	end
+	assert(tC.vitrina2 and tC.mesa2, "no se armaron la vitrina 2 y la mesa 2")
+	assert(tC.modelo:FindFirstChild("ZonaColeccionistas"), "no se armó la zona")
+	local Coleccion = require("./Coleccion")
+	assert(Coleccion.maxVitrina(tC.perfil) == 12 and Coleccion.maxMesa(tC.perfil) == 16, "no creció la capacidad")
+end)
+paso("7.11b · 14 gradeadas y 12 sueltas se reparten entre las dos vitrinas y mesas", function()
+	local p = tC.perfil
+	for k = 1, 12 do table.insert(p.vitrina, { id = k, clave = tostring(k), nota = 8, valor = 10 }) end
+	for k = 1, 12 do table.insert(p.mesa, { clave = tostring(k), precio = 2 }) end
+	tC:pintarExhibicion()
+	local n2 = 0; for _, d in ipairs(tC.vitrina2.cartas:GetChildren()) do if d.Name == "Gradeada" then n2 += 1 end end
+	assert(n2 == 6, "en la vitrina 2 hay " .. n2)
+	local m2 = 0; for _, d in ipairs(tC.mesa2.cartas:GetChildren()) do if d.Name == "Suelta" then m2 += 1 end end
+	assert(m2 == 4, "en la mesa 2 hay " .. m2)
+end)
+paso("7.11b · pintar paredes y piso", function()
+	local ok, err = tC:pintar("paredes", 3); assert(ok, err)
+	ok, err = tC:pintar("piso", 10); assert(ok, err)
+	local n = 0
+	for _, d in ipairs(tC.modelo:GetDescendants()) do if d.ClassName == "Part" and d:GetAttribute("Superficie") == "paredes" then n += 1; assert(math.abs(d.Color.G - 235 / 255) < 0.01, "una pared no se pintó: " .. d.Name) end end
+	assert(n >= 8, "pocas paredes marcadas: " .. n)
+	assert(not tC:pintar("techo", 1), "aceptó una superficie que no existe")
+end)
+paso("7.11b · mover y girar una mesa; no deja taparle el pasillo ni encimarla", function()
+	local ok, err = tC:moverMesa("mesa1", 0, -2, false); assert(ok, err)
+	ok, err = tC:moverMesa("mesa1", 0, 0, true); assert(ok, err)
+	assert(tC.mesas.mesa1.girada, "no se giró")
+	local okMal = true
+	for _ = 1, 30 do local o = tC:moverMesa("mesa3", 2, 0, false); if not o then okMal = false; break end end
+	assert(not okMal, "dejó meter la mesa en el pasillo")
+	local o2 = tC:moverMesa("mesa1", 9, 0, false)
+	assert(not o2, "aceptó un movimiento de 9")
+end)
+paso("7.11b · vender muebles y adornos (mitad del costo) y reglas al vender", function()
+	local p = tC.perfil
+	local antes = p.dinero
+	local ok, err = tC:venderMueble("mesa3"); assert(ok, err)
+	assert(p.dinero == antes + 325, "reembolso de la mesa 3: " .. (p.dinero - antes))
+	assert(not tC:venderMueble("vitrina2"), "vendió la vitrina 2 con cartas")
+	assert(not tC:venderMueble("mesaSueltas2"), "vendió la mesa 2 con cartas")
+	table.insert(p.decor, "plantas")
+	ok, err = tC:venderDecor("plantas"); assert(ok, err)
+	assert(not table.find(p.decor, "plantas"), "no se quitó el adorno")
+end)
+paso("7.11b · torneo: reglas para organizarlo y torneo completo con ganancia", function()
+	local p = tC.perfil
+	assert(not tC:organizarTorneo("barrio"), "dejó organizarlo con la tienda cerrada")
+	tC.abierta = true; tC.restante = 200
+	assert(not tC:organizarTorneo("nada"), "aceptó un torneo que no existe")
+	local antes = p.dinero
+	local ok, err = tC:organizarTorneo("semanal"); assert(ok, err)
+	assert(not tC:organizarTorneo("barrio"), "dejó dos torneos a la vez")
+	local errores = R.correrTareas(2500)
+	assert(#errores == 0, "errores en el torneo: " .. table.concat(errores, " | "))
+	assert(tC.torneo == nil and tC.ultimoTorneo and tC.ultimoTorneo.estado == "terminado", "el torneo no terminó: " .. tostring(tC.torneo and tC.torneo.msg))
+	assert(math.abs(p.dinero - (antes + 15 * 8 - 80)) < 0.01, "la ganancia no cuadra: " .. (p.dinero - antes))
+	assert(#tC.ultimoTorneo.rondas[4] == 1, "no hubo campeón")
+	assert(not tC:organizarTorneo("barrio"), "dejó otro torneo el mismo día")
+	tC.abierta = false
 end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

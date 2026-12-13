@@ -105,7 +105,8 @@ local function frase(tipo, ...)
 end
 
 -- Un estante: fondo, costados y 2 repisas de 8 sobres. cf mira hacia el pasillo (LookVector).
-local function construirEstante(m, cf, i)
+local function construirEstante(padre, cf, i)
+	local m = Instance.new("Model"); m.Name = "Mueble_Estante" .. i; m.Parent = padre -- cada estante en su modelo (se puede vender)
 	local MADERA = Color3.fromRGB(160, 110, 70)
 	local function pz(nombre, tam, off, extra)
 		local props = { Name = nombre, Size = tam, CFrame = cf * CFrame.new(off), Color = MADERA, Material = Enum.Material.Wood }
@@ -127,7 +128,7 @@ local function construirEstante(m, cf, i)
 	-- «Tomar uno»: abrir un sobre de tu propio estante (como en My Trading Card Shop)
 	local pTomar = Instance.new("ProximityPrompt"); pTomar.Style = Enum.ProximityPromptStyle.Custom; pTomar.ActionText = "Tomar uno"; pTomar.ObjectText = "Abrir un sobre del estante"
 	pTomar.HoldDuration = 0; pTomar.KeyboardKeyCode = Enum.KeyCode.F; pTomar.MaxActivationDistance = 9; pTomar.RequiresLineOfSight = false; pTomar.Enabled = false; pTomar.Parent = letrero
-	return { pTomar = pTomar, cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
+	return { modelo = m, pTomar = pTomar, cf = cf, repisas = repisas, texto = tLetrero, prompt = pr, sobres = sobres, frente = (cf * CFrame.new(0, 0, -5)).Position + Vector3.new(0, 3, 0) }
 end
 
 local function nuevoHoy() return { ventas = 0, ingresos = 0, sinStock = 0, enojados = 0, caros = 0, served = 0, gastos = 0, xp = 0, resenas = {}, felices = 0 } end
@@ -149,9 +150,14 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local MORADO = Color3.fromRGB(46, 30, 96)
 	local AFUERA = Vector3.new(0, 0, 1)
 	-- Local de 48 x 40: x de -24 a 24, z de -22 (fondo) a 18 (fachada). Afuera: banqueta y calle.
-	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = Color3.fromRGB(235, 220, 190), Material = Enum.Material.WoodPlanks }, m)
+	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = Color3.fromRGB(235, 220, 190), Material = Enum.Material.WoodPlanks }, m):SetAttribute("Superficie", "piso")
 	local pared = { Color = Color3.fromRGB(255, 240, 220), Material = Enum.Material.SmoothPlastic }
-	local function muro(nombre, tam, pos, extra) local q = parte(pared, m); q.Name = nombre; q.Size = tam; q.Position = o + pos; for k, v in pairs(extra or {}) do q[k] = v end; return q end
+	local SUP = { FachadaBaja = "fachada", FachadaAlta = "fachada", Marco = "fachada", Dintel = "fachada", Fondo = "paredes", Izq = "paredes", Der = "paredes" }
+	local function muro(nombre, tam, pos, extra)
+		local q = parte(pared, m); q.Name = nombre; q.Size = tam; q.Position = o + pos; for k, v in pairs(extra or {}) do q[k] = v end
+		if SUP[nombre] then q:SetAttribute("Superficie", SUP[nombre]) end -- se puede pintar desde 🛠️ Construir
+		return q
+	end
 	local fondo = muro("Fondo", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, -22))
 	muro("Izq", Vector3.new(1, 12, 40), Vector3.new(-24, 6.5, -2))
 	muro("Der", Vector3.new(1, 12, 40), Vector3.new(24, 6.5, -2))
@@ -180,6 +186,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	cartel(letrero, "Tienda de " .. jugador.DisplayName)
 	local toldo = parte({ Name = "Toldo", Size = Vector3.new(48, 0.4, 3), CFrame = CFrame.new(o + Vector3.new(0, 12.6, 19.4)) * CFrame.Angles(math.rad(-15), 0, 0), Color = Color3.fromRGB(255, 122, 61) }, m)
 	toldo.Material = Enum.Material.Fabric
+	toldo:SetAttribute("Superficie", "toldo")
 
 	-- Estantes: tres en la pared del fondo y uno en la pared izquierda
 	local estantes = {}
@@ -358,6 +365,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 
 	for i in ipairs(estantes) do t:conectarEstante(i) end
 	t:pintarLocal() -- ampliación, estantes 5 y 6 y mesas de juego (si ya los compró)
+	t:pintarColores() -- colores que eligió en 🛠️ Construir → Pintar
 	pDejar.Triggered:Connect(function(quien) if quien == jugador then t:dejarCaja() end end)
 	pTirar.Triggered:Connect(function(quien) if quien == jugador then t:tirarCaja() end end)
 	pCobrar.Triggered:Connect(function(quien)
@@ -409,7 +417,9 @@ function Tienda:pintarLocal()
 			local props = { Name = nombre, Size = tam, Position = o + pos }
 			for k, v in pairs(pared) do props[k] = v end
 			for k, v in pairs(extra or {}) do props[k] = v end
-			return parte(props, f)
+			local q = parte(props, f)
+			q:SetAttribute("Superficie", "paredes") -- se puede pintar desde 🛠️ Construir
+			return q
 		end
 		-- el muro del fondo del local se cambia por uno con puerta (8 de ancho, a la derecha)
 		if self.fondo then self.fondo:Destroy(); self.fondo = nil end
@@ -421,8 +431,8 @@ function Tienda:pintarLocal()
 		local cartelS = parte({ Name = "CartelSala", Size = Vector3.new(7.6, 1.4, 0.2), CFrame = CFrame.lookAt(pc, pc + Vector3.new(0, 0, 1)), Color = MORADO }, f)
 		cartel(cartelS, "🎲 SALA DE JUEGO")
 		-- el cuarto nuevo
-		parte({ Name = "PisoSala", Size = Vector3.new(48, 1, 26), Position = o + Vector3.new(0, 0.5, (SALA_Z0 + SALA_Z1) / 2), Color = Color3.fromRGB(205, 225, 245), Material = Enum.Material.WoodPlanks }, f)
-		muro("FondoSala", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, SALA_Z1))
+		parte({ Name = "PisoSala", Size = Vector3.new(48, 1, 26), Position = o + Vector3.new(0, 0.5, (SALA_Z0 + SALA_Z1) / 2), Color = Color3.fromRGB(205, 225, 245), Material = Enum.Material.WoodPlanks }, f):SetAttribute("Superficie", "piso")
+		self.fondoSala = muro("FondoSala", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, SALA_Z1))
 		muro("IzqSala", Vector3.new(1, 12, 26), Vector3.new(-24, 6.5, (SALA_Z0 + SALA_Z1) / 2))
 		muro("DerSala", Vector3.new(1, 12, 26), Vector3.new(24, 6.5, (SALA_Z0 + SALA_Z1) / 2))
 		-- tapete del pasillo y lámparas
@@ -447,26 +457,33 @@ function Tienda:pintarLocal()
 	self.mesas = self.mesas or {}
 	for _, id in ipairs({ "mesa1", "mesa2", "mesa3", "mesa4" }) do
 		if p.muebles[id] and not self.mesas[id] then
-			local c = o + POS_MESAS[id]
+			-- dónde va: la posición que el jugador eligió al moverla (🛠️ Construir → Mover) o la de fábrica
+			local pm = p.posMesas and p.posMesas[id]
+			local c = o + (pm and Vector3.new(pm.x, 0, pm.z) or POS_MESAS[id])
+			local girada = pm and pm.r == 1
+			local function rot(v) return girada and Vector3.new(v.Z, v.Y, v.X) or v end -- girada: lo largo queda de frente
 			local fm = Instance.new("Model"); fm.Name = "MesaJuego_" .. id; fm.Parent = m
-			local tabla = parte({ Name = "TableroMesa", Size = Vector3.new(5, 0.3, 3.2), Position = c + Vector3.new(0, 3.3, 0), Color = Color3.fromRGB(40, 110, 70), Material = Enum.Material.Fabric }, fm)
-			parte({ Name = "Borde", Size = Vector3.new(5.4, 0.25, 3.6), Position = c + Vector3.new(0, 3.1, 0), Color = MADERA, Material = Enum.Material.Wood }, fm)
+			local tabla = parte({ Name = "TableroMesa", Size = rot(Vector3.new(5, 0.3, 3.2)), Position = c + Vector3.new(0, 3.3, 0), Color = Color3.fromRGB(40, 110, 70), Material = Enum.Material.Fabric }, fm)
+			parte({ Name = "Borde", Size = rot(Vector3.new(5.4, 0.25, 3.6)), Position = c + Vector3.new(0, 3.1, 0), Color = MADERA, Material = Enum.Material.Wood }, fm)
 			parte({ Name = "Pata", Size = Vector3.new(0.6, 2.6, 0.6), Position = c + Vector3.new(0, 1.8, 0), Color = MORADO }, fm)
 			local asientos = {}
 			for k, dx in ipairs({ -3.6, 3.6 }) do
-				local seat = Instance.new("Seat"); seat.Name = "Banco"; seat.Anchored = true; seat.Size = Vector3.new(1.8, 0.4, 1.8); seat.Position = c + Vector3.new(dx, 2.1, 0)
+				local off = rot(Vector3.new(dx, 0, 0))
+				local seat = Instance.new("Seat"); seat.Name = "Banco"; seat.Anchored = true; seat.Size = Vector3.new(1.8, 0.4, 1.8); seat.Position = c + off + Vector3.new(0, 2.1, 0)
 				seat.Color = Color3.fromRGB(255, 138, 61); seat.CFrame = CFrame.lookAt(seat.Position, c + Vector3.new(0, 2.1, 0)); seat.Disabled = false; seat.Parent = fm
-				parte({ Name = "PataBanco", Size = Vector3.new(0.4, 1.6, 0.4), Position = c + Vector3.new(dx, 1.1, 0), Color = MORADO }, fm)
+				parte({ Name = "PataBanco", Size = Vector3.new(0.4, 1.6, 0.4), Position = c + off + Vector3.new(0, 1.1, 0), Color = MORADO }, fm)
 				asientos[k] = seat
 			end
 			local pl = c + Vector3.new(0, 6.4, 0)
 			local cartelM = parte({ Name = "CartelMesa", Size = Vector3.new(4.6, 1.1, 0.2), CFrame = CFrame.lookAt(pl, pl + Vector3.new(0, 0, 1)), Color = MORADO, CanCollide = false }, fm)
 			local tc = cartel(cartelM, "🎲 $" .. Progreso.tarifaMesa(p) .. " por jugar")
 			local cartas = Instance.new("Folder"); cartas.Name = "Cartas"; cartas.Parent = fm
-			self.mesas[id] = { c = c, tablero = tabla, asientos = asientos, cartas = cartas, ocupada = false, texto = tc }
+			self.mesas[id] = { c = c, tablero = tabla, asientos = asientos, cartas = cartas, ocupada = false, texto = tc, modelo = fm, girada = girada }
 		end
 	end
 	for _, me in pairs(self.mesas) do me.texto.Text = "🎲 $" .. Progreso.tarifaMesa(p) .. " por jugar" end
+	if self.pintarZona then self:pintarZona() end -- 2ª ampliación: zona de coleccionistas (TiendaExtra)
+	if self.pintarColores then self:pintarColores() end
 end
 
 -- Comprar la ampliación o un mueble (desde 🛠️ Construir)
@@ -523,7 +540,8 @@ function Tienda:partidaMesa(id)
 		self:emitir()
 		-- cartas sobre la mesa
 		for k, dx in ipairs({ -1.2, 1.2 }) do
-			local c = parte({ Name = "CartaJuego", Size = Vector3.new(1, 0.04, 1.4), Position = me.c + Vector3.new(dx, 3.47, 0), CanCollide = false, Transparency = 1 }, me.cartas)
+			local off = me.girada and Vector3.new(0, 0, dx) or Vector3.new(dx, 0, 0)
+			local c = parte({ Name = "CartaJuego", Size = Vector3.new(1, 0.04, 1.4), Position = me.c + off + Vector3.new(0, 3.47, 0), CanCollide = false, Transparency = 1 }, me.cartas)
 			pcall(function() Tienda.cartaEnPieza(c, tostring(math.random(1, 206)), Enum.NormalId.Top) end)
 		end
 		local dur = 25 + math.random() * 20
@@ -552,7 +570,7 @@ function Tienda:cicloMesas()
 		task.wait(6 + math.random() * 8)
 		if not self.abierta or self.puertasCerradas then break end
 		local libres = {}
-		for id, me in pairs(self.mesas or {}) do if not me.ocupada then table.insert(libres, id) end end
+		for id, me in pairs(self.mesas or {}) do if not me.ocupada and not self.torneo then table.insert(libres, id) end end
 		if #libres > 0 and math.random() < 0.7 then task.spawn(function() self:partidaMesa(libres[math.random(1, #libres)]) end) end
 	end
 end
@@ -1165,15 +1183,25 @@ function Tienda:cambiarPrecio(tipo, delta)
 end
 
 -- ===== Clientes =====
+-- 0 = local, 1 = Sala de juego, 2 = Zona de coleccionistas (las puertas están en x = 18, una tras otra)
+local Z_PUERTAS = { SALA_Z0, SALA_Z1 }
+function Tienda:cuarto(pos)
+	local z = pos.Z - self.o.Z
+	if z < SALA_Z1 then return 2 elseif z < SALA_Z0 then return 1 end
+	return 0
+end
 function Tienda:caminar(hum, destino, limite)
-	-- si hay que pasar entre el local y la Sala de juego, va por la puerta del fondo
+	-- si hay que pasar de un cuarto a otro, va por las puertas del fondo, una por una
 	local raiz = hum.Parent and hum.Parent:FindFirstChild("HumanoidRootPart")
-	if raiz and self.perfil.ampliado and self:enSala(raiz.Position) ~= self:enSala(destino) then
-		local a = self.o + Vector3.new(PUERTA_SALA_X, 3, SALA_Z0 + 4)
-		local b = self.o + Vector3.new(PUERTA_SALA_X, 3, SALA_Z0 - 4)
-		local entrando = not self:enSala(raiz.Position)
-		self:caminarDirecto(hum, entrando and a or b, 10)
-		self:caminarDirecto(hum, entrando and b or a, 6)
+	if raiz and self.perfil.ampliado then
+		local desde, hasta = self:cuarto(raiz.Position), self:cuarto(destino)
+		while desde ~= hasta and hum.Parent do
+			local paso = hasta > desde and 1 or -1
+			local zp = Z_PUERTAS[paso == 1 and desde + 1 or desde]
+			self:caminarDirecto(hum, self.o + Vector3.new(PUERTA_SALA_X, 3, zp + 4 * paso), 10)
+			self:caminarDirecto(hum, self.o + Vector3.new(PUERTA_SALA_X, 3, zp - 4 * paso), 6)
+			desde += paso
+		end
 	end
 	self:caminarDirecto(hum, destino, limite)
 end
@@ -1191,7 +1219,7 @@ function Tienda:acomodarFila()
 		if c.hum.Parent then
 			local raiz = c.npc and c.npc:FindFirstChild("HumanoidRootPart")
 			local destino = self.filaPos[math.min(i, #self.filaPos)]
-			if raiz and self:enSala(raiz.Position) then task.spawn(function() self:caminar(c.hum, destino, 15) end) else c.hum:MoveTo(destino) end
+			if raiz and self:cuarto(raiz.Position) > 0 then task.spawn(function() self:caminar(c.hum, destino, 15) end) else c.hum:MoveTo(destino) end
 		end
 	end
 	self.pCobrar.Enabled = #self.fila > 0
@@ -1277,7 +1305,7 @@ function Tienda:nuevoCliente()
 		local c = { npc = npc, hum = hum, cobrado = false, lineas = {}, compra = nil }
 		if coleccionista then
 			globo(cabeza, frase("coleccionistaMira"), 2.5)
-			self:caminar(hum, self.vitrinaPos + Vector3.new(-4, 3, 0), 10)
+			self:caminar(hum, self.puntoVitrina and self:puntoVitrina() or (self.vitrinaPos + Vector3.new(-4, 3, 0)), 22)
 			task.wait(1.2)
 			local compra, motivo = Coleccion.compraColeccionista(p)
 			self:pintarExhibicion()
@@ -1285,7 +1313,7 @@ function Tienda:nuevoCliente()
 			c.compra = compra
 			globo(cabeza, frase("coleccionistaCompra", compra.g.nota), 3)
 		elseif sueltas then
-			self:caminar(hum, self.mesaPos + Vector3.new(0, 3, -4), 10)
+			self:caminar(hum, self.puntoMesa and self:puntoMesa() or (self.mesaPos + Vector3.new(0, 3, -4)), 22)
 			task.wait(1.2)
 			local compra = Coleccion.compraSueltas(p)
 			self:pintarExhibicion()
@@ -1599,4 +1627,9 @@ function Tienda:destruir()
 	tiendas[self.jugador] = nil
 end
 
+-- Ayudantes para TiendaExtra (torneos, construir libre, zona de coleccionistas, mercancía, regulares…)
+Tienda._h = { parte = parte, cartel = cartel, globo = globo, frase = frase, r2 = r2, defSobre = defSobre, cartaEnPieza = cartaEnPieza, construirEstante = construirEstante,
+	CAJA_SOBRES = CAJA_SOBRES, CAP_ESTANTE = CAP_ESTANTE, SALA_Z0 = SALA_Z0, SALA_Z1 = SALA_Z1, PUERTA_SALA_X = PUERTA_SALA_X, POS_MESAS = POS_MESAS,
+	POS_ESTANTES_SALA = POS_ESTANTES_SALA, temporadaHoy = temporadaHoy, disponible = disponible }
+require(script.Parent:WaitForChild("TiendaExtra"))(Tienda)
 return Tienda

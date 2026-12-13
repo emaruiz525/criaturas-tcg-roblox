@@ -94,6 +94,30 @@ P.MUEBLES = {
 	{ id = "mesa4", tipo = "mesa", nombre = "Mesa de juego 4", desc = "La sala llena de jugadores", costo = 800, nivel = 8, requiere = "mesa3" },
 	{ id = "estante5", tipo = "estante", nombre = "Estante 5 (en la sala)", desc = "16 sobres más a la venta", costo = 450, nivel = 5 },
 	{ id = "estante6", tipo = "estante", nombre = "Estante 6 (en la sala)", desc = "Otros 16 sobres a la venta", costo = 600, nivel = 7, requiere = "estante5" },
+	{ id = "vitrina2", tipo = "vitrina", nombre = "Vitrina 2 (zona de coleccionistas)", desc = "6 gradeadas más a la venta para los coleccionistas", costo = 900, nivel = 7, zona = true },
+	{ id = "mesaSueltas2", tipo = "sueltas", nombre = "Mesa de sueltas 2 (zona de coleccionistas)", desc = "8 cartas sueltas más a la venta", costo = 600, nivel = 7, zona = true },
+}
+-- Segunda ampliación (7.11b): un cuarto al fondo de la Sala de juego para coleccionistas
+P.AMPLIACION2 = { id = "zona", nombre = "Zona de coleccionistas (2ª ampliación)", desc = "Un cuarto al fondo de la Sala de juego: caben una vitrina y una mesa de sueltas más", costo = 3000, nivel = 7 }
+-- Al vender un mueble o adorno te regresan la mitad de lo que costó
+function P.reembolso(costo) return math.floor(costo * 0.5) end
+
+-- ===== Torneos en tu tienda (7.11b): 8 jugadores pagan inscripción; tú pagas el premio al campeón =====
+P.TORNEOS = {
+	{ id = "barrio", nombre = "Torneo de barrio", insc = 6, premio = 30, nivel = 4, mesas = 1, xp = 25, desc = "Para empezar: los vecinos del barrio" },
+	{ id = "semanal", nombre = "Torneo semanal", insc = 15, premio = 80, nivel = 6, mesas = 2, xp = 40, desc = "Jugadores de toda la ciudad" },
+	{ id = "gran", nombre = "Gran torneo", insc = 30, premio = 150, nivel = 8, mesas = 3, cal = 4, xp = 60, desc = "Solo para tiendas con buena fama (4 ★ o más)" },
+}
+P.TORNEO = {}; for _, t in ipairs(P.TORNEOS) do P.TORNEO[t.id] = t end
+P.NOMBRES_TORNEO = { "Leo", "Vale", "Iker", "Ximena", "Toto", "Renata", "Mateo", "Sofía", "Emi", "Dani", "Santi", "Regina", "Bruno", "Camila", "Diego", "Ana Pau", "Chuy", "Fer", "Moni", "Rodri" }
+
+-- ===== Pintar la tienda (7.11b) =====
+P.COSTO_PINTAR = 20
+P.SUPERFICIES = { { id = "paredes", nombre = "Paredes" }, { id = "piso", nombre = "Piso" }, { id = "fachada", nombre = "Fachada" }, { id = "toldo", nombre = "Toldo" } }
+P.COLORES = {
+	{ "Crema", 255, 240, 220 }, { "Blanco", 250, 250, 250 }, { "Menta", 190, 235, 215 }, { "Cielo", 190, 220, 250 }, { "Lavanda", 220, 205, 250 },
+	{ "Durazno", 255, 215, 185 }, { "Amarillo", 255, 230, 150 }, { "Gris", 200, 200, 210 }, { "Madera", 235, 220, 190 }, { "Café", 150, 105, 70 },
+	{ "Morado", 70, 45, 140 }, { "Marino", 40, 50, 110 }, { "Bosque", 40, 110, 70 }, { "Rojo", 190, 60, 60 }, { "Naranja", 255, 122, 61 }, { "Carbón", 45, 45, 55 },
 }
 P.MUEBLE = {}; for _, m in ipairs(P.MUEBLES) do P.MUEBLE[m.id] = m end
 -- Tarifa que paga cada jugador por usar una mesa (sube con tu calificación)

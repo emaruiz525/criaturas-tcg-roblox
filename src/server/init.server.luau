@@ -32,6 +32,7 @@ local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent
 local fEntrar = Instance.new("RemoteFunction"); fEntrar.Name = "Entrar"; fEntrar.Parent = remotos -- JUGAR en la portada: aparece el personaje en su tienda
 local fDeCero = Instance.new("RemoteFunction"); fDeCero.Name = "EmpezarDeCero"; fDeCero.Parent = remotos -- portada: borrar la partida (con respaldo)
 local fDiag = Instance.new("RemoteFunction"); fDiag.Name = "Diagnostico"; fDiag.Parent = remotos -- solo probadores: cómo va la ciudad en el servidor
+local eTorneo = Instance.new("RemoteEvent"); eTorneo.Name = "TorneoTienda"; eTorneo.Parent = remotos -- cuadro del torneo en tu tienda, en vivo
 local eResumenDia = Instance.new("RemoteEvent"); eResumenDia.Name = "ResumenDia"; eResumenDia.Parent = remotos
 local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "IniciarCobro"; fIniciarCobro.Parent = remotos
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
@@ -208,6 +209,8 @@ local function recibir(j)
 end
 Players.PlayerAdded:Connect(recibir)
 for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end
+
+Tienda.alTorneo = function(t, vista) if t.jugador.Parent then eTorneo:FireClient(t.jugador, vista) end end
 
 fDiag.OnServerInvoke = function(j)
 	if not esProbador(j) then return nil end
@@ -456,6 +459,20 @@ manejarProgreso = function(j, accion, a)
 		else res.ok, res.error = t:contratar("tono", a == true) end
 	elseif accion == "exclusivo" then
 		res.ok, res.error = t:comprarExclusivo()
+	elseif accion == "venderMueble" then
+		res.ok, res.error = t:venderMueble(tostring(a))
+	elseif accion == "venderDecor" then
+		res.ok, res.error = t:venderDecor(tostring(a))
+	elseif accion == "moverMesa" then
+		if type(a) ~= "table" then return { ok = false, error = "Movimiento inválido" } end
+		res.ok, res.error = t:moverMesa(tostring(a.id), a.dx, a.dz, a.girar == true)
+		if res.ok then return { ok = true } end -- respuesta corta: se mueve muchas veces seguidas
+	elseif accion == "pintar" then
+		if type(a) ~= "table" then return { ok = false, error = "Color inválido" } end
+		res.ok, res.error = t:pintar(tostring(a.s), a.c)
+	elseif accion == "torneo" then
+		res.ok, res.error = t:organizarTorneo(tostring(a))
+		if res.ok then res.msg = "🏆 ¡Torneo organizado! Ve a tu Sala de juego" end
 	end
 	local u = unicasDe(p)
 	local lista = {}
@@ -472,16 +489,17 @@ manejarProgreso = function(j, accion, a)
 	res.racha = { dias = p.racha.dias, cobrado = p.racha.cobrado, premios = Progreso.RACHA }
 	res.logros = Progreso.listaLogros(p, u)
 	res.decor = {}
-	for _, d in ipairs(Progreso.DECOR) do table.insert(res.decor, { id = d.id, nombre = d.nombre, desc = d.desc, costo = d.costo, nivel = d.nivel, amb = d.amb, tiene = table.find(p.decor, d.id) ~= nil }) end
+	for _, d in ipairs(Progreso.DECOR) do table.insert(res.decor, { id = d.id, nombre = d.nombre, desc = d.desc, costo = d.costo, nivel = d.nivel, amb = d.amb, tiene = table.find(p.decor, d.id) ~= nil, reembolso = Progreso.reembolso(d.costo) }) end
 	res.ambiente = Progreso.ambiente(p)
 	local A = Progreso.AMPLIACION
 	res.ampliacion = { id = A.id, nombre = A.nombre, desc = A.desc, costo = A.costo, nivel = A.nivel, tiene = p.ampliado == true }
 	res.muebles = {}
 	for _, mb in ipairs(Progreso.MUEBLES) do
 		table.insert(res.muebles, { id = mb.id, tipo = mb.tipo, nombre = mb.nombre, desc = mb.desc, costo = mb.costo, nivel = mb.nivel, tiene = p.muebles[mb.id] == true,
-			requiere = mb.requiere and not p.muebles[mb.requiere] and Progreso.MUEBLE[mb.requiere].nombre or nil })
+			requiere = mb.requiere and not p.muebles[mb.requiere] and Progreso.MUEBLE[mb.requiere].nombre or nil, zona = mb.zona == true, reembolso = Progreso.reembolso(mb.costo) })
 	end
 	res.tarifaMesa = Progreso.tarifaMesa(p)
+	res.construir = t:vistaConstruir() -- pintar, 2ª ampliación y torneos (7.11b)
 	res.empleados = {}
 	for _, e in ipairs(Progreso.EMPLEADOS) do table.insert(res.empleados, { id = e.id, nombre = e.nombre, genero = e.genero, nivel = e.nivel, sueldo = e.sueldo, txt = e.txt, tiene = p.empleados[e.id] == true }) end
 	res.exclusivo = Progreso.exclusivoHoy(p)

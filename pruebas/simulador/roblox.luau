@@ -228,13 +228,16 @@ R.servicio = servicio
 
 -- ===== task: las tareas se guardan y se corren al final (como en Roblox, después de construir) =====
 local pendientes = {}
+-- reloj virtual: cada task.wait lo adelanta (así los ciclos con os.clock terminan sin esperar de verdad)
+R.reloj = 0
+R.os = setmetatable({ clock = function() return R.reloj end }, { __index = os })
 local deTarea = setmetatable({}, { __mode = "k" }) -- corrutinas creadas por task.*: solo esas ceden en task.wait
 local function nueva(f) local co = coroutine.create(f); deTarea[co] = true; return co end
 R.task = {
 	spawn = function(f, ...) local co = nueva(f); table.insert(pendientes, { co, { ... } }); return co end,
 	defer = function(f, ...) local co = nueva(f); table.insert(pendientes, { co, { ... } }); return co end,
 	delay = function(_, f, ...) local co = nueva(f); table.insert(pendientes, { co, { ... } }); return co end,
-	wait = function() local co = coroutine.running(); if co and deTarea[co] then coroutine.yield() end return 0.03 end,
+	wait = function(n) R.reloj += (n or 0.03); local co = coroutine.running(); if co and deTarea[co] then coroutine.yield() end return n or 0.03 end,
 	cancel = function() end,
 }
 -- corre cada tarea pendiente unos pasos (los ciclos infinitos de la tienda se detienen solos)

@@ -138,7 +138,7 @@ function CardShow.iniciar(deps)
 		for _, k in ipairs(st.sueltas) do p.coleccion[k] = (p.coleccion[k] or 0) + 1 end
 		Coleccion.asegurar(p)
 		for _, g in ipairs(st.gradeadas) do
-			if #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end -- sin perder la calificación
+			if #p.vitrina < Coleccion.maxVitrina(p) then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end -- sin perder la calificación
 		end
 		p.csStock = nil
 		local t = Tienda.de(j)
@@ -155,7 +155,7 @@ function CardShow.iniciar(deps)
 		Coleccion.asegurar(p)
 		for _, g in ipairs(m.gradeadas) do
 			local o = g.origen; g.origen = nil
-			if o == "vitrina" and #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end
+			if o == "vitrina" and #p.vitrina < Coleccion.maxVitrina(p) then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end
 		end
 		m.cajasObj, m.gradeadas, m.sueltas = {}, {}, {}
 		local t = Tienda.de(j)
@@ -751,7 +751,7 @@ function CardShow.iniciar(deps)
 				if k then -- sale de la maleta y regresa a donde estaba
 					local g = table.remove(m.gradeadas, k)
 					local o = g.origen; g.origen = nil
-					if o == "vitrina" and #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end
+					if o == "vitrina" and #p.vitrina < Coleccion.maxVitrina(p) then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end
 				else
 					if espacioUsado(m) + D.ESPACIO.gradeada > s.espacio then return { ok = false, error = "Ya no cabe en tu maleta" } end
 					local iv, il = buscar(p.vitrina), buscar(p.gradeListas)
@@ -860,7 +860,7 @@ function CardShow.iniciar(deps)
 			end
 			local precio = modo == "ofrece" and oferta or it.pide
 			if p.dinero < precio then return { ok = false, error = "No te alcanza" } end
-			if it.nota > 0 and #p.vitrina + #sh.stock.gradeadas >= Coleccion.MAX_VITRINA then return { ok = false, error = "Tu vitrina ya está llena (6). Vende alguna gradeada primero." } end
+			if it.nota > 0 and #p.vitrina + #sh.stock.gradeadas >= Coleccion.maxVitrina(p) then return { ok = false, error = "Tu vitrina ya está llena (" .. Coleccion.maxVitrina(p) .. "). Vende alguna gradeada primero." } end
 			p.dinero = r2(p.dinero - precio); it.vendido = true
 			if it.nota > 0 then table.insert(sh.stock.gradeadas, { id = p.sigId or 1, clave = it.clave, nota = it.nota, valor = it.valor }); p.sigId = (p.sigId or 1) + 1
 			else table.insert(sh.stock.sueltas, it.clave) end

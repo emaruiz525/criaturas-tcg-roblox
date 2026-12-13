@@ -118,63 +118,201 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		pintarPersonal(r); vPer.abrir()
 	end
 
-	-- ===== Construir: ampliación, muebles y decoración =====
-	local vCon = E.ventana(gui, "Construir", "construir", 560, 460, C.morado)
+	-- ===== Construir: pintar, ampliaciones, muebles (mover y vender) y decoración =====
+	local vCon = E.ventana(gui, "Construir", "construir", 600, 480, C.morado)
 	local lCon = lista(vCon)
-	local function pintarConstruir(r)
+	local pintarConstruir
+	local function boton(padre, texto, color, ancho, x, fn)
+		local b = E.boton(padre, texto, color, UDim2.new(0, ancho, 0, 44), UDim2.new(1, x, 0.5, -23), 23)
+		b.Activated:Connect(fn)
+		return b
+	end
+	pintarConstruir = function(r)
 		vaciar(lCon)
 		local nivel = (r.perfil and r.perfil.nivel) or 1
 		local orden = 0
 		local function o() orden += 1; return orden end
 		local function titulo(t) E.texto(lCon, { Size = UDim2.new(1, 0, 0, 24), Text = t, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "titulo") end
-		local function filaCompra(nombre, desc, costo, tiene, nivelReq, bloqueo, accion, id)
-			local g = E.fila(lCon, 70, 22, tiene and C.filaVerde or nil); g.LayoutOrder = o()
-			E.texto(g, { Size = UDim2.new(1, -170, 0, 24), Position = UDim2.new(0, 14, 0, 8), Text = nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
-			E.texto(g, { Size = UDim2.new(1, -170, 0, 30), Position = UDim2.new(0, 14, 0, 34), Text = desc, TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
+		local function accion(a, arg) local nr = pedir(a, arg); if nr and nr.construir then pintarConstruir(nr) end end
+		-- fila: nombre, descripción y a la derecha: comprar / candado / bloqueo / (si ya lo tiene) mover y vender
+		local function fila(nombre, desc, costo, tiene, nivelReq, bloqueo, alComprar, extras)
+			local g = E.fila(lCon, 74, 22, tiene and C.filaVerde or nil); g.LayoutOrder = o()
+			E.texto(g, { Size = UDim2.new(1, -250, 0, 24), Position = UDim2.new(0, 14, 0, 8), Text = nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(g, { Size = UDim2.new(1, -250, 0, 32), Position = UDim2.new(0, 14, 0, 36), Text = desc, TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
 			if tiene then
-				E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "✓ Ya lo tienes", TextColor3 = C.verdeSombra, ZIndex = 23 }, "titulo")
+				if extras and extras.vender then boton(g, "Vender $" .. fmt(extras.vender), C.rojo, 116, -126, extras.alVender) end
+				if extras and extras.mover then boton(g, "↔️ Mover", C.azul, 100, -236, extras.mover) end
+				if not (extras and (extras.vender or extras.mover)) then E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "✓ Ya lo tienes", TextColor3 = C.verdeSombra, ZIndex = 23 }, "titulo") end
 			elseif nivel < nivelReq then
 				E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "🔒 Nivel " .. nivelReq, TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
 			elseif bloqueo then
-				E.texto(g, { Size = UDim2.new(0, 140, 0, 40), Position = UDim2.new(1, -148, 0.5, -20), Text = bloqueo, TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+				E.texto(g, { Size = UDim2.new(0, 160, 0, 44), Position = UDim2.new(1, -168, 0.5, -22), Text = bloqueo, TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
 			else
-				local b = E.boton(g, "$" .. fmt(costo), C.verde, UDim2.new(0, 120, 0, 48), UDim2.new(1, -130, 0.5, -25), 23)
-				b.Activated:Connect(function() local nr = pedir(accion, id); if nr then pintarConstruir(nr) end end)
+				boton(g, "$" .. fmt(costo), C.verde, 120, -130, alComprar)
 			end
 		end
-		-- Ampliación
-		titulo("🏗️ Ampliación del local")
+		local cons = r.construir or {}
+		-- 🎨 Pintar
+		titulo(string.format("🎨 Pintar tu tienda · $%d por cambio", cons.costoPintar or 20))
+		for _, sup in ipairs(cons.superficies or {}) do
+			local g = E.fila(lCon, 64, 22); g.LayoutOrder = o()
+			E.texto(g, { Size = UDim2.new(0, 96, 0, 24), Position = UDim2.new(0, 12, 0.5, -12), Text = sup.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			local tira = Instance.new("ScrollingFrame"); tira.Size = UDim2.new(1, -120, 0, 52); tira.Position = UDim2.new(0, 110, 0.5, -26); tira.BackgroundTransparency = 1; tira.BorderSizePixel = 0
+			tira.ScrollBarThickness = 4; tira.ScrollingDirection = Enum.ScrollingDirection.X; tira.AutomaticCanvasSize = Enum.AutomaticSize.X; tira.CanvasSize = UDim2.new(); tira.ZIndex = 23; tira.Parent = g
+			local hl = Instance.new("UIListLayout"); hl.FillDirection = Enum.FillDirection.Horizontal; hl.Padding = UDim.new(0, 6); hl.VerticalAlignment = Enum.VerticalAlignment.Center; hl.Parent = tira
+			for ci, c in ipairs(cons.colores or {}) do
+				local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 40, 0, 40); b.Text = ""; b.AutoButtonColor = true; b.BackgroundColor3 = Color3.fromRGB(c.r, c.g, c.b); b.ZIndex = 24; b.Parent = tira
+				E.redondo(b, 20)
+				local actual = (cons.actuales or {})[sup.id] == ci
+				E.borde(b, actual and C.verde or Color3.fromRGB(255, 255, 255), actual and 4 or 2)
+				b.Activated:Connect(function() if not actual then accion("pintar", { s = sup.id, c = ci }) end end)
+			end
+		end
+		-- 🏗️ Ampliaciones
+		titulo("🏗️ Ampliaciones del local")
 		local A = r.ampliacion
-		if A then filaCompra("🎲 " .. A.nombre, A.desc, A.costo, A.tiene, A.nivel, nil, "comprarLocal", A.id) end
-		-- Muebles de la sala
-		titulo(string.format("🪑 Muebles de la Sala de juego · tarifa de mesa: $%d por jugador", r.tarifaMesa or 0))
+		if A then fila("🎲 " .. A.nombre, A.desc, A.costo, A.tiene, A.nivel, nil, function() accion("comprarLocal", A.id) end) end
+		local A2 = cons.ampliacion2
+		if A2 then fila("🏅 " .. A2.nombre, A2.desc, A2.costo, A2.tiene, A2.nivel, A2.bloqueo, function() accion("comprarLocal", A2.id) end) end
+		-- 🪑 Muebles
+		titulo(string.format("🪑 Muebles · tarifa de mesa: $%d por jugador", r.tarifaMesa or 0))
 		for _, mb in ipairs(r.muebles or {}) do
-			local bloqueo = (not (A and A.tiene)) and "Necesita la Sala de juego" or (mb.requiere and ("Antes: " .. mb.requiere)) or nil
-			filaCompra((mb.tipo == "mesa" and "🎲 " or "🗄️ ") .. mb.nombre, mb.desc, mb.costo, mb.tiene, mb.nivel, bloqueo, "comprarLocal", mb.id)
+			local bloqueo
+			if not (A and A.tiene) then bloqueo = "Necesita la Sala de juego"
+			elseif mb.zona and not (A2 and A2.tiene) then bloqueo = "Necesita la Zona de coleccionistas"
+			elseif mb.requiere then bloqueo = "Antes: " .. mb.requiere end
+			local icono = mb.tipo == "mesa" and "🎲 " or mb.tipo == "vitrina" and "🏅 " or mb.tipo == "sueltas" and "🃏 " or "🗄️ "
+			fila(icono .. mb.nombre, mb.desc, mb.costo, mb.tiene, mb.nivel, bloqueo, function() accion("comprarLocal", mb.id) end, {
+				vender = mb.reembolso, alVender = function() accion("venderMueble", mb.id) end,
+				mover = mb.tipo == "mesa" and function() vCon.cerrar(); api.mover(mb.id, mb.nombre) end or nil,
+			})
 		end
+		-- 🌿 Decoración
 		titulo(string.format("🌿 Decoración · ambiente %d (más ambiente = más clientes y más paciencia)", r.ambiente or 0))
-		orden += 1
-		local base = orden
-		-- Decoración
-		for i, d in ipairs(r.decor or {}) do
-			local g = E.fila(lCon, 66, 22, d.tiene and C.filaVerde or nil); g.LayoutOrder = base + i
-			E.texto(g, { Size = UDim2.new(1, -170, 0, 24), Position = UDim2.new(0, 14, 0, 8), Text = d.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
-			E.texto(g, { Size = UDim2.new(1, -170, 0, 18), Position = UDim2.new(0, 14, 0, 36), Text = d.desc .. " · ambiente +" .. d.amb, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
-			if d.tiene then
-				E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "✓ Puesto", TextColor3 = C.verdeSombra, ZIndex = 23 }, "titulo")
-			elseif nivel < d.nivel then
-				E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "🔒 Nivel " .. d.nivel, TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
-			else
-				local b = E.boton(g, "$" .. fmt(d.costo), C.verde, UDim2.new(0, 120, 0, 48), UDim2.new(1, -130, 0.5, -25), 23)
-				b.Activated:Connect(function() local nr = pedir("comprarDecor", d.id); if nr then pintarConstruir(nr) end end)
-			end
+		for _, d in ipairs(r.decor or {}) do
+			fila(d.nombre, d.desc .. " · ambiente +" .. d.amb, d.costo, d.tiene, d.nivel, nil, function() accion("comprarDecor", d.id) end,
+				{ vender = d.reembolso, alVender = function() accion("venderDecor", d.id) end })
 		end
+		E.texto(lCon, { Size = UDim2.new(1, 0, 0, 20), Text = "💸 Al vender un mueble o adorno te regresan la mitad de lo que costó", TextColor3 = C.tinta2, LayoutOrder = o(), ZIndex = 23 }, "cuerpo")
 	end
 	function api.construir()
 		if vCon.visible() then vCon.cerrar() return end
 		local r = pedir("ver"); if not r then return end
 		pintarConstruir(r); vCon.abrir()
 	end
+
+	-- ===== Mover una mesa: flechas según hacia dónde mira tu cámara, girar y listo =====
+	local panelMover
+	function api.mover(id, nombre)
+		if panelMover then panelMover:Destroy() end
+		local jugador = game:GetService("Players").LocalPlayer
+		local resaltado
+		local function miMesa()
+			for _, m in ipairs(workspace:GetChildren()) do
+				if m:IsA("Model") and m:GetAttribute("Dueno") == jugador.UserId then return m:FindFirstChild("MesaJuego_" .. id, true) end
+			end
+		end
+		local function resaltar()
+			if resaltado then resaltado:Destroy() end
+			local m = miMesa()
+			if m then resaltado = Instance.new("Highlight"); resaltado.FillColor = C.verde; resaltado.FillTransparency = 0.6; resaltado.OutlineColor = Color3.new(1, 1, 1); resaltado.Parent = m end
+		end
+		local f = Instance.new("Frame"); f.AnchorPoint = Vector2.new(0.5, 1); f.Size = UDim2.new(0, 430, 0, 148); f.Position = UDim2.new(0.5, 0, 1, -14); f.BackgroundColor3 = Color3.new(1, 1, 1); f.ZIndex = 30; f.Parent = gui
+		E.redondo(f, 18); E.borde(f, C.morado, 3)
+		panelMover = f
+		E.texto(f, { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.new(0, 10, 0, 8), Text = "↔️ Moviendo " .. (nombre or "mesa") .. " · las flechas siguen a tu cámara", ZIndex = 31 }, "titulo")
+		local function mover(dir, girar)
+			local dx, dz = 0, 0
+			if dir then
+				local cam = workspace.CurrentCamera.CFrame
+				local adelante = Vector3.new(cam.LookVector.X, 0, cam.LookVector.Z)
+				local derecha = Vector3.new(cam.RightVector.X, 0, cam.RightVector.Z)
+				local v = (dir == "arriba" and adelante) or (dir == "abajo" and -adelante) or (dir == "der" and derecha) or -derecha
+				if math.abs(v.X) > math.abs(v.Z) then dx = v.X > 0 and 2 or -2 else dz = v.Z > 0 and 2 or -2 end
+			end
+			local r = pedir("moverMesa", { id = id, dx = dx, dz = dz, girar = girar })
+			if r and r.ok ~= false then task.wait(0.15); resaltar() end
+		end
+		-- cruceta: ⬆️ arriba, ⬅️ ⬇️ ➡️ abajo, y 🔄 para girar
+		local bs = { { "⬆️", 76, 38, function() mover("arriba") end }, { "⬅️", 18, 90, function() mover("izq") end }, { "⬇️", 76, 90, function() mover("abajo") end },
+			{ "➡️", 134, 90, function() mover("der") end }, { "🔄", 210, 64, function() mover(nil, true) end } }
+		for _, b in ipairs(bs) do
+			local bb = E.boton(f, b[1], b[1] == "🔄" and C.naranja or C.azul, UDim2.new(0, 54, 0, 46), UDim2.new(0, b[2], 0, b[3]), 31)
+			bb.Activated:Connect(b[4])
+		end
+		local listo = E.boton(f, "✓ Listo", C.verde, UDim2.new(0, 110, 0, 52), UDim2.new(1, -122, 1, -64), 31)
+		listo.Activated:Connect(function() if resaltado then resaltado:Destroy() end; f:Destroy(); panelMover = nil end)
+		resaltar()
+	end
+
+	-- ===== Torneo en tu tienda (se abre desde 🏪 Tienda → 🏆 Torneo) =====
+	local vTor = E.ventana(gui, "🏆 Torneo en tu tienda", "duelo", 820, 520, C.morado)
+	local cTor = Instance.new("Frame"); cTor.Size = UDim2.new(1, -28, 1, -56); cTor.Position = UDim2.new(0, 14, 0, 44); cTor.BackgroundTransparency = 1; cTor.ZIndex = 22; cTor.Parent = vTor.cuerpo
+	local ultimaVistaTorneo, ultimaListaTorneos = nil, nil
+	local pintarTorneo
+	local function cuadro(v, padre, ancho)
+		local cols = { "Cuartos", "Semifinal", "Final", "Campeón" }
+		local CW, CH = math.floor((ancho - 3 * 14) / 4), 30
+		for c = 1, 4 do
+			local x = (c - 1) * (CW + 14)
+			E.texto(padre, { Size = UDim2.new(0, CW, 0, 20), Position = UDim2.new(0, x, 0, 0), Text = cols[c], TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+			local n = 8 / 2 ^ (c - 1)
+			local lista_ = v.rondas and v.rondas[c]
+			for k = 1, n do
+				local y = 26 + (k - 0.5) * (300 / n) - CH / 2
+				local id = lista_ and lista_[k]
+				local perdio = id and v.rondas[c + 1] and #v.rondas[c + 1] >= math.ceil(k / 2) and not table.find(v.rondas[c + 1], id)
+				local f = Instance.new("Frame"); f.Size = UDim2.new(0, CW, 0, CH); f.Position = UDim2.new(0, x, 0, y); f.ZIndex = 23; f.Parent = padre; E.redondo(f, 8)
+				f.BackgroundColor3 = (c == 4 and id) and C.oro or (perdio and C.gris or C.fila)
+				E.texto(f, { Size = UDim2.new(1, -10, 1, -6), Position = UDim2.new(0, 5, 0, 3), Text = id and ((c == 4 and "🏆 " or "") .. (v.jug[id] or "?")) or "—", TextColor3 = (c == 4 and id) and Color3.new(1, 1, 1) or C.tinta, ZIndex = 24, TextXAlignment = Enum.TextXAlignment.Left }, "cuerpo")
+			end
+		end
+	end
+	pintarTorneo = function()
+		vaciar(cTor)
+		local v = ultimaVistaTorneo
+		if v and (v.estado ~= "terminado" or not ultimaListaTorneos) then
+			-- en curso: el cuadro en vivo
+			cuadro(v, cTor, 520)
+			local tarj = Instance.new("Frame"); tarj.Size = UDim2.new(1, -540, 0, 340); tarj.Position = UDim2.new(0, 540, 0, 0); tarj.BackgroundColor3 = C.fila; tarj.ZIndex = 22; tarj.Parent = cTor; E.redondo(tarj, 14)
+			E.texto(tarj, { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, 8), Text = v.nombre, ZIndex = 23 }, "titulo")
+			E.texto(tarj, { Size = UDim2.new(1, -16, 0, 200), Position = UDim2.new(0, 8, 0, 42), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
+				Text = string.format("Inscripción: $%d × 8\nPremio del campeón: $%d\n\nCobrado: $%d%s\n\n%s", v.insc, v.premio, v.cobrado or 0, v.ganancia and string.format("\nGanancia: $%d", v.ganancia) or "", v.msg or "") }, "cuerpo")
+			if v.estado == "terminado" then
+				local b = E.boton(tarj, "Ver torneos", C.azul, UDim2.new(1, -20, 0, 50), UDim2.new(0, 10, 1, -60), 23)
+				b.Activated:Connect(function() ultimaVistaTorneo = nil; pintarTorneo() end)
+			end
+			return
+		end
+		-- sin torneo: la lista para organizar uno
+		E.texto(cTor, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 0), Text = "Llegan 8 jugadores, te pagan la inscripción y juegan en tus mesas. Tú pagas el premio al campeón. Uno por día de tienda.", TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+		for k, d in ipairs(ultimaListaTorneos or {}) do
+			local g = Instance.new("Frame"); g.Size = UDim2.new(1, 0, 0, 96); g.Position = UDim2.new(0, 0, 0, 34 + (k - 1) * 106); g.BackgroundColor3 = d.ok and C.filaVerde or C.fila; g.ZIndex = 22; g.Parent = cTor; E.redondo(g, 14)
+			E.texto(g, { Size = UDim2.new(1, -260, 0, 26), Position = UDim2.new(0, 14, 0, 8), Text = "🏆 " .. d.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(g, { Size = UDim2.new(1, -260, 0, 54), Position = UDim2.new(0, 14, 0, 36), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
+				Text = string.format("%s\nInscripción $%d × 8 = $%d · premio $%d · ganas $%d y +%d XP · %d mesa%s", d.desc, d.insc, d.insc * 8, d.premio, d.ganancia, d.xp, d.mesas, d.mesas > 1 and "s" or "") }, "cuerpo")
+			if d.ok then
+				local b = E.boton(g, "Organizar", C.verde, UDim2.new(0, 200, 0, 54), UDim2.new(1, -214, 0.5, -28), 23)
+				b.Activated:Connect(function()
+					local r = pedir("torneo", d.id)
+					if r and r.ok ~= false and r.construir then ultimaVistaTorneo = r.construir.torneo; ultimaListaTorneos = r.construir.torneos; pintarTorneo() end
+				end)
+			else
+				E.texto(g, { Size = UDim2.new(0, 220, 0, 54), Position = UDim2.new(1, -230, 0.5, -27), Text = "🔒 " .. (d.motivo or ""), TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+			end
+		end
+	end
+	function api.torneo()
+		if vTor.visible() then vTor.cerrar() return end
+		local r = pedir("ver"); if not r or not r.construir then return end
+		ultimaListaTorneos = r.construir.torneos
+		ultimaVistaTorneo = r.construir.torneoActivo and r.construir.torneo or nil
+		pintarTorneo(); vTor.abrir()
+	end
+	Remotos:WaitForChild("TorneoTienda").OnClientEvent:Connect(function(v)
+		ultimaVistaTorneo = v
+		if vTor.visible() then pintarTorneo() end
+	end)
 
 	-- ===== Reseñas: qué dicen los clientes y qué mejorar =====
 	local vRes = E.ventana(gui, "Calificación de la tienda", "logros", 600, 470, C.oro)

@@ -22,6 +22,9 @@ Coleccion.VENTA_RAPIDA = 0.55
 Coleccion.MAX_GRADEO = 5
 Coleccion.MAX_MESA = 8
 Coleccion.MAX_VITRINA = 6
+-- Con la Zona de coleccionistas (7.11b) caben más: vitrina 2 (+6 gradeadas) y mesa de sueltas 2 (+8 cartas)
+function Coleccion.maxVitrina(p) return Coleccion.MAX_VITRINA + ((p.muebles and p.muebles.vitrina2) and 6 or 0) end
+function Coleccion.maxMesa(p) return Coleccion.MAX_MESA + ((p.muebles and p.muebles.mesaSueltas2) and 8 or 0) end
 
 local function r2(v) return math.floor(v * 100 + 0.5) / 100 end
 local function r05(v) return math.max(0.5, math.floor(v * 2 + 0.5) / 2) end
@@ -57,7 +60,7 @@ local function asegurar(p)
 		for _, v in ipairs(p.vitrina) do if type(v) == "table" then table.insert(nuevaVit, v) end end
 		for _, g in ipairs(p.gradeadas) do
 			local item = { id = g.id, clave = g.clave, nota = g.nota, valor = Coleccion.valorGradeada(g.clave, g.nota) }
-			if enVit[g.id] and #nuevaVit < Coleccion.MAX_VITRINA then table.insert(nuevaVit, item) else table.insert(p.gradeListas, item) end
+			if enVit[g.id] and #nuevaVit < Coleccion.maxVitrina(p) then table.insert(nuevaVit, item) else table.insert(p.gradeListas, item) end
 		end
 		p.vitrina = nuevaVit
 		p.gradeadas = nil
@@ -77,7 +80,7 @@ function Coleccion.estado(p)
 	return {
 		coleccion = p.coleccion, gradeando = p.gradeando, gradeListas = p.gradeListas, mesa = p.mesa, vitrina = p.vitrina,
 		dia = p.tienda.dia, nivel = p.nivel, servicios = Coleccion.SERVICIOS, etiquetas = Coleccion.ETIQUETA, mult = Coleccion.MULT,
-		maxVitrina = Coleccion.MAX_VITRINA, maxMesa = Coleccion.MAX_MESA, maxGradeo = Coleccion.MAX_GRADEO,
+		maxVitrina = Coleccion.maxVitrina(p), maxMesa = Coleccion.maxMesa(p), maxGradeo = Coleccion.MAX_GRADEO,
 		probNota = PROB_NOTA, paquete = #(p.paquete or {}),
 	}
 end
@@ -146,7 +149,7 @@ function Coleccion.resolver(p, id, decision)
 	if not idx then return false, "Esa carta ya no está" end
 	local g = p.gradeListas[idx]
 	if decision == "vitrina" then
-		if #p.vitrina >= Coleccion.MAX_VITRINA then return false, "La vitrina ya está llena" end
+		if #p.vitrina >= Coleccion.maxVitrina(p) then return false, "La vitrina ya está llena" end
 		table.remove(p.gradeListas, idx); table.insert(p.vitrina, g)
 		return true, { texto = "🏅 A la vitrina: los coleccionistas vienen por ella" }
 	elseif decision == "vender" then
@@ -160,7 +163,7 @@ end
 
 function Coleccion.ponerEnMesa(p, clave, mult)
 	asegurar(p)
-	if #p.mesa >= Coleccion.MAX_MESA then return false, "La mesa ya está llena (" .. Coleccion.MAX_MESA .. "): quita una o espera a que se vendan" end
+	if #p.mesa >= Coleccion.maxMesa(p) then return false, "La mesa ya está llena (" .. Coleccion.maxMesa(p) .. "): quita una o espera a que se vendan" end
 	if mult ~= 0.8 and mult ~= 1 and mult ~= 1.3 then return false, "Precio inválido" end
 	if Sobres.info(clave).rareza == "trofeo" then return false, "Los trofeos no se venden" end
 	if not quitarCopia(p, clave) then return false, "No tienes esa carta" end

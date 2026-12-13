@@ -595,6 +595,7 @@ if p then
 		{ "cardshow", "Card Show", "Ferias de cartas en otras ciudades", cs.abrir },
 	})
 	hud.abrirPersonal = paneles.personal
+	hud.abrirTorneo = paneles.torneo
 	ui.icono("tienda", "Tienda", nil, hud.abrirPedidos)
 	ui.icono("album", "Álbum", nil, function() abrirAlbumFn("album") end)
 	ui.icono("construir", "Construir", nil, paneles.construir)
