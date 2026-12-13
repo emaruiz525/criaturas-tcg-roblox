@@ -150,7 +150,7 @@ function Calle.iniciar(deps)
 				if d.alTerminar then xp = 0
 				elseif d.practica then xp = gano and 5 or 0
 				else xp = gano and 15 or (empate and 8 or 5) end
-				if gano then p.duelos.g += 1; Progreso.sumar(p, "duelosGanados", 1) elseif not empate then p.duelos.p += 1 end
+				if gano then p.duelos.g += 1; Progreso.sumar(p, "duelosGanados", 1, Tienda.de(j) and Tienda.de(j).avisar) elseif not empate then p.duelos.p += 1 end
 				if xp > 0 then Progreso.darXP(p, xp, Tienda.de(j) and Tienda.de(j).alSubir) end
 				local extra
 				if d.alTerminar then extra = d.alTerminar(gano, motivo ~= nil and string.find(motivo, "rindió") ~= nil) end

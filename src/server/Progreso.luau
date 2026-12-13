@@ -23,17 +23,21 @@ P.DESBLOQUEOS = { -- web: UNLOCKS (adaptado a lo que ya existe en Roblox)
 }
 
 -- ===== Misiones (web: retencion.js) =====
+-- Misiones diarias: duran un día real (cambian a las 00:00 UTC), así que piden ~20-30 minutos de juego
+-- (unos 5 días de tienda de 4 minutos). Un día de tienda da más o menos 10 + 2×nivel clientes atendidos.
+P.MISIONES_VERSION = 2
 P.MISIONES = {
-	{ id = "packs", txt = "Vende {n} sobres", key = "packs", meta = function(l) return 8 + 2 * l end },
-	{ id = "served", txt = "Atiende a {n} clientes", key = "served", meta = function(l) return 6 + l end },
-	{ id = "exact", txt = "Da el cambio exacto {n} veces", key = "exact", meta = function(l) return 3 + math.floor(l / 2) end },
-	{ id = "income", txt = "Cobra ${n} en ventas", key = "income", meta = function(l) return 60 + 30 * l end },
-	{ id = "abiertos", txt = "Abre {n} sobres para tu colección", key = "abiertos", meta = function(l) return 2 + math.floor(l / 3) end },
-	{ id = "singles", txt = "Vende {n} cartas sueltas en la mesa", key = "singles", meta = function(l) return 2 + math.floor(l / 3) end },
-	{ id = "grade", txt = "Manda a gradear {n} carta", key = "gradeados", meta = function() return 1 end, min = 2 },
+	{ id = "packs", txt = "Vende {n} sobres", key = "packs", meta = function(l) return 60 + 12 * l end },
+	{ id = "served", txt = "Atiende a {n} clientes", key = "served", meta = function(l) return 45 + 9 * l end },
+	{ id = "exact", txt = "Da el cambio exacto {n} veces", key = "exact", meta = function(l) return 20 + 4 * l end },
+	{ id = "income", txt = "Cobra ${n} en ventas", key = "income", meta = function(l) return 400 + 120 * l end },
+	{ id = "abiertos", txt = "Abre {n} sobres para tu colección", key = "abiertos", meta = function(l) return math.min(20, 8 + l) end },
+	{ id = "singles", txt = "Vende {n} cartas sueltas en la mesa", key = "singles", meta = function(l) return math.min(15, 5 + l) end },
+	{ id = "grade", txt = "Manda a gradear {n} cartas", key = "gradeados", meta = function(l) return math.min(5, 2 + math.floor(l / 3)) end, min = 2 },
+	{ id = "duelos", txt = "Gana {n} duelos (práctica, torneo o contra otros)", key = "duelosGanados", meta = function() return 3 end, min = 2 },
+	{ id = "reciclar", txt = "Recicla {n} cajas vacías", key = "cajasTiradas", meta = function(l) return 6 + math.floor(l / 2) end },
 }
-local MISION = {}; for _, m in ipairs(P.MISIONES) do MISION[m.id] = m end
-function P.premioMision(l) return { dinero = 15 + 5 * l, xp = 10 + 3 * l } end
+function P.premioMision(l) return { dinero = 40 + 12 * l, xp = 25 + 8 * l } end -- más premio porque piden más juego
 
 -- ===== Recompensas diarias (web: RACHA; se repite cada 7 días) =====
 P.RACHA = {
@@ -132,7 +136,7 @@ function P.faltaMedianoche() return Reloj.faltaMedianoche() end
 -- Misiones nuevas cada día real (no cada día de la tienda). Regresa true si las cambió.
 function P.revisarMisiones(p)
 	local hoy = P.hoyReal()
-	if not p.misiones or p.misiones.dia ~= hoy then P.nuevasMisiones(p, hoy); return true end
+	if not p.misiones or p.misiones.dia ~= hoy or (p.misiones.v or 1) < P.MISIONES_VERSION then P.nuevasMisiones(p, hoy); return true end
 	return false
 end
 
@@ -145,7 +149,7 @@ function P.nuevasMisiones(p, dia)
 		local m = table.remove(pool, math.random(1, #pool))
 		table.insert(lista, { id = m.id, meta = m.meta(p.nivel), hecha = false, cobrada = false })
 	end
-	p.misiones = { dia = dia, lista = lista, bono = false, cont = {} }
+	p.misiones = { dia = dia, lista = lista, bono = false, cont = {}, v = P.MISIONES_VERSION }
 end
 function P.textoMision(m)
 	local d = MISION[m.id]
