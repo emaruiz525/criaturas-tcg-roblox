@@ -378,7 +378,7 @@ function Ciudad.ponerVacio(lote: number)
 		local v = parte({ Name = "VentanalTapado", Size = Vector3.new(18, 6, 0.3), Position = o + Vector3.new(x, 6.5, 18.1), Color = rgb(245, 240, 220), Material = Enum.Material.Fabric }, m)
 		letrero(v, "SE RENTA", rgb(200, 60, 60))
 	end
-	local puerta = parte({ Name = "Cortina", Size = Vector3.new(10, 8, 0.3), Position = o + Vector3.new(0, 5, 18.1), Color = rgb(120, 120, 130), Material = Enum.Material.CorrugatedSteel }, m)
+	local puerta = parte({ Name = "Cortina", Size = Vector3.new(10, 8, 0.3), Position = o + Vector3.new(0, 5, 18.1), Color = rgb(120, 120, 130), Material = Enum.Material.Metal }, m)
 	local cartel = parte({ Name = "Letrero", Size = Vector3.new(26, 3.4, 0.5), Position = o + Vector3.new(0, 14.8, 18.2), Color = rgb(46, 30, 96) }, m)
 	letrero(cartel, "🏪 Local disponible", rgb(255, 210, 61))
 	local b = Instance.new("BillboardGui"); b.Size = UDim2.new(0, 260, 0, 46); b.StudsOffset = Vector3.new(0, 6, 0); b.MaxDistance = 90; b.Parent = puerta

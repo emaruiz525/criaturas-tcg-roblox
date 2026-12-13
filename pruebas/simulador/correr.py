@@ -89,12 +89,26 @@ def globales_desconocidas():
             malas.append("%s línea %s: «%s» no existe" % (m.group(1).replace("__", "/"), m.group(2), m.group(3)))
     return malas
 
+def enums_invalidos():
+    """Busca Enum.Grupo.Valor en todo el código y revisa los grupos que conocemos (simulador/roblox.luau)."""
+    texto_mock = open(os.path.join(RAIZ, "pruebas/simulador/roblox.luau"), encoding="utf-8").read()
+    validos = {g: set(v.split()) for g, v in re.findall(r'(\w+) = "([A-Za-z ]+)"', texto_mock.split("local VALIDOS = {")[1].split("}")[0])}
+    malas = []
+    for d, _, archivos in os.walk(os.path.join(RAIZ, "src")):
+        for a in archivos:
+            if not a.endswith(".luau"): continue
+            for i, linea in enumerate(open(os.path.join(d, a), encoding="utf-8"), 1):
+                for g, v in re.findall(r"Enum\.(\w+)\.(\w+)", linea):
+                    if g in validos and v not in validos[g]:
+                        malas.append("%s línea %d: Enum.%s.%s no existe" % (a, i, g, v))
+    return malas
+
 def main():
-    malas = globales_desconocidas()
+    malas = globales_desconocidas() + enums_invalidos()
     if malas:
-        print("❌ variables que no existen:\n   " + "\n   ".join(malas))
+        print("❌ variables o valores que no existen:\n   " + "\n   ".join(malas))
     else:
-        print("✅ ninguna variable sin definir")
+        print("✅ ninguna variable sin definir ni valor de Enum inválido")
     preparar()
     luau = os.path.expanduser("~/bin/luau")
     if not os.path.exists(luau): luau = "luau"

@@ -90,8 +90,23 @@ R.PhysicalProperties = simple("PhysicalProperties")
 R.BrickColor = simple("BrickColor")
 
 -- ===== Enum: cualquier Enum.Algo.Cosa existe =====
+-- Valores reales de los Enum que más usamos: si el código pide uno que no existe, aquí falla igual que en Roblox.
+-- (La versión 38 usó Enum.Material.CorrugatedSteel, que no existe, y la ciudad dejaba de armarse.)
+local VALIDOS = {
+	Material = "Plastic SmoothPlastic Neon Wood WoodPlanks Marble Slate Concrete Granite Brick Pebble Cobblestone Rock Sandstone Basalt CrackedLava Limestone Pavement CorrodedMetal DiamondPlate Foil Metal Grass LeafyGrass Sand Fabric Snow Mud Ground Asphalt Salt Ice Glacier Glass ForceField Cardboard Carpet CeramicTiles ClayRoofTiles RoofShingles Leather Plaster Rubber",
+	PartType = "Ball Block Cylinder Wedge CornerWedge",
+	NormalId = "Top Bottom Front Back Left Right",
+	SurfaceType = "Smooth Glue Weld Studs Inlet Universal Hinge Motor SteppingMotor SmoothNoOutlines",
+	HumanoidStateType = "FallingDown Ragdoll GettingUp Jumping Swimming Freefall Flying Landed Running RunningNoPhysics StrafingNoPhysics Climbing Seated PlatformStanding Dead Physics None",
+	CameraType = "Fixed Attach Watch Track Follow Custom Scriptable Orbital",
+}
+local conjuntos = {}
+for g, lista in pairs(VALIDOS) do conjuntos[g] = {}; for n in string.gmatch(lista, "%S+") do conjuntos[g][n] = true end end
 R.Enum = setmetatable({}, { __index = function(_, grupo)
-	return setmetatable({}, { __index = function(_, nombre) return { EnumType = grupo, Name = nombre } end })
+	return setmetatable({}, { __index = function(_, nombre)
+		if conjuntos[grupo] and not conjuntos[grupo][nombre] then error(nombre .. " is not a valid member of \"Enum." .. grupo .. "\"", 2) end
+		return { EnumType = grupo, Name = nombre }
+	end })
 end })
 
 -- ===== Random =====
