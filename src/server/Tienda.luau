@@ -258,7 +258,11 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local pEsc = Instance.new("ProximityPrompt"); pEsc.Style = Enum.ProximityPromptStyle.Custom; pEsc.ActionText = "Abrir frente a la multitud"; pEsc.ObjectText = "Escenario"
 	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
 
-	-- La calle, los vecinos y los edificios ya están en el mundo (Ciudad.mundo); aquí solo lo de la tienda
+	-- Con la ciudad grande apagada, cada tienda arma su propia calle y vecinos (como en la versión 37)
+	if not Ciudad.MUNDO_ACTIVO then
+		local okC, errC = pcall(Ciudad.construir, m, o, lote)
+		if not okC then warn("[Tienda] calle: " .. tostring(errC)) end
+	end
 	if temporadaHoy() == "navidad" then
 		local okN, errN = pcall(Ciudad.navidad, m, o)
 		if not okN then warn("[Tienda] navidad: " .. tostring(errN)) end

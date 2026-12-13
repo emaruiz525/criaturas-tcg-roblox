@@ -325,6 +325,10 @@ end
 -- «local disponible» para invitar amigos. Alrededor: avenidas en las esquinas, una plaza con fuente,
 -- un centro comercial y edificios altos, para que al salir del lote no se vea un campo vacío.
 Ciudad.LOTES = 6
+-- Interruptor de la ciudad grande (plaza, torres, 6 lotes armados de una vez). Apagado desde la versión 41
+-- mientras se encuentra por qué, con ella, el personaje y los empleados caen o se voltean al entrar.
+-- Apagado: cada tienda arma solo su calle y sus vecinos, como en la versión 37, que sí funcionaba.
+Ciudad.MUNDO_ACTIVO = false
 Ciudad.SEPARACION = 70
 function Ciudad.origen(lote: number): Vector3
 	return Vector3.new(((lote - 1) % 6) * Ciudad.SEPARACION - 2.5 * Ciudad.SEPARACION, 0, -90 - math.floor((lote - 1) / 6) * 130)

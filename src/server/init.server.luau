@@ -132,13 +132,10 @@ local function prepararTienda(j, p)
 	local function llevar(char)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
 		if raiz then
-			raiz.Anchored = true
+			-- Igual que en la versión 37 (que funcionaba): solo se lleva a la tienda. Se quitó el «congelar» de
+			-- la versión 40 por si al soltarlo volteaba al personaje; el vigilante de abajo se queda.
 			task.wait(0.2)
 			char:PivotTo(CFrame.new(t.spawn))
-			local inicio = os.clock()
-			while not visto and os.clock() - inicio < 15 and raiz.Parent do task.wait(0.25) end
-			task.wait(0.5)
-			if raiz.Parent then char:PivotTo(CFrame.new(t.spawn)); raiz.Anchored = false end
 			-- vigilante: si el personaje queda debajo del piso (todos los pisos están a la altura 0-1), regresa a la tienda
 			task.spawn(function()
 				while raiz.Parent and j.Parent do
@@ -164,6 +161,7 @@ end
 -- y protegida: si falla, el juego sigue y las tiendas se construyen igual. (Versión 38: armarla dentro de la
 -- tienda del primer jugador hizo que, al fallar o tardar, nadie tuviera tienda.)
 task.spawn(function()
+	if not Ciudad.MUNDO_ACTIVO then return end
 	local ok, err = pcall(Ciudad.mundo)
 	if not ok then warn("[Ciudad] no se pudo armar la ciudad: " .. tostring(err)) end
 end)
