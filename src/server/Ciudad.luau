@@ -4,7 +4,13 @@
 -- Todo es decorado: no tiene lógica. Los vehículos (camioneta y autos) también viven aquí.
 local Ciudad = {}
 
+local armando = false -- true mientras Ciudad.mundo() construye: cede un respiro cada 150 partes
+local cuenta = 0
 local function parte(props, padre): Part
+	if armando then
+		cuenta += 1
+		if cuenta % 150 == 0 then task.wait() end
+	end
 	local p = Instance.new("Part")
 	p.Anchored = true; p.TopSurface = Enum.SurfaceType.Smooth; p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Material = Enum.Material.SmoothPlastic
@@ -326,6 +332,7 @@ end
 
 local mundo: Folder? = nil
 local vacios = {}
+local reservados = {} -- lotes con tienda: ahí no va «local disponible» aunque el mundo se termine de armar después
 
 -- Edificio alto sencillo: cuerpo, franjas de ventanas y azotea
 local function torre(padre: Instance, pos: Vector3, ancho: number, fondo: number, alto: number, color: Color3, rnd: Random)
@@ -344,7 +351,7 @@ end
 
 -- Local disponible en un lote sin dueño
 function Ciudad.ponerVacio(lote: number)
-	if not mundo or vacios[lote] then return end
+	if not mundo or vacios[lote] or reservados[lote] then return end
 	local o = Ciudad.origen(lote)
 	local m = Instance.new("Model"); m.Name = "LocalDisponible" .. lote; m.Parent = mundo
 	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = rgb(200, 195, 185), Material = Enum.Material.Concrete }, m)
@@ -364,13 +371,31 @@ function Ciudad.ponerVacio(lote: number)
 	vacios[lote] = m
 end
 function Ciudad.quitarVacio(lote: number)
+	reservados[lote] = true
 	if vacios[lote] then vacios[lote]:Destroy(); vacios[lote] = nil end
+end
+function Ciudad.liberar(lote: number)
+	reservados[lote] = nil
+	Ciudad.ponerVacio(lote)
+end
+
+-- Zonas donde NO puede ir un edificio: alrededor de cada SpawnLocation (ahí aparece el jugador al entrar).
+-- La versión 38 puso una torre encima del SpawnLocation y el jugador aparecía dentro de una pared.
+local function libre(x: number, z: number, ancho: number, fondo: number): boolean
+	for _, d in ipairs(workspace:GetDescendants()) do
+		if d:IsA("SpawnLocation") then
+			local p = (d :: BasePart).Position
+			if math.abs(p.X - x) < ancho / 2 + 14 and math.abs(p.Z - z) < fondo / 2 + 14 then return false end
+		end
+	end
+	return true
 end
 
 function Ciudad.mundo()
 	if mundo then return end
 	local f = Instance.new("Folder"); f.Name = "Mundo"; f.Parent = workspace
 	mundo = f
+	armando = true
 	local rnd = Random.new(20261212)
 	-- Piso de toda la zona (para que no se vea el pasto plano de Roblox)
 	parte({ Name = "PisoCiudad", Size = Vector3.new(620, 1, 420), Position = Vector3.new(0, -0.45, -30), Color = rgb(170, 172, 180), Material = Enum.Material.Pavement }, f)
@@ -414,7 +439,11 @@ function Ciudad.mundo()
 		local x = x0
 		while x < x1 do
 			local ancho = rnd:NextInteger(18, 30)
-			torre(f, Vector3.new(x + ancho / 2, 0, z + rnd:NextNumber(-3, 3)), ancho - 1, rnd:NextInteger(fondoMin, fondoMax), rnd:NextInteger(altoMin, altoMax), COLORES[rnd:NextInteger(1, #COLORES)], rnd)
+			local pos = Vector3.new(x + ancho / 2, 0, z + rnd:NextNumber(-3, 3))
+			local fondo = rnd:NextInteger(fondoMin, fondoMax)
+			local alto = rnd:NextInteger(altoMin, altoMax)
+			local color = COLORES[rnd:NextInteger(1, #COLORES)]
+			if libre(pos.X, pos.Z, ancho, fondo) then torre(f, pos, ancho - 1, fondo, alto, color, rnd) end
 			x += ancho
 		end
 	end
@@ -425,10 +454,12 @@ function Ciudad.mundo()
 		local z = zAtras + 14
 		while z < zCalle + 40 do
 			local fondo = rnd:NextInteger(18, 28)
-			torre(f, Vector3.new(x, 0, z + fondo / 2), rnd:NextInteger(20, 28), fondo - 1, rnd:NextInteger(30, 75), COLORES[rnd:NextInteger(1, #COLORES)], rnd)
+			local ancho, alto, color = rnd:NextInteger(20, 28), rnd:NextInteger(30, 75), COLORES[rnd:NextInteger(1, #COLORES)]
+			if libre(x, z + fondo / 2, ancho, fondo) then torre(f, Vector3.new(x, 0, z + fondo / 2), ancho, fondo - 1, alto, color, rnd) end
 			z += fondo
 		end
 	end
+	armando = false
 end
 
 return Ciudad

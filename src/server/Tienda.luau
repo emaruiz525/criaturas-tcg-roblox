@@ -138,8 +138,10 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	while ocupados[lote] do lote += 1 end
 	ocupados[lote] = true
 	local o = Ciudad.origen(lote) -- 6 tiendas por calle (servidor de 6)
-	Ciudad.mundo()
-	Ciudad.quitarVacio(lote)
+	-- La ciudad se arma aparte al iniciar el servidor (init). Aquí solo se aparta el lote; si algo de la
+	-- ciudad falla, la tienda se construye igual (lección de la versión 38).
+	local okLote, errLote = pcall(Ciudad.quitarVacio, lote)
+	if not okLote then warn("[Tienda] quitarVacio: " .. tostring(errLote)) end
 	local m = Instance.new("Model"); m.Name = "Tienda_" .. jugador.Name
 	m:SetAttribute("Dueno", jugador.UserId) -- el cliente solo muestra los botones de su propia tienda (y los de visita en las ajenas)
 
@@ -257,7 +259,10 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
 
 	-- La calle, los vecinos y los edificios ya están en el mundo (Ciudad.mundo); aquí solo lo de la tienda
-	if temporadaHoy() == "navidad" then Ciudad.navidad(m, o) end
+	if temporadaHoy() == "navidad" then
+		local okN, errN = pcall(Ciudad.navidad, m, o)
+		if not okN then warn("[Tienda] navidad: " .. tostring(errN)) end
+	end
 
 	local spawnJugador = o + Vector3.new(4, 3, 2)
 	local puerta = o + Vector3.new(0, 3, 26)
@@ -1581,7 +1586,7 @@ function Tienda:destruir()
 	self.abierta = false
 	if self.modelo then self.modelo:Destroy() end
 	ocupados[self.lote] = nil
-	if self.lote <= Ciudad.LOTES then Ciudad.ponerVacio(self.lote) end -- vuelve el «local disponible»
+	if self.lote <= Ciudad.LOTES then pcall(Ciudad.liberar, self.lote) end -- vuelve el «local disponible»
 	tiendas[self.jugador] = nil
 end
 

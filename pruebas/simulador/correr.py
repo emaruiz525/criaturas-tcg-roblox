@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Corre el código del servidor en un simulador de Roblox (pruebas/simulador/roblox.luau) para detectar errores
+al construir la ciudad y la tienda ANTES de publicar. Nació después de la versión 38, que publicó una tienda que
+no se construía (el jugador aparecía en el pasto y las ventanas salían vacías).
+
+Uso:  python3 pruebas/simulador/correr.py        (desde la carpeta Roblox; necesita luau en ~/bin o en el PATH)
+"""
+import os, re, shutil, subprocess, sys
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SIM = "/tmp/sim_criaturas"
+NOMBRES = ["game", "workspace", "Instance", "Vector3", "CFrame", "Color3", "UDim2", "UDim", "Vector2", "Enum", "task", "Random",
+           "NumberRange", "ColorSequence", "NumberSequence", "NumberSequenceKeypoint", "ColorSequenceKeypoint", "TweenInfo",
+           "typeof", "tick", "warn", "BrickColor", "PhysicalProperties"]
+
+def cabecera(prof):
+    ruta = "../" * prof + "roblox"
+    return "local __R = require(\"%s\"); local %s = %s\n" % (ruta, ", ".join(NOMBRES), ", ".join("__R." + n for n in NOMBRES))
+
+def reescribir(texto, prof, donde):
+    """Cambia cada require(<instancia de Roblox>) por require("ruta/al/archivo"), contando paréntesis."""
+    sube = "../" * prof
+    salida, i = [], 0
+    while True:
+        k = texto.find("require(", i)
+        if k < 0: salida.append(texto[i:]); break
+        salida.append(texto[i:k])
+        j, nivel = k + len("require("), 1
+        while nivel > 0 and j < len(texto):
+            if texto[j] == "(": nivel += 1
+            elif texto[j] == ")": nivel -= 1
+            j += 1
+        dentro = texto[k + len("require("): j - 1]
+        nombres = re.findall(r'WaitForChild\("(\w+)"\)', dentro) or re.findall(r'\.(\w+)$', dentro)
+        if dentro.startswith('"') or not nombres:
+            salida.append(texto[k:j])
+        elif "Datos" in nombres[:-1] or ".Datos." in dentro:
+            salida.append('require("%sshared/Datos/%s")' % (sube, nombres[-1]))
+        elif dentro.startswith("script.Parent"):
+            salida.append('require("%s%s/%s")' % (sube, donde, nombres[-1]))
+        else:
+            salida.append('require("%sshared/%s")' % (sube, nombres[-1]))
+        i = j
+    return "".join(salida)
+
+def preparar():
+    if os.path.exists(SIM): shutil.rmtree(SIM)
+    os.makedirs(SIM)
+    shutil.copy(os.path.join(RAIZ, "pruebas/simulador/roblox.luau"), os.path.join(SIM, "roblox.luau"))
+    for carpeta in ["server", "shared"]:
+        base = os.path.join(RAIZ, "src", carpeta)
+        for d, _, archivos in os.walk(base):
+            rel = os.path.relpath(d, base)
+            destino = os.path.join(SIM, carpeta, "" if rel == "." else rel)
+            os.makedirs(destino, exist_ok=True)
+            prof = 1 + (0 if rel == "." else rel.count(os.sep) + 1)
+            for a in archivos:
+                if not a.endswith(".luau") or a.startswith("init."): continue
+                t = open(os.path.join(d, a), encoding="utf-8").read()
+                t = re.sub(r"^--!(strict|nocheck|nonstrict)\s*\n", "", t)
+                t = reescribir(t, prof, carpeta)
+                open(os.path.join(destino, a), "w", encoding="utf-8").write(cabecera(prof) + t)
+    shutil.copy(os.path.join(RAIZ, "pruebas/simulador/escenario.luau"), os.path.join(SIM, "server", "_escenario.luau"))
+
+def main():
+    preparar()
+    luau = os.path.expanduser("~/bin/luau")
+    if not os.path.exists(luau): luau = "luau"
+    r = subprocess.run([luau, os.path.join(SIM, "server", "_escenario.luau")], capture_output=True, text=True, timeout=120)
+    print(r.stdout[-6000:]); print(r.stderr[-3000:])
+    sys.exit(0 if "TODO BIEN" in r.stdout else 1)
+
+if __name__ == "__main__":
+    main()

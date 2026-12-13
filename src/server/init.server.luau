@@ -8,6 +8,7 @@ local Sobres = require(Compartido.Sobres)
 local Reloj = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Reloj")) -- el día cambia a las 00:00 UTC (6 PM en CDMX)
 local Perfiles = require(script.Perfiles)
 local Tienda = require(script.Tienda)
+local Ciudad = require(script.Ciudad)
 local Progreso = require(script.Progreso)
 local Coleccion = require(script.Coleccion)
 local CardShow = require(script.CardShow)
@@ -133,10 +134,28 @@ local function prepararTienda(j, p)
 	task.delay(3, function() if j.Parent and CardShow.revisar then CardShow.revisar(j, p, true) end end)
 end
 
-Players.PlayerAdded:Connect(function(j)
-	local p = Perfiles.cargar(j)
-	if p then prepararTienda(j, p) end
+-- La ciudad (calle de 6 lotes, plaza, torres) se arma UNA vez al iniciar el servidor, en su propio hilo
+-- y protegida: si falla, el juego sigue y las tiendas se construyen igual. (Versión 38: armarla dentro de la
+-- tienda del primer jugador hizo que, al fallar o tardar, nadie tuviera tienda.)
+task.spawn(function()
+	local ok, err = pcall(Ciudad.mundo)
+	if not ok then warn("[Ciudad] no se pudo armar la ciudad: " .. tostring(err)) end
 end)
+
+local function recibir(j)
+	local p = Perfiles.cargar(j)
+	if not p then return end
+	local ok, err = pcall(prepararTienda, j, p)
+	if not ok then
+		warn("[Tienda] no se pudo armar la tienda de " .. j.Name .. ": " .. tostring(err))
+		-- se muestra en pantalla para poder tomarle captura y saber exactamente qué falló
+		task.delay(5, function() -- espera a que la pantalla del jugador ya esté escuchando
+			if j.Parent then eAviso:FireClient(j, "⚠️ No se pudo armar tu tienda. Mándanos captura: " .. tostring(err)) end
+		end)
+	end
+end
+Players.PlayerAdded:Connect(recibir)
+for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end -- por si alguien entró antes de que el script arrancara
 Players.PlayerRemoving:Connect(function(j)
 	local t = Tienda.de(j)
 	if t then t:destruir() end

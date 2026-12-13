@@ -167,6 +167,10 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 <section id="aprendizajes">
   <h2>💡 Aprendizajes</h2>
   <p class="sub">Lo que descubrimos en el camino y cómo lo resolvemos de aquí en adelante.</p>
+  <div class="regla" style="border-left-color:#e5484d"><b>🚨 Incidente del 12 de diciembre (versión 38): no se construía la tienda.</b> Al entrar aparecías en el SpawnLocation frente a un «pizarrón gigante», sin tienda, con «CERRADO · Día 1» y las ventanas vacías. La partida <b>no se borró</b>: «Día 1» es solo el texto de espera de la pantalla, porque el servidor nunca mandó tus datos (tampoco salió el tutorial por lo mismo).<br>
+  <b>Qué pasó:</b> (1) la ciudad nueva (6 lotes, plaza, unas 3,500 piezas) se armaba completa <i>dentro</i> de la tienda del primer jugador, de un jalón; cuando eso falló o tardó demasiado, la tienda se cortó a la mitad y nadie la tuvo. (2) Una fila de torres quedó justo encima del SpawnLocation: el «pizarrón» era la pared de una torre, y estabas adentro.<br>
+  <b>Arreglo (versión 39):</b> la ciudad se arma aparte al iniciar el servidor, con pausas para no saturarlo y protegida: si falla, el juego sigue y las tiendas salen igual. La tienda también va protegida: si algo falla, te sale en pantalla el error exacto para mandarnos captura. Ningún edificio puede ir a menos de 14 pasos del SpawnLocation.<br>
+  <b>Para que no vuelva a pasar:</b> antes de publicar, el código del servidor se corre en un simulador de Roblox (<code>python3 pruebas/simulador/correr.py</code>) que arma la ciudad y las tiendas y revisa que nada tape el SpawnLocation. Si no dice «TODO BIEN», no se publica. Y toda construcción grande nueva va aparte de la tienda y protegida.</div>
   <div class="regla"><b>Cada vez que subamos arte nuevo, tú lo apruebas.</b> Roblox crea las imágenes como «Restringidas» y el juego no las puede mostrar hasta que le das permiso. Cuando suba arte nuevo te paso la lista de IDs y tú la pegas en <i>create.roblox.com → Criaturas TCG → Configuraciones → Permisos → Ingresa los ID de los recursos → Agregar → Guardar cambios</i>. Sin este paso las cartas salen en blanco.</div>
   <div class="regla"><b>Studio cerrado al publicar.</b> Con la Creación en equipo prendida, si Studio está abierto Roblox responde «servidor ocupado» y no me deja publicar la versión nueva.</div>
   <div class="regla"><b>El diagnóstico del arte.</b> Solo a ti te aparece debajo del botón verde un texto «Arte: X/21 hojas cargadas». Si algún día las cartas salen en blanco, ese número dice si es un problema de permisos.</div>
@@ -178,6 +182,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 <section id="reglas">
   <h2>📏 Reglas de trabajo</h2>
   <div class="regla"><b>Dos versiones vivas.</b> La versión web y celular sigue en <code>criaturas-tcg</code> y la de Roblox en <code>criaturas-tcg-roblox</code>. Las cartas, rarezas y probabilidades se editan en la versión web, y un script las pasa a Roblox.</div>
+  <div class="regla"><b>Simulador antes de publicar.</b> Cada versión pasa primero por <code>pruebas/simulador/correr.py</code> (arma la ciudad, una tienda nueva y una avanzada, abre el día y cierra). Lo que se construye en el mundo nunca va dentro de la tienda de un jugador y siempre va protegido, para que una falla no deje a nadie sin tienda.</div>
   <div class="regla"><b>El servidor manda.</b> El dinero, las cartas y los sobres se deciden en el servidor de Roblox, no en el celular del jugador. Así nadie puede hacer trampa.</div>
   <div class="regla"><b>Tu partida se guarda sola</b> en la nube cada minuto y al salir. Si algo falla al cargar, el juego te pide volver a entrar en vez de borrar tu progreso.</div>
   <div class="regla"><b>Un cambio a la vez.</b> Cada entrega se publica completa y probada. Si algo sale mal, se regresa a la versión anterior desde el Creator Hub.</div>
@@ -327,6 +332,7 @@ const LU=[
 ['🧭 Menú nuevo','n1','Se ven 3 botones a la izquierda (Tienda, Álbum, Construir) y 3 a la derecha (Sobres, Progreso, Ciudad), sin encimarse ni quedar abajo del menú de Roblox','7.10'],
 ['🧭 Menú nuevo','n6','⭐ Progreso → Reseñas (o tocar el letrero de calificación en la banqueta): se ve la calificación, qué mejorar y las reseñas recientes','7.10'],
 ['🧭 Menú nuevo','n7','Construir abre siempre (si algo falla, sale un aviso con el error: mándame captura)','7.10'],
+['🏙️ Ciudad','u0','Al entrar apareces dentro de tu tienda (no en el SpawnLocation ni frente a una pared) y arriba dice tu día real, no «Día 1»','7.11a'],
 ['🏙️ Ciudad','u1','Al salir del lote se ve la calle completa con 6 lotes, plaza con fuente, centro comercial y edificios altos','7.11a'],
 ['🏙️ Ciudad','u2','Los lotes vacíos dicen «Local disponible»; cuando JL entra, su tienda aparece en uno de ellos','7.11a'],
 ['🧭 Menú nuevo','n2','⭐ Progreso abre Misiones, Logros y Recompensa diaria; el globito rojo avisa cuando hay algo por cobrar','7.10'],
