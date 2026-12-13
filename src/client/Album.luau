@@ -49,6 +49,7 @@ for _, c in ipairs(Sobres.colecciones) do
 	for n = c.desde, c.hasta do if Sobres.cartas[n] then table.insert(LISTAS[c.id], n) end end
 	table.insert(COLECS, { c.id, c.emoji .. " " .. c.corto })
 end
+local valorQueTengo -- adelante
 local function nombreColec(id) for _, c in ipairs(COLECS) do if c[1] == id then return c[2] end end return id end
 for n = 1, 206 do if Sobres.cartas[n] then table.insert(LISTAS.origen, n) end end
 for n = 1001, 1100 do if Sobres.cartas[n] then table.insert(LISTAS.navidad, n) end end
@@ -56,6 +57,7 @@ for n = 1001, 1100 do if Sobres.cartas[n] then table.insert(LISTAS.navidad, n) e
 function Album.iniciar(gui, Remotos, pintarPerfil)
 	local estado = nil
 	local vista, filtro, pagina, colec, elem = "album", "todas", 1, "origen", nil
+	local ordenPor = "numero" -- "numero" o "precio" (de la más cara a la más barata)
 
 	local capa = Instance.new("Frame"); capa.Size = UDim2.fromScale(1, 1); capa.BackgroundColor3 = Color3.fromRGB(8, 5, 20); capa.BackgroundTransparency = 0.05; capa.Visible = false; capa.ZIndex = 50; capa.Parent = gui
 	local escena = Instance.new("Frame"); escena.Size = UDim2.new(0, 900, 0, 640); escena.Position = UDim2.new(0.5, -450, 0.5, -320); escena.BackgroundTransparency = 1; escena.ZIndex = 50; escena.Parent = capa
@@ -147,6 +149,26 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		volver.Activated:Connect(function() zoom.Visible = false end)
 	end
 
+	-- Valor de la mejor copia que tienes (la brillante vale más); 0 si no la tienes
+	valorQueTengo = function(n)
+		local a, b = cuenta(n)
+		if b > 0 then return Sobres.info(tostring(n) .. "*").valor end
+		if a > 0 then return Sobres.info(tostring(n)).valor end
+		return 0
+	end
+	-- Cartas que se pueden gradear (no comunes ni trofeos), de la más cara a la más barata, de todas las colecciones
+	local function paraGradear()
+		local l = {}
+		for clave, k in pairs(estado.coleccion) do
+			if k > 0 then
+				local inf = Sobres.info(clave)
+				if inf.rareza ~= "comun" and inf.rareza ~= "trofeo" then table.insert(l, { clave = clave, valor = inf.valor, n = tonumber((string.gsub(clave, "%*", ""))), copias = k }) end
+			end
+		end
+		table.sort(l, function(a, b) if a.valor ~= b.valor then return a.valor > b.valor end return a.clave < b.clave end)
+		return l
+	end
+
 	-- ===== Vista: la carpeta =====
 	local function listaFiltrada()
 		local lista, o = {}, otros()
@@ -155,6 +177,11 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			local tengo = a + b > 0 or o[n]
 			local okElem = not elem or Sobres.cartas[n].elemento == elem
 			if okElem and (filtro == "todas" or (filtro == "tengo" and tengo) or (filtro == "faltan" and not tengo)) then table.insert(lista, n) end
+		end
+		if ordenPor == "precio" then
+			local val = {}
+			for _, n in ipairs(lista) do val[n] = valorQueTengo(n) end
+			table.sort(lista, function(a, b) if val[a] ~= val[b] then return val[a] > val[b] end return a < b end)
 		end
 		return lista
 	end
@@ -189,6 +216,8 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		x += 10
 		x = chip(x, 52, "Todo", elem == nil, function() elem = nil end)
 		for _, e in ipairs(ELEMENTOS) do x = chip(x, 40, e[2], elem == e[1], function() elem = e[1] end) end
+		x += 10
+		x = chip(x, 96, ordenPor == "precio" and "💲 Precio ↓" or "# Número", ordenPor == "precio", function() ordenPor = ordenPor == "precio" and "numero" or "precio" end)
 		-- Dos páginas de la carpeta lado a lado (3 × 3 cada una)
 		local CW, CH, G = 96, 134, 8
 		for lado = 0, 1 do
@@ -266,6 +295,22 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 			end
 			nota("«Vender ya» paga el 55 %. En la vitrina, un coleccionista te paga el valor completo.")
 		end
+		-- Las que más conviene gradear: de la más cara a la más barata
+		local cand = paraGradear()
+		seccion(string.format("💡 Para gradear · de la más cara a la más barata (%d / %d en gradeo)", #estado.gradeando, estado.maxGradeo))
+		if #cand == 0 then nota("Aún no tienes cartas que se puedan gradear (las comunes no se gradean).") end
+		for i, c in ipairs(cand) do
+			if i > 10 then break end
+			local inf = Sobres.info(c.clave)
+			local f = fila(c.clave, inf.nombre .. (c.clave:find("%*") and " ✦" or ""), string.format("%s · vale $%s · con 10/10 valdría $%s · tienes %d", inf.rarezaNombre, fmt(c.valor), fmt(c.valor * (estado.mult[10] or 5)), c.copias), c.valor >= 3 and VERDE or GRIS)
+			local b = boton(f, { Size = UDim2.new(0, 150, 0, 50), Position = UDim2.new(1, -160, 0, 13), Text = "🏅 Gradear" })
+			b.Activated:Connect(function() abrirZoom(c.n) end)
+		end
+		if #cand > 10 then
+			orden += 1
+			local b = boton(scroll, { Size = UDim2.new(0, 360, 0, 40), Text = "Ver todas en el álbum (ordenadas por precio)", LayoutOrder = orden })
+			b.Activated:Connect(function() vista = "album"; ordenPor = "precio"; filtro = "tengo"; pagina = 1; pintar() end)
+		end
 		seccion(string.format("✉️ En gradeo (%d / %d)", #estado.gradeando, estado.maxGradeo))
 		if #estado.gradeando == 0 then nota("Nada por ahora. Abre una carta rara o mejor en el álbum y elige un servicio.") end
 		for _, g in ipairs(estado.gradeando) do
@@ -294,7 +339,8 @@ function Album.iniciar(gui, Remotos, pintarPerfil)
 		if vista == "album" then pintarAlbum() else pintarGradeo() end
 	end
 
-	tabAlbum.Activated:Connect(function() vista = "album"; pintar() end)
+	-- si vienes de Gradeo al álbum, se ordena por precio (para encontrar rápido qué conviene gradear)
+	tabAlbum.Activated:Connect(function() if vista == "gradeo" then ordenPor = "precio"; pagina = 1 end; vista = "album"; pintar() end)
 	tabGradeo.Activated:Connect(function() vista = "gradeo"; accion("ver"); pintar() end)
 	cerrar.Activated:Connect(function() capa.Visible = false; zoom.Visible = false end)
 

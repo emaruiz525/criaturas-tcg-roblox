@@ -59,12 +59,14 @@ function Duelo.jugable(clave)
 	return Duelo.stats(i.carta) ~= nil
 end
 
+Duelo.BONO = { fijo = 25, pct = 0 }
+function Duelo.bono(base) return Duelo.BONO.fijo + math.floor(base * Duelo.BONO.pct + 0.5) end
 function Duelo.poder(clave, contra)
 	local c = Sobres.info(clave).carta
 	local st = Duelo.stats(c)
 	if not st then return { base = 0, vent = 0, total = 0 } end
 	local base = st.atk + redondo(st.def / 2)
-	local vent = (contra and Duelo.VENTAJA[c.elemento] == Sobres.info(contra).carta.elemento) and 25 or 0
+	local vent = (contra and Duelo.VENTAJA[c.elemento] == Sobres.info(contra).carta.elemento) and Duelo.bono(base) or 0
 	return { base = base, vent = vent, total = base + vent }
 end
 
@@ -129,7 +131,23 @@ function Duelo.promedio(mazo)
 end
 
 -- Fuerza del rival respecto a tu mazo (web: FUERZA)
-Duelo.FUERZA = { practica = 0.82, reto = 0.97, torneo = { 0.9, 0.97, 1.03 } }
+-- Con iniciativa alterna (uno juega primero boca arriba y el otro responde) la estrategia pesa mucho:
+-- simulación (pruebas/sim_duelo.luau): en práctica jugando al azar se gana ~50 % y respondiendo con ventaja ~80 %.
+Duelo.FUERZA = { practica = 0.96, reto = 0.97, torneo = { 0.97, 1.0, 1.03 } }
+Duelo.LISTO = { practica = 0.4, torneo = { 0.55, 0.6, 0.65 } } -- qué tan seguido la compu responde con la carta justa
+-- Quién juega primero en la ronda n (1 a 5): en las impares el rival, en las pares tú
+function Duelo.liderRival(n) return n % 2 == 1 end
+-- Responder a una carta: la más barata que le gana; si ninguna gana, la más débil (para no regalar las buenas)
+function Duelo.responder(libres, lider)
+	local mejor, mp
+	for _, k in ipairs(libres) do
+		if Duelo.ronda(k, lider).gana == "a" then local p = Duelo.poder(k).total; if not mejor or p < mp then mejor, mp = k, p end end
+	end
+	if mejor then return mejor end
+	local l = table.clone(libres)
+	table.sort(l, function(x, y) return Duelo.poder(x).total < Duelo.poder(y).total end)
+	return l[1]
+end
 -- Rival de reto o torneo (web: objetivosRival): una carta rival por cada una tuya, con piso del 85 % del promedio de tus 3 mejores
 function Duelo.objetivos(mazo, f)
 	local ps = {}

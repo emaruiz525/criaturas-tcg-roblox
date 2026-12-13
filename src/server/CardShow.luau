@@ -86,13 +86,21 @@ local function nuevaInvitacion(p)
 	local top = {}
 	for i = math.max(1, #ok - 2), #ok do table.insert(top, ok[i]) end
 	local s = math.random() < 0.75 and una(top) or una(ok)
-	return { id = s.id, dia = p.tienda.dia + 2, inscrito = false, maleta = { cajas = {}, sueltas = {}, gradeadas = {} } }
+	return { id = s.id, dia = p.tienda.dia + 2, inscrito = false, maleta = { cajasObj = {}, sueltas = {}, gradeadas = {} } }
 end
 
+-- La maleta guarda las cosas de verdad: las cajas salen de la plataforma (o de tus manos) y las gradeadas
+-- salen de la vitrina o de «gradeadas listas», así ya no se pueden vender mientras esperas el show.
+local function normalizarMaleta(m)
+	m.cajasObj = m.cajasObj or {}
+	m.cajas = nil -- formato anterior: solo contaba cajas que seguían en la plataforma
+	m.sueltas = m.sueltas or {}
+	local g = {}
+	for _, x in ipairs(m.gradeadas or {}) do if type(x) == "table" then table.insert(g, x) end end -- los números viejos eran posiciones de la vitrina: siguen ahí
+	m.gradeadas = g
+end
 local function espacioUsado(m)
-	local n = 0
-	for _, c in pairs(m.cajas) do n += c * D.ESPACIO.caja end
-	return n + math.ceil(#m.sueltas / SUELTAS_POR_CARPETA) * D.ESPACIO.suelta + #m.gradeadas * D.ESPACIO.gradeada
+	return #m.cajasObj * D.ESPACIO.caja + math.ceil(#m.sueltas / SUELTAS_POR_CARPETA) * D.ESPACIO.suelta + #m.gradeadas * D.ESPACIO.gradeada
 end
 
 -- Carta al azar de una rareza (para la mercancía de los otros vendedores)
@@ -130,9 +138,26 @@ function CardShow.iniciar(deps)
 		for _, k in ipairs(st.sueltas) do p.coleccion[k] = (p.coleccion[k] or 0) + 1 end
 		Coleccion.asegurar(p)
 		for _, g in ipairs(st.gradeadas) do
-			if #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else p.coleccion[g.clave] = (p.coleccion[g.clave] or 0) + 1 end
+			if #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end -- sin perder la calificación
 		end
 		p.csStock = nil
+		local t = Tienda.de(j)
+		if t then t:cambioCajas(); t:pintarExhibicion() end
+	end
+
+	-- Lo que estaba en la maleta (sin haber ido al show) regresa a su lugar
+	local function devolverMaleta(j, p)
+		local m = p.cs and p.cs.maleta
+		if not m then return end
+		normalizarMaleta(m)
+		p.tienda.cajas = p.tienda.cajas or {}
+		for _, c in ipairs(m.cajasObj) do c.mano = nil; c.lleva = nil; table.insert(p.tienda.cajas, c) end
+		Coleccion.asegurar(p)
+		for _, g in ipairs(m.gradeadas) do
+			local o = g.origen; g.origen = nil
+			if o == "vitrina" and #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end
+		end
+		m.cajasObj, m.gradeadas, m.sueltas = {}, {}, {}
 		local t = Tienda.de(j)
 		if t then t:cambioCajas(); t:pintarExhibicion() end
 	end
@@ -151,6 +176,7 @@ function CardShow.iniciar(deps)
 		local dia = p.tienda.dia
 		if p.cs and dia > p.cs.dia then
 			local s, fue = sede(p), p.cs.inscrito
+			devolverMaleta(j, p)
 			p.cs = nil; p.csProxima = dia + 1
 			if fue and s then avisar(string.format("😢 Te perdiste %s %s. Te volverán a invitar pronto.", articulo(s), s.nombre)) end
 		end
@@ -184,21 +210,30 @@ function CardShow.iniciar(deps)
 				mas = mas == "sobres" and "sobres" or mas, fav = s.fav and (EL_ICON[s.fav] .. " " .. Duelo.EL_NOM[s.fav]) or nil, inscrito = p.cs.inscrito, articulo = articulo(s) }
 			if p.cs.inscrito then
 				local m = p.cs.maleta
+				normalizarMaleta(m)
 				v.usado = espacioUsado(m)
-				-- cajas cerradas que hay en la plataforma de entregas, por tipo
-				local hay = {}
-				for _, c in ipairs(p.tienda.cajas or {}) do if not c.mano and c.n >= CAJA then hay[c.tipo] = (hay[c.tipo] or 0) + 1 end end
+				-- cajas con sobres en la plataforma o en tus manos, por tipo, y las que ya van en la maleta
+				local hay, llevo, mano = {}, {}, nil
+				for _, c in ipairs(p.tienda.cajas or {}) do
+					if c.n > 0 and not c.lleva then hay[c.tipo] = (hay[c.tipo] or 0) + 1; if c.mano then mano = c.tipo end end
+				end
+				for _, c in ipairs(m.cajasObj) do llevo[c.tipo] = (llevo[c.tipo] or 0) + 1 end
 				v.cajas = {}
 				for _, tipo in ipairs(Sobres.TIPOS) do
-					if (hay[tipo] or 0) > 0 or (m.cajas[tipo] or 0) > 0 then
-						table.insert(v.cajas, { tipo = tipo, nombre = Sobres.datos.sobres[tipo].corto, llevo = m.cajas[tipo] or 0, hay = hay[tipo] or 0, precio = r05(valorSobre(p, tipo) * s.demanda.sobres) })
+					if (hay[tipo] or 0) > 0 or (llevo[tipo] or 0) > 0 then
+						table.insert(v.cajas, { tipo = tipo, nombre = Sobres.datos.sobres[tipo].corto, llevo = llevo[tipo] or 0, hay = hay[tipo] or 0, enMano = mano == tipo, precio = r05(valorSobre(p, tipo) * s.demanda.sobres) })
 					end
 				end
+				v.mano = mano ~= nil
+				-- gradeadas: las que ya van en la maleta, las de la vitrina y las que regresaron del gradeo sin acomodar
 				v.gradeadas = {}
 				Coleccion.asegurar(p)
-				for i, g in ipairs(p.vitrina) do
-					table.insert(v.gradeadas, { i = i, clave = g.clave, nota = g.nota, precio = math.floor(g.valor * s.demanda.gradeadas + 0.5), llevo = table.find(m.gradeadas, i) ~= nil })
+				local function agrega(g, donde, va)
+					table.insert(v.gradeadas, { id = g.id, clave = g.clave, nota = g.nota, precio = math.floor(g.valor * s.demanda.gradeadas + 0.5), llevo = va, donde = donde })
 				end
+				for _, g in ipairs(m.gradeadas) do agrega(g, g.origen == "vitrina" and "vitrina" or "listas", true) end
+				for _, g in ipairs(p.vitrina) do agrega(g, "vitrina", false) end
+				for _, g in ipairs(p.gradeListas) do agrega(g, "listas", false) end
 				local ks = {}
 				for k, n in pairs(p.coleccion) do if n > 0 and Sobres.info(k).rareza ~= "trofeo" then table.insert(ks, k) end end
 				table.sort(ks, function(a, b) local va, vb = Sobres.info(a).valor, Sobres.info(b).valor; if va ~= vb then return va > vb end return a < b end)
@@ -553,19 +588,14 @@ function CardShow.iniciar(deps)
 		if shows[j] then return false, "Ya estás en el show" end
 		-- Sacar de la tienda lo que va en la maleta
 		local m = p.cs.maleta
+		normalizarMaleta(m)
 		local st = { sobres = {}, sueltas = {}, gradeadas = {} }
-		for tipo, n in pairs(m.cajas) do
-			for _ = 1, n do
-				for i, c in ipairs(p.tienda.cajas) do
-					if c.tipo == tipo and not c.mano and c.n >= CAJA then table.remove(p.tienda.cajas, i); st.sobres[tipo] = (st.sobres[tipo] or 0) + c.n; break end
-				end
-			end
-		end
+		for _, c in ipairs(m.cajasObj) do st.sobres[c.tipo] = (st.sobres[c.tipo] or 0) + c.n end
 		for _, k in ipairs(m.sueltas) do
 			if (p.coleccion[k] or 0) > 0 then p.coleccion[k] -= 1; if p.coleccion[k] <= 0 then p.coleccion[k] = nil end; table.insert(st.sueltas, k) end
 		end
-		local idx = table.clone(m.gradeadas); table.sort(idx, function(a, b) return a > b end)
-		for _, i in ipairs(idx) do if p.vitrina[i] then table.insert(st.gradeadas, table.remove(p.vitrina, i)) end end
+		for _, g in ipairs(m.gradeadas) do g.origen = nil; table.insert(st.gradeadas, g) end
+		m.cajasObj, m.gradeadas, m.sueltas = {}, {}, {}
 		p.csStock = st
 		if t then t:cambioCajas(); t:pintarExhibicion() end
 		-- Vendedores: los de la ciudad primero y luego los generales
@@ -670,16 +700,31 @@ function CardShow.iniciar(deps)
 			local s = sede(p)
 			if not s or not p.cs.inscrito or sh then return { ok = false, error = "Primero inscríbete" } end
 			local m = p.cs.maleta
+			normalizarMaleta(m)
 			if accion == "caja" then
 				if typeof(a) ~= "string" or not Sobres.datos.sobres[a] then return { ok = false } end
-				local d = b == 1 and 1 or -1
-				local n = (m.cajas[a] or 0) + d
-				local hay = 0
-				for _, c in ipairs(p.tienda.cajas or {}) do if c.tipo == a and not c.mano and c.n >= CAJA then hay += 1 end end
-				if n < 0 then return { ok = false } end
-				if d > 0 and n > hay then return { ok = false, error = "No tienes más cajas cerradas de ese sobre en tu plataforma de entregas" } end
-				if d > 0 and espacioUsado(m) + D.ESPACIO.caja > s.espacio then return { ok = false, error = "Ya no cabe en tu maleta" } end
-				m.cajas[a] = n
+				if b == 1 then
+					if espacioUsado(m) + D.ESPACIO.caja > s.espacio then return { ok = false, error = "Ya no cabe en tu maleta" } end
+					-- primero la que traes en las manos; si no, la más llena de la plataforma
+					local elegida
+					for _, c in ipairs(p.tienda.cajas or {}) do if c.tipo == a and c.mano and c.n > 0 then elegida = c end end
+					if not elegida then
+						for _, c in ipairs(p.tienda.cajas or {}) do if c.tipo == a and not c.mano and not c.lleva and c.n > 0 and (not elegida or c.n > elegida.n) then elegida = c end end
+					end
+					if not elegida then return { ok = false, error = "No tienes más cajas de ese sobre en tu plataforma de entregas" } end
+					table.remove(p.tienda.cajas, table.find(p.tienda.cajas, elegida))
+					local eraMano = elegida.mano
+					elegida.mano = nil
+					table.insert(m.cajasObj, elegida)
+					res.msg = eraMano and "🧳 Guardaste en la maleta la caja que traías en las manos" or "🧳 Caja guardada en la maleta: ya no está en tu plataforma"
+				else
+					local k
+					for i = #m.cajasObj, 1, -1 do if m.cajasObj[i].tipo == a then k = i; break end end
+					if not k then return { ok = false } end
+					table.insert(p.tienda.cajas, table.remove(m.cajasObj, k))
+					res.msg = "📦 La caja regresó a tu plataforma de entregas"
+				end
+				if t then t:cambioCajas() end
 			elseif accion == "suelta" then
 				if typeof(a) ~= "string" or not pcall(Sobres.info, a) then return { ok = false } end
 				if b == 1 then
@@ -691,17 +736,26 @@ function CardShow.iniciar(deps)
 					local i = table.find(m.sueltas, a); if i then table.remove(m.sueltas, i) end
 				end
 			else
-				local i = tonumber(a)
-				if not i or not p.vitrina[i] then return { ok = false } end
-				local k = table.find(m.gradeadas, i)
-				if k then table.remove(m.gradeadas, k)
+				local id = tonumber(a)
+				if not id then return { ok = false } end
+				Coleccion.asegurar(p)
+				local function buscar(lista) for i, g in ipairs(lista) do if g.id == id then return i end end end
+				local k = buscar(m.gradeadas)
+				if k then -- sale de la maleta y regresa a donde estaba
+					local g = table.remove(m.gradeadas, k)
+					local o = g.origen; g.origen = nil
+					if o == "vitrina" and #p.vitrina < Coleccion.MAX_VITRINA then table.insert(p.vitrina, g) else table.insert(p.gradeListas, g) end
 				else
-					if espacioUsado(m) + 1 > s.espacio then return { ok = false, error = "Ya no cabe en tu maleta" } end
-					table.insert(m.gradeadas, i)
+					if espacioUsado(m) + D.ESPACIO.gradeada > s.espacio then return { ok = false, error = "Ya no cabe en tu maleta" } end
+					local iv, il = buscar(p.vitrina), buscar(p.gradeListas)
+					if iv then local g = table.remove(p.vitrina, iv); g.origen = "vitrina"; table.insert(m.gradeadas, g)
+					elseif il then local g = table.remove(p.gradeListas, il); g.origen = "listas"; table.insert(m.gradeadas, g)
+					else return { ok = false, error = "Esa gradeada ya no está (¿la vendiste?)" } end
 				end
+				if t then t:pintarExhibicion() end
 			end
 		elseif accion == "noIr" then
-			if p.cs and not sh then p.cs = nil; p.csProxima = p.tienda.dia + 2; res.msg = "No fuiste al Card Show. Te volverán a invitar pronto." end
+			if p.cs and not sh then devolverMaleta(j, p); p.cs = nil; p.csProxima = p.tienda.dia + 2; res.msg = "No fuiste al Card Show. Te volverán a invitar pronto." end
 		elseif accion == "ir" then
 			local ok, err = entrar(j, p)
 			if not ok then return { ok = false, error = err } end
@@ -829,7 +883,7 @@ function CardShow.iniciar(deps)
 			local r = tn.ronda
 			local actual = tn.rondas[r]
 			local rival = actual[2] -- tú siempre estás en el primer lugar de tu llave
-			local ok, err = Calle.dueloBot(j, { nombre = tn.jug[rival], titulo = "Torneo · " .. RONDAS_TORNEO[r], fuerza = Duelo.FUERZA.torneo[r],
+			local ok, err = Calle.dueloBot(j, { nombre = tn.jug[rival], titulo = "Torneo · " .. RONDAS_TORNEO[r], fuerza = Duelo.FUERZA.torneo[r], listo = Duelo.LISTO.torneo[r],
 				alTerminar = function(gano, rendido)
 					local pr = sh.premioTorneo
 					-- se juegan las demás llaves de la ronda

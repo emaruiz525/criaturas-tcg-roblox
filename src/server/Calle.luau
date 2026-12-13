@@ -33,7 +33,7 @@ function Calle.iniciar(deps)
 
 	local function cartaInfo(clave)
 		local i = Sobres.info(clave)
-		return { clave = clave, nombre = i.nombre, valor = i.valor, rareza = i.rarezaNombre }
+		return { clave = clave, nombre = i.nombre, valor = i.valor, rareza = i.rarezaNombre, el = i.carta.elemento }
 	end
 
 	-- ===== Intercambio =====
@@ -92,14 +92,46 @@ function Calle.iniciar(deps)
 	end
 
 	-- ===== Duelos =====
+	-- Iniciativa: en las rondas impares juega primero el rival (boca arriba) y tú respondes; en las pares al revés
+	local function ladoB(d) return d.practica and "bot" or d.b end
+	local function lider(d) return Duelo.liderRival(d.ronda + 1) and ladoB(d) or d.a end
+	local function libresBot(d) local l = {}; for _, k in ipairs(d.botTodas) do if not d.botUsadas[k] then table.insert(l, k) end end; return l end
+	-- Si a la compu le toca empezar, pone su carta en la mesa de una vez
+	local function prepararRonda(d)
+		if d.practica and lider(d) == "bot" and not d.elegida.bot then
+			local l = libresBot(d)
+			if #l > 0 then d.elegida.bot = l[rng:NextInteger(1, #l)] end
+		end
+	end
 	local function estadoDuelo(d, para)
 		local otro = d.practica and "bot" or (d.a == para and d.b or d.a)
 		local mano = {}
+		local rivalLista = d.practica and d.botTodas or d.mazo[otro]
+		local rivalUsadas = d.practica and d.botUsadas or d.usadas[otro]
+		local elRival = {}
+		for _, k in ipairs(rivalLista) do if not rivalUsadas[k] then table.insert(elRival, Sobres.info(k).carta.elemento) end end
 		for _, k in ipairs(d.mazo[para]) do
-			table.insert(mano, { clave = k, nombre = Sobres.info(k).nombre, poder = Duelo.poder(k).total, elemento = Duelo.EL_NOM[Sobres.info(k).carta.elemento] or "", usada = d.usadas[para][k] == true })
+			local el = Sobres.info(k).carta.elemento
+			local fuerte = Duelo.VENTAJA[el]
+			local contra = 0 -- cuántas cartas del rival que quedan le ganan por elemento
+			for _, e in ipairs(elRival) do if e == fuerte then contra += 1 end end
+			table.insert(mano, { clave = k, nombre = Sobres.info(k).nombre, poder = Duelo.poder(k).total, elemento = Duelo.EL_NOM[el] or "", el = el, fuerte = fuerte, ventajas = contra, usada = d.usadas[para][k] == true })
 		end
-		return { rival = d.practica and d.nombreBot or nombre(otro), practica = d.practica, titulo = d.titulo, mano = mano, yo = d.puntos[para], el = d.puntos[otro],
-			ronda = d.ronda, elegi = d.elegida[para] ~= nil, ultima = d.ultima and d.ultima[para], fin = d.fin and d.fin[para] }
+		-- la mano del rival se ve boca abajo, pero con su elemento: así puedes planear tus ventajas
+		local lidR = lider(d)
+		local enMesaK = lidR ~= para and d.elegida[lidR] or nil
+		local rival = {}
+		for _, k in ipairs(rivalLista) do
+			local usada = rivalUsadas[k] == true
+			local enMesa = k == enMesaK
+			table.insert(rival, { el = Sobres.info(k).carta.elemento, usada = usada, enMesa = enMesa, clave = (usada or enMesa) and k or nil })
+		end
+		local lid = lider(d)
+		local soyLider = lid == para
+		local cartaLider = (not soyLider and d.elegida[lid]) and cartaInfo(d.elegida[lid]) or nil
+		if cartaLider then cartaLider.poder = Duelo.poder(d.elegida[lid]).total end
+		return { rival = d.practica and d.nombreBot or nombre(otro), practica = d.practica, titulo = d.titulo, mano = mano, cartasRival = rival, soyLider = soyLider, cartaLider = cartaLider, yo = d.puntos[para], el = d.puntos[otro],
+			ronda = d.ronda, elegi = d.elegida[para] ~= nil, ultima = d.ultima and d.ultima[para], fin = d.fin and d.fin[para], historial = d.historial and d.historial[para] }
 	end
 	local function lados(d) return d.practica and { d.a } or { d.a, d.b } end
 	local function pintarDuelo(d)
@@ -133,7 +165,7 @@ function Calle.iniciar(deps)
 		local ka, kb = d.elegida[A], d.elegida[B]
 		local r = Duelo.ronda(ka, kb)
 		d.ronda += 1
-		d.usadas[A][ka] = true; if not d.practica then d.usadas[B][kb] = true end
+		d.usadas[A][ka] = true; if not d.practica then d.usadas[B][kb] = true else d.botUsadas[kb] = true end
 		d.total[A] += r.pa.total; d.total[B] += r.pb.total
 		if r.gana == "a" then d.puntos[A] += 1 elseif r.gana == "b" then d.puntos[B] += 1 end
 		local function vista(mia, suya, pm, ps, gane)
@@ -143,7 +175,11 @@ function Calle.iniciar(deps)
 			[A] = vista(ka, kb, r.pa, r.pb, r.gana == "a" and "gane" or r.gana == "b" and "perdi" or "empate"),
 		}
 		if not d.practica then d.ultima[B] = vista(kb, ka, r.pb, r.pa, r.gana == "b" and "gane" or r.gana == "a" and "perdi" or "empate") end
+		d.historial = d.historial or {}
+		for _, j in ipairs(lados(d)) do d.historial[j] = d.historial[j] or {}; table.insert(d.historial[j], d.ultima[j].resultado) end
 		d.elegida = {}
+		local acabo = d.puntos[A] >= 3 or d.puntos[B] >= 3 or d.ronda >= 5
+		if not acabo then prepararRonda(d) end
 		pintarDuelo(d)
 		if d.puntos[A] >= 3 or d.puntos[B] >= 3 or d.ronda >= 5 then
 			d.terminando = true
@@ -168,9 +204,11 @@ function Calle.iniciar(deps)
 			d.nombreBot = (opciones and opciones.nombre) or RIVALES[rng:NextInteger(1, #RIVALES)]
 			d.titulo = opciones and opciones.titulo
 			d.alTerminar = opciones and opciones.alTerminar
-			d.bot = Duelo.mazoPractica(ma, rng, opciones and opciones.fuerza and Duelo.objetivos(ma, opciones.fuerza)); d.puntos.bot = 0; d.total.bot = 0
+			d.botTodas = Duelo.mazoPractica(ma, rng, Duelo.objetivos(ma, (opciones and opciones.fuerza) or Duelo.FUERZA.practica)); d.botUsadas = {}; d.puntos.bot = 0; d.total.bot = 0
+			d.listo = (opciones and opciones.listo) or Duelo.LISTO.practica -- qué tan seguido la compu responde con la carta justa
 		end
 		duelos[a] = d
+		prepararRonda(d)
 		pintarDuelo(d)
 		return true
 	end
@@ -213,8 +251,32 @@ function Calle.iniciar(deps)
 			end
 			table.sort(l, function(x, y) if x.yo ~= y.yo then return x.yo end return x.nombre < y.nombre end)
 			local mio = {}
-			for _, k in ipairs(Duelo.miMazo(p)) do table.insert(mio, { clave = k, nombre = Sobres.info(k).nombre, poder = Duelo.poder(k).total }) end
-			return { ok = true, jugadores = l, mazo = mio, record = p.duelos or { g = 0, p = 0 } }
+			for _, k in ipairs(Duelo.miMazo(p)) do table.insert(mio, { clave = k, nombre = Sobres.info(k).nombre, poder = Duelo.poder(k).total, el = Sobres.info(k).carta.elemento }) end
+			return { ok = true, jugadores = l, mazo = mio, elegido = p.mazo ~= nil and #p.mazo > 0, record = p.duelos or { g = 0, p = 0 } }
+		elseif accion == "misCartas" then
+			-- criaturas que puedes usar en duelos (una por criatura: la normal y la brillante son la misma)
+			local vistos, l = {}, {}
+			local ks = {}
+			for k, n in pairs(p.coleccion or {}) do if n > 0 and Duelo.jugable(k) then table.insert(ks, k) end end
+			table.sort(ks, function(x, y) local px, py = Duelo.poder(x).total, Duelo.poder(y).total; if px ~= py then return px > py end return x < y end)
+			for _, k in ipairs(ks) do
+				local base = Duelo.base(k)
+				if not vistos[base] then vistos[base] = true; table.insert(l, { clave = k, nombre = Sobres.info(k).nombre, poder = Duelo.poder(k).total, el = Sobres.info(k).carta.elemento }) end
+			end
+			return { ok = true, cartas = l, mazo = Duelo.miMazo(p), elegido = p.mazo ~= nil and #p.mazo > 0, ventaja = Duelo.VENTAJA }
+		elseif accion == "guardarMazo" then
+			if typeof(a) ~= "table" then return { ok = false } end
+			if #a == 0 then p.mazo = nil; return { ok = true, msg = "🃏 Mazo automático: tus 5 criaturas más fuertes" } end
+			if #a ~= 5 then return { ok = false, error = "El mazo lleva exactamente 5 criaturas" } end
+			local vistos, m = {}, {}
+			for _, k in ipairs(a) do
+				if typeof(k) ~= "string" or (p.coleccion[k] or 0) <= 0 or not Duelo.jugable(k) then return { ok = false, error = "No tienes una de esas cartas" } end
+				local base = Duelo.base(k)
+				if vistos[base] then return { ok = false, error = "No puedes repetir la misma criatura" } end
+				vistos[base] = true; table.insert(m, k)
+			end
+			p.mazo = m
+			return { ok = true, msg = "🃏 ¡Mazo guardado! Lo usas en duelos, práctica y torneos" }
 		elseif accion == "ir" then
 			if Calle.enShow and Calle.enShow(j) then return { ok = false, error = "Estás en el Card Show: termina primero" } end
 			local o = porId(a)
@@ -283,10 +345,14 @@ function Calle.iniciar(deps)
 			if not d or d.fin or d.terminando then return { ok = false } end
 			if d.elegida[j] then return { ok = false, error = "Espera la carta de tu rival" } end
 			if typeof(a) ~= "string" or not table.find(d.mazo[j], a) or d.usadas[j][a] then return { ok = false, error = "Esa carta no está en tu mano" } end
+			local lid = lider(d)
+			if lid ~= j and not d.elegida[lid] then return { ok = false, error = "Espera: en esta ronda tu rival juega primero" } end
 			d.elegida[j] = a
 			if d.practica then
-				local suya = table.remove(d.bot, rng:NextInteger(1, #d.bot))
-				d.elegida.bot = suya
+				if not d.elegida.bot then -- tú empezaste: la compu responde
+					local l = libresBot(d)
+					d.elegida.bot = rng:NextNumber() < (d.listo or 0.4) and Duelo.responder(l, a) or l[rng:NextInteger(1, #l)]
+				end
 				resolverRonda(d)
 			else
 				local otro = d.a == j and d.b or d.a

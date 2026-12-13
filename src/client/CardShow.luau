@@ -94,27 +94,29 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		local _ = tit
 		local barra = Instance.new("Frame"); barra.Size = UDim2.new(1, 0, 0, 12); barra.BackgroundTransparency = 1; barra.LayoutOrder = o(); barra.ZIndex = 22; barra.Parent = cuerpo
 		local poner = E.barra(barra, UDim2.new(1, 0, 1, 0), UDim2.new(), v.usado >= i.espacio and C.naranja or C.verde, 23); poner(v.usado / i.espacio)
-		texto(cuerpo, string.format("Todo sale de tu tienda: cada caja cerrada ocupa 3 espacios, cada gradeada 1 y las sueltas viajan en carpetas de %d cartas (1 espacio por carpeta). Lo que no vendas regresa. Si no llevas nada, igual puedes ir a comprar.", v.porCarpeta or 10), o(), 40)
-		if #v.cajas == 0 then texto(cuerpo, "📦 No tienes cajas cerradas en tu plataforma de entregas. Pide en 🏪 Tienda si quieres llevar sobres.", o(), 22) end
+		texto(cuerpo, string.format("Lo que metes aquí se guarda en la maleta y ya no se vende en tu tienda hasta que regreses del show (si quitas algo, vuelve a su lugar). Cada caja ocupa 3 espacios, cada gradeada 1 y las sueltas viajan en carpetas de %d cartas (1 espacio por carpeta). Si no llevas nada, igual puedes ir a comprar.", v.porCarpeta or 10), o(), 58)
+		if v.mano then texto(cuerpo, "👐 Traes una caja en las manos: toca + en su renglón y se guarda en la maleta.", o(), 22, "titulo", C.naranjaSombra) end
+		if #v.cajas == 0 then texto(cuerpo, "📦 No tienes cajas con sobres en tu plataforma de entregas. Pide en 🏪 Tienda si quieres llevar sobres.", o(), 22) end
 		for _, c in ipairs(v.cajas) do
 			local fc = E.fila(cuerpo, 58, 22, c.llevo > 0 and C.filaVerde or nil); fc.LayoutOrder = o()
-			E.texto(fc, { Size = UDim2.new(1, -220, 0, 22), Position = UDim2.new(0, 14, 0, 8), Text = "📦 Cajas cerradas de " .. c.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
-			E.texto(fc, { Size = UDim2.new(1, -220, 0, 16), Position = UDim2.new(0, 14, 0, 32), Text = string.format("%d en tu plataforma · allá ~$%s cada sobre", c.hay, fmt(c.precio)), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			E.texto(fc, { Size = UDim2.new(1, -220, 0, 22), Position = UDim2.new(0, 14, 0, 8), Text = "📦 Cajas de " .. c.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(fc, { Size = UDim2.new(1, -220, 0, 16), Position = UDim2.new(0, 14, 0, 32), Text = string.format("%d en tu tienda%s · allá ~$%s cada sobre", c.hay, c.enMano and " (una en tus manos)" or "", fmt(c.precio)), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 			local bm = E.boton(fc, "−", C.gris, UDim2.new(0, 50, 0, 44), UDim2.new(1, -180, 0.5, -24), 23)
 			E.texto(fc, { Size = UDim2.new(0, 50, 0, 30), Position = UDim2.new(1, -125, 0.5, -15), Text = tostring(c.llevo), ZIndex = 23 }, "titulo")
 			local bp = E.boton(fc, "+", C.verde, UDim2.new(0, 50, 0, 44), UDim2.new(1, -70, 0.5, -24), 23)
 			bm.Activated:Connect(function() local r = pedir("caja", c.tipo, -1); if r and r.vista then pintar(r.vista) end end)
 			bp.Activated:Connect(function() local r = pedir("caja", c.tipo, 1); if r and r.vista then pintar(r.vista) end end)
 		end
-		texto(cuerpo, "🏅 Gradeadas de tu vitrina", o(), 24, "titulo")
-		if #v.gradeadas == 0 then texto(cuerpo, "No tienes gradeadas en la vitrina.", o()) end
+		texto(cuerpo, "🏅 Gradeadas (de tu vitrina y las que regresaron del gradeo) · las verdes ya van en la maleta", o(), 24, "titulo")
+		if #v.gradeadas == 0 then texto(cuerpo, "No tienes cartas gradeadas.", o()) end
 		if #v.gradeadas > 0 then
-			local g = rejilla(cuerpo, 130, o(), UDim2.new(0, 78, 0, 132))
+			local g = rejilla(cuerpo, 146, o(), UDim2.new(0, 78, 0, 146))
 			for k, x in ipairs(v.gradeadas) do
 				local b = Instance.new("TextButton"); b.Text = ""; b.BackgroundColor3 = x.llevo and C.verde or C.fila; b.LayoutOrder = k; b.ZIndex = 23; b.Parent = g; E.redondo(b, 10)
 				local img = carta(b, x.clave, 70, 98, 24); img.Position = UDim2.new(0, 4, 0, 4)
 				E.texto(b, { Size = UDim2.new(1, -4, 0, 26), Position = UDim2.new(0, 2, 0, 103), Text = string.format("%d/10 · ~$%d", x.nota, x.precio), TextColor3 = x.llevo and Color3.new(1, 1, 1) or C.tinta, ZIndex = 25 }, "cuerpo")
-				b.Activated:Connect(function() local r = pedir("gradeada", x.i); if r and r.vista then pintar(r.vista) end end)
+				E.texto(b, { Size = UDim2.new(1, -4, 0, 14), Position = UDim2.new(0, 2, 0, 128), Text = x.llevo and "🧳 en la maleta" or (x.donde == "vitrina" and "en la vitrina" or "sin acomodar"), TextColor3 = x.llevo and Color3.new(1, 1, 1) or C.tinta2, ZIndex = 25 }, "cuerpo")
+				b.Activated:Connect(function() local r = pedir("gradeada", x.id); if r and r.vista then pintar(r.vista) end end)
 			end
 		end
 		local carp = math.ceil((v.nSueltas or 0) / (v.porCarpeta or 10))

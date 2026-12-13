@@ -124,6 +124,8 @@ local bSaltar = boton(escena, { Size = UDim2.new(0, 130, 0, 44), Position = UDim
 local E = require(script:WaitForChild("Estilo"))
 local bAlbum = E.boton(escena, "📒 Ver en el álbum", E.C.morado, UDim2.new(0, 230, 0, 58), UDim2.new(0.5, -240, 1, -80), 26); bAlbum.Visible = false
 local bGuardar = E.boton(escena, "✓ Guardar", E.C.verde, UDim2.new(0, 230, 0, 58), UDim2.new(0.5, 10, 1, -80), 26); bGuardar.Visible = false
+local bOtro = E.boton(escena, "🔁 Abrir otro", E.C.naranja, UDim2.new(0, 230, 0, 58), UDim2.new(0.5, 135, 1, -80), 26); bOtro.Visible = false
+local otraApertura = nil -- { modo = "compra" | "regalo", sobre = id, escenario = bool }: qué hace «Abrir otro»
 local lTotal = texto(escena, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 78), Text = "", ZIndex = 25, TextColor3 = ORO, Visible = false })
 
 local COLORES_EXPLOSION = {
@@ -176,7 +178,7 @@ end
 local abriendo = false
 local function apertura(sobreId, cartas, nuevas, escenario)
 	limpiar(); abriendo = true
-	capa.Visible = true; bAlbum.Visible = false; bGuardar.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
+	capa.Visible = true; bAlbum.Visible = false; bGuardar.Visible = false; bOtro.Visible = false; lTotal.Visible = false; bSaltar.Visible = true
 	pista.Position = UDim2.new(0, 0, 1, -26)
 	local def = Sobres.datos.sobres[sobreId]
 	-- En el escenario: fondo semitransparente y cámara mirando al público
@@ -274,6 +276,18 @@ local function apertura(sobreId, cartas, nuevas, escenario)
 		end
 		lTotal.Text = string.format("Valor del sobre: $%.2f", total); lTotal.Position = UDim2.new(0, 0, 0, 420); lTotal.Visible = true
 		bAlbum.Visible = true; bGuardar.Visible = true
+		-- «Abrir otro» del mismo sobre, sin regresar al menú
+		local o = otraApertura
+		local regalos = perfilActual and perfilActual.regalos or {}
+		if o and o.modo == "regalo" and (regalos[o.sobre] or 0) <= 0 then o = { modo = "compra", sobre = o.sobre, escenario = o.escenario } ; otraApertura = o end
+		if o then
+			local d = Sobres.datos.sobres[o.sobre]
+			bAlbum.Position = UDim2.new(0.5, -365, 1, -80); bGuardar.Position = UDim2.new(0.5, -115, 1, -80)
+			E.pintarBoton(bOtro, o.modo == "regalo" and E.C.verde or E.C.naranja, o.modo == "regalo" and string.format("🎁 Otro gratis (%d)", regalos[o.sobre]) or ("🔁 Otro · $" .. d.costo))
+			bOtro.Visible = true
+		else
+			bAlbum.Position = UDim2.new(0.5, -240, 1, -80); bGuardar.Position = UDim2.new(0.5, 10, 1, -80)
+		end
 		if escenario then Remotos.Show:FireServer("fin") end
 		if camAntes then cam.CameraType = camAntes; camAntes = nil end
 	end
@@ -368,9 +382,26 @@ local function abrir(sobreId, escenario)
 	ocupado = false
 	if not res or not res.ok then mostrarAviso(res and res.error or "Algo falló, intenta de nuevo"); return end
 	pintarPerfil(res.perfil)
+	otraApertura = { modo = "compra", sobre = sobreId, escenario = escenario == true }
 	if escenario then task.wait(1.2) end -- que llegue el público
 	task.spawn(apertura, sobreId, res.cartas, res.nuevas, escenario)
 end
+local function abrirRegalo(sobreId)
+	if ocupado or abriendo then return end
+	ocupado = true
+	local r = Remotos.Progreso:InvokeServer("regalo", sobreId)
+	ocupado = false
+	if not r or r.ok == false then mostrarAviso(r and r.error or "Algo falló"); return end
+	pintarPerfil(r.perfil)
+	otraApertura = { modo = "regalo", sobre = sobreId }
+	task.spawn(apertura, sobreId, r.cartas, r.nuevas, false)
+end
+bOtro.Activated:Connect(function()
+	local o = otraApertura
+	if not o then return end
+	capa.Visible = false; limpiar(); abriendo = false
+	if o.modo == "regalo" then abrirRegalo(o.sobre) else abrir(o.sobre, o.escenario) end
+end)
 
 -- Ventana «Sobres»: abrir uno comprado, o los de regalo (niveles, misiones y recompensas diarias)
 local vSobres = E.ventana(gui, "Sobres", "sobres", 460, 500, E.C.naranja)
@@ -397,13 +428,7 @@ local function filaSobre(sobreId, orden, regalo, cuantos)
 		if bloqueado and not regalo then return end
 		vSobres.cerrar()
 		if regalo then
-			if ocupado or abriendo then return end
-			ocupado = true
-			local r = Remotos.Progreso:InvokeServer("regalo", sobreId)
-			ocupado = false
-			if not r or r.ok == false then mostrarAviso(r and r.error or "Algo falló"); return end
-			pintarPerfil(r.perfil)
-			task.spawn(apertura, sobreId, r.cartas, r.nuevas, false)
+			abrirRegalo(sobreId)
 		else
 			abrir(sobreId, modoEscenario)
 		end
@@ -441,6 +466,7 @@ Remotos.Escenario.OnClientEvent:Connect(function() mostrarSobres(true) end)
 Remotos.SobreTomado.OnClientEvent:Connect(function(tipo, cartas, nuevas, perfil)
 	if perfil then pintarPerfil(perfil) end
 	if abriendo then return end
+	otraApertura = nil -- «Tomar uno» del estante no tiene «Abrir otro»
 	task.spawn(apertura, tipo, cartas, nuevas, false)
 end)
 
