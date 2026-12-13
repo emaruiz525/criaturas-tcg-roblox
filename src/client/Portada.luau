@@ -94,6 +94,22 @@ function Portada.mostrar(p, Remotos, escalaDe)
 			if m and m:FindFirstChild("Piso") and m:FindFirstChild("Aparicion") then break end
 			task.wait(0.25)
 		end
+		-- y que ya haya llegado la ciudad grande (el servidor dice cuántas piezas tiene; se toleran los
+		-- «locales disponibles» que se quitan cuando entra alguien)
+		while os.clock() - inicio < 60 do
+			local mundo = workspace:FindFirstChild("Mundo")
+			if not mundo then
+				if os.clock() - inicio > 8 then break end -- sin ciudad grande (apagada): no hay que esperar
+			elseif mundo:GetAttribute("Listo") then
+				local n = #mundo:GetDescendants()
+				local total = mundo:GetAttribute("Piezas") or 0
+				estado.Text = string.format("Cargando la ciudad… %d%%", math.min(100, math.floor(n / math.max(1, total) * 100)))
+				if n >= total * 0.95 then break end
+			else
+				estado.Text = "Armando la ciudad…"
+			end
+			task.wait(0.3)
+		end
 		task.wait(1) -- un respiro para que terminen de llegar estantes y calle
 		lista_ = true
 		E.pintarBoton(bJugar, E.C.verde, "JUGAR")

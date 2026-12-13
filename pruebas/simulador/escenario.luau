@@ -38,6 +38,21 @@ end)
 -- El SpawnLocation del juego está en (0, 0.5, 0) (default.project.json)
 local sp = R.Instance.new("SpawnLocation"); sp.Size = R.Vector3.new(12, 1, 12); sp.Position = R.Vector3.new(0, 0.5, 0); sp.Parent = R.workspace
 paso("construir la ciudad completa", function() Ciudad.mundo() end)
+paso("ciudad ligera: presupuesto de piezas para celular", function()
+	local partes, medias, guis, sombras = 0, 0, 0, 0
+	for _, d in ipairs(R.workspace.Mundo:GetDescendants()) do
+		if d.ClassName == "Part" then
+			partes += 1
+			local t = d.Transparency or 0
+			if t > 0 and t < 1 and d.Name ~= "Agua" and d.Name ~= "Chorro" then medias += 1 end
+			if d.CastShadow ~= false then sombras += 1 end
+		elseif d.ClassName:match("Gui$") then guis += 1 end
+	end
+	print(string.format("   ciudad: %d piezas · %d semitransparentes · %d letreros · %d con sombra", partes, medias, guis, sombras))
+	assert(partes <= 2600, "demasiadas piezas para celular: " .. partes)
+	assert(medias <= 10, "piezas semitransparentes: " .. medias)
+	assert(R.workspace.Mundo:GetAttribute("Listo") and (R.workspace.Mundo:GetAttribute("Piezas") or 0) > 0, "la ciudad no avisa cuántas piezas tiene")
+end)
 paso("el lote ocupado no recibe «local disponible» y los demás sí", function()
 	local mundo = R.workspace:FindFirstChild("Mundo")
 	assert(mundo:FindFirstChild("LocalDisponible1") == nil, "el «local disponible» tapó la tienda del lote 1")

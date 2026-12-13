@@ -6,6 +6,10 @@ local Ciudad = {}
 
 local armando = false -- true mientras Ciudad.mundo() construye: cede un respiro cada 150 partes
 local cuenta = 0
+local piezas = 0
+-- En la ciudad grande se omiten estos detalles diminutos (miles de piezas que casi no se ven)
+local OMITIR = { Marco = true, Repisa = true, Manija = true, Flor = true }
+local CONSERVAR_TRANSPARENCIA = { Agua = true, Chorro = true }
 local function parte(props, padre): Part
 	if armando then
 		cuenta += 1
@@ -15,6 +19,14 @@ local function parte(props, padre): Part
 	p.Anchored = true; p.TopSurface = Enum.SurfaceType.Smooth; p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Material = Enum.Material.SmoothPlastic
 	for k, v in pairs(props) do (p :: any)[k] = v end
+	if armando then
+		-- Ciudad grande ligera (investigación dic 2026: pocas piezas, sin transparencias a medias, sin sombras chicas)
+		if OMITIR[p.Name] then return p end -- detalle diminuto: se crea pero no se pone en el mundo (no viaja al celular)
+		if p.Transparency > 0 and p.Transparency < 1 and not CONSERVAR_TRANSPARENCIA[p.Name] then p.Transparency = 0 end
+		if math.min(p.Size.X, p.Size.Y, p.Size.Z) < 2.5 then p.CastShadow = false end
+		p.CanTouch = false
+		piezas += 1
+	end
 	p.Parent = padre
 	return p
 end
@@ -22,7 +34,7 @@ end
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
 local function letrero(base: BasePart, texto: string, color: Color3, fuente: Enum.Font?)
-	local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Front; g.PixelsPerStud = 30; g.Parent = base
+	local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Front; g.PixelsPerStud = 30; g.MaxDistance = 150; g.Parent = base -- de lejos no se dibuja
 	local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(0.92, 0.8); t.Position = UDim2.fromScale(0.04, 0.1)
 	t.BackgroundTransparency = 1; t.TextScaled = true; t.Font = fuente or Enum.Font.FredokaOne
 	t.TextColor3 = color; t.Text = texto; t.Parent = g
@@ -328,7 +340,7 @@ Ciudad.LOTES = 6
 -- Interruptor de la ciudad grande (plaza, torres, 6 lotes armados de una vez). Apagado desde la versión 41
 -- mientras se encuentra por qué, con ella, el personaje y los empleados caen o se voltean al entrar.
 -- Apagado: cada tienda arma solo su calle y sus vecinos, como en la versión 37, que sí funcionaba.
-Ciudad.MUNDO_ACTIVO = false
+Ciudad.MUNDO_ACTIVO = true -- prendida de nuevo en la versión 43: ligera y detrás de la portada
 Ciudad.SEPARACION = 70
 function Ciudad.origen(lote: number): Vector3
 	return Vector3.new(((lote - 1) % 6) * Ciudad.SEPARACION - 2.5 * Ciudad.SEPARACION, 0, -90 - math.floor((lote - 1) / 6) * 130)
@@ -343,11 +355,11 @@ local function torre(padre: Instance, pos: Vector3, ancho: number, fondo: number
 	local m = Instance.new("Model"); m.Name = "Torre"; m.Parent = padre
 	parte({ Name = "Cuerpo", Size = Vector3.new(ancho, alto, fondo), Position = pos + Vector3.new(0, alto / 2, 0), Color = color, Material = Enum.Material.Concrete }, m)
 	local pisos = math.floor((alto - 4) / 6)
-	for f = 1, pisos do
+	for f = 1, pisos, 2 do -- una franja cada dos pisos, opaca (antes: una por piso, de vidrio semitransparente)
 		local y = 3 + f * 6
 		local luz = rnd:NextNumber() < 0.25
 		local c = luz and rgb(255, 225, 150) or VIDRIO
-		parte({ Name = "Ventanas", Size = Vector3.new(ancho + 0.2, 2.4, fondo + 0.2), Position = pos + Vector3.new(0, y, 0), Color = c, Material = luz and Enum.Material.Neon or Enum.Material.Glass, Transparency = luz and 0.35 or 0.1, CastShadow = false }, m)
+		parte({ Name = "Ventanas", Size = Vector3.new(ancho + 0.2, 3.2, fondo + 0.2), Position = pos + Vector3.new(0, y, 0), Color = c, Material = luz and Enum.Material.Neon or Enum.Material.SmoothPlastic, CastShadow = false, CanCollide = false }, m)
 	end
 	parte({ Name = "Azotea", Size = Vector3.new(ancho + 1, 1, fondo + 1), Position = pos + Vector3.new(0, alto + 0.5, 0), Color = color:Lerp(rgb(30, 30, 40), 0.3) }, m)
 	if rnd:NextNumber() < 0.4 then parte({ Name = "Antena", Size = Vector3.new(0.6, 8, 0.6), Position = pos + Vector3.new(0, alto + 5, 0), Color = HIERRO }, m) end
@@ -464,6 +476,9 @@ function Ciudad.mundo()
 		end
 	end
 	armando = false
+	-- el celular espera a tener todas estas piezas antes de dejar entrar (portada)
+	f:SetAttribute("Piezas", #f:GetDescendants())
+	f:SetAttribute("Listo", true)
 end
 
 return Ciudad
