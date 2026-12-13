@@ -322,13 +322,13 @@ const LU=[
 ['🏗️ Construir y torneos','b5','Comprar Vitrina 2 y Mesa de sueltas 2: caben 12 gradeadas y 16 sueltas, y los coleccionistas caminan hasta la zona','7.11b'],
 ['🏗️ Construir y torneos','b6','🏪 Tienda → 🏆 Torneo con la tienda abierta: llegan 8 jugadores, pagan inscripción, juegan en tus mesas y el cuadro se llena en vivo','7.11b'],
 ['🏗️ Construir y torneos','b7','Al terminar el torneo: festejo del campeón y aviso con lo cobrado, el premio y la ganancia; ese día ya no deja otro','7.11b'],
-['🍿 Mercancía y habilidades','n1','Tienda → Pedido (abajo): comprar botanas; aparecen en el exhibidor del mostrador con su cantidad','7.12'],
-['🍿 Mercancía y habilidades','n2','Al cobrar, algunos clientes traen botanas, refrescos o micas en su ticket y la cantidad del exhibidor baja','7.12'],
-['🍿 Mercancía y habilidades','n3','Un niño compra una caja ciega y al salir dice qué figura le salió','7.12'],
-['🍿 Mercancía y habilidades','n4','⭐ Progreso → Habilidades: al vender y abrir sobres sube la barra de su colección y llega el aviso de punto ganado','7.12'],
-['🍿 Mercancía y habilidades','n5','Aprender Mayoreo: en Pedido la caja de esa colección baja de precio; con Cajas extra dice «Caja de 11»','7.12'],
-['🍿 Mercancía y habilidades','n6','Llega un cliente regular con ⭐ y su nombre; aparece en Habilidades con sus corazones','7.12'],
-['🍿 Mercancía y habilidades','n7','⚙️ Ajustes: bajar la música a 0 la apaga; los efectos también se pueden bajar','7.12'],
+['🍿 Mercancía y habilidades','k1','Tienda → Pedido (abajo): comprar botanas; aparecen en el exhibidor del mostrador con su cantidad','7.12'],
+['🍿 Mercancía y habilidades','k2','Al cobrar, algunos clientes traen botanas, refrescos o micas en su ticket y la cantidad del exhibidor baja','7.12'],
+['🍿 Mercancía y habilidades','k3','Un niño compra una caja ciega y al salir dice qué figura le salió','7.12'],
+['🍿 Mercancía y habilidades','k4','⭐ Progreso → Habilidades: al vender y abrir sobres sube la barra de su colección y llega el aviso de punto ganado','7.12'],
+['🍿 Mercancía y habilidades','k5','Aprender Mayoreo: en Pedido la caja de esa colección baja de precio; con Cajas extra dice «Caja de 11»','7.12'],
+['🍿 Mercancía y habilidades','k6','Llega un cliente regular con ⭐ y su nombre; aparece en Habilidades con sus corazones','7.12'],
+['🍿 Mercancía y habilidades','k7','⚙️ Ajustes: bajar la música a 0 la apaga; los efectos también se pueden bajar','7.12'],
 ['🤝 Jugar con amigos','a1','Invitar a un amigo como ayudante: surte tus estantes desde tu plataforma y cobra en tu caja, y el dinero te llega a ti','7.13'],
 ['🤝 Jugar con amigos','a2','Como ayudante NO puedes tomar cartas ni sobres de los estantes, la vitrina o la mesa del dueño','7.13'],
 ['🤝 Jugar con amigos','a3','El dueño ve a su ayudante y lo puede quitar','7.13'],
@@ -414,11 +414,18 @@ function pinta(){
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   b.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>b.textContent='📋 Copiar reporte de esta entrega',2500)});
  // Lista única de pruebas, por área
- const D=document.getElementById('pend');let tot=0;const areas=[...new Set(LU.map(x=>x[0]))];
- D.innerHTML=areas.map(a=>{const it=LU.filter(x=>x[0]===a);const n=it.filter(x=>!PU[x[1]]).length;tot+=n;
-  return `<div class="ent ahora abierta"><div class="eh"><span class="en">${n||'✓'}</span><div><b>${a}</b><small>${n?n+' de '+it.length+' pendientes':'✅ Todo probado'}</small></div></div><div class="eb"><ul class="chk">${it.map(x=>`<li data-u="${x[1]}" class="${PU[x[1]]?'ok':''}"><i></i><span>${x[2]} <small style="color:var(--mu)">· entrega ${x[3]}</small></span></li>`).join('')}</ul></div></div>`}).join('')+(tot?`<p class="sub">Faltan <b>${tot}</b> de ${LU.length} pruebas.</p>`:'<p>🎉 No hay pruebas pendientes.</p>');
- D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{PU[li.dataset.u]=!PU[li.dataset.u];guardaU();pinta()});
- document.getElementById('copiaPend').onclick=async(ev)=>{const t='Pruebas de Criaturas TCG en Roblox:\n'+areas.map(a=>`\n${a}\n`+LU.filter(x=>x[0]===a).map(x=>(PU[x[1]]?'✅ ':'❌ ')+x[2]).join('\n')).join('')+'\n\nLo que falló o se sintió raro: \n(Te adjunto capturas o video)';
+ const publicada=n=>{const e=E.find(y=>y.n===n);return !e||e.e!=='sig'};
+ const LUv=LU.filter(x=>publicada(x[3]));
+ const D=document.getElementById('pend');let tot=0;const areas=[...new Set(LUv.map(x=>x[0]))];
+ // Solo se ven las pruebas que faltan: al marcar una, desaparece. Las ya probadas se pueden ver (y desmarcar) con el botón de abajo.
+ const hechas=LUv.filter(x=>PU[x[1]]);
+ D.innerHTML=areas.map(a=>{const it=LUv.filter(x=>x[0]===a&&!PU[x[1]]);tot+=it.length;if(!it.length)return '';
+  return `<div class="ent ahora abierta"><div class="eh"><span class="en">${it.length}</span><div><b>${a}</b><small>${it.length} pendiente${it.length>1?'s':''}</small></div></div><div class="eb"><ul class="chk">${it.map(x=>`<li data-u="${x[1]}"><i></i><span>${x[2]} <small style="color:var(--mu)">· entrega ${x[3]}</small></span></li>`).join('')}</ul></div></div>`}).join('')
+  +(tot?`<p class="sub">Faltan <b>${tot}</b> pruebas. Toca una cuando ya pasó y desaparece de la lista.</p>`:'<p>🎉 No hay pruebas pendientes.</p>')
+  +(hechas.length?`<div class="btns"><button id="verHechas">${window._verProbadas?'Ocultar':'Ver'} las ${hechas.length} ya probadas</button></div>`+(window._verProbadas?`<ul class="chk">${hechas.map(x=>`<li data-u="${x[1]}" class="ok"><i></i><span>${x[2]} <small style="color:var(--mu)">· entrega ${x[3]} · toca para regresarla a pendientes</small></span></li>`).join('')}</ul>`:''):'');
+ D.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{const u=li.dataset.u;PU[u]=!PU[u];guardaU();if(PU[u]&&!li.classList.contains('ok')){li.classList.add('ok');li.style.transition='opacity .35s';li.style.opacity='0';setTimeout(pinta,350)}else pinta()});
+ const bh=document.getElementById('verHechas');if(bh)bh.onclick=()=>{window._verProbadas=!window._verProbadas;pinta()};
+ document.getElementById('copiaPend').onclick=async(ev)=>{const t='Pruebas pendientes de Criaturas TCG en Roblox:\n'+areas.filter(a=>LUv.some(x=>x[0]===a&&!PU[x[1]])).map(a=>`\n${a}\n`+LUv.filter(x=>x[0]===a&&!PU[x[1]]).map(x=>'❌ '+x[2]).join('\n')).join('')+'\n\nLo que falló o se sintió raro: \n(Te adjunto capturas o video)';
   try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
   ev.target.textContent='✓ Copiado, pégalo en el chat';setTimeout(()=>ev.target.textContent='📋 Copiar todo lo pendiente',2500)};
  L.querySelectorAll('.chk li').forEach(li=>li.onclick=()=>{P[li.dataset.k]=!P[li.dataset.k];guarda();pinta()});
