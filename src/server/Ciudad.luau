@@ -33,8 +33,9 @@ end
 
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
-local function letrero(base: BasePart, texto: string, color: Color3, fuente: Enum.Font?)
-	local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Front; g.PixelsPerStud = 30; g.MaxDistance = 150; g.Parent = base -- de lejos no se dibuja
+local function letrero(base: BasePart, texto: string, color: Color3, fuente: Enum.Font?, cara: Enum.NormalId?)
+	-- cara: hacia dónde mira el texto. Front = -Z de la pieza; una pieza sin girar que da a la calle (+Z) usa Back
+	local g = Instance.new("SurfaceGui"); g.Face = cara or Enum.NormalId.Front; g.PixelsPerStud = 30; g.MaxDistance = 150; g.Parent = base -- de lejos no se dibuja
 	local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(0.92, 0.8); t.Position = UDim2.fromScale(0.04, 0.1)
 	t.BackgroundTransparency = 1; t.TextScaled = true; t.Font = fuente or Enum.Font.FredokaOne
 	t.TextColor3 = color; t.Text = texto; t.Parent = g
@@ -376,12 +377,14 @@ function Ciudad.ponerVacio(lote: number)
 	parte({ Name = "Fachada", Size = Vector3.new(48, 13, 0.8), Position = o + Vector3.new(0, 6.5, 17.6), Color = rgb(150, 140, 175) }, m)
 	for _, x in ipairs({ -15, 15 }) do
 		local v = parte({ Name = "VentanalTapado", Size = Vector3.new(18, 6, 0.3), Position = o + Vector3.new(x, 6.5, 18.1), Color = rgb(245, 240, 220), Material = Enum.Material.Fabric }, m)
-		letrero(v, "SE RENTA", rgb(200, 60, 60))
+		letrero(v, "SE RENTA", rgb(200, 60, 60), nil, Enum.NormalId.Back) -- mira a la calle (+Z)
 	end
 	local puerta = parte({ Name = "Cortina", Size = Vector3.new(10, 8, 0.3), Position = o + Vector3.new(0, 5, 18.1), Color = rgb(120, 120, 130), Material = Enum.Material.Metal }, m)
 	local cartel = parte({ Name = "Letrero", Size = Vector3.new(26, 3.4, 0.5), Position = o + Vector3.new(0, 14.8, 18.2), Color = rgb(46, 30, 96) }, m)
-	letrero(cartel, "🏪 Local disponible", rgb(255, 210, 61))
-	local b = Instance.new("BillboardGui"); b.Size = UDim2.new(0, 260, 0, 46); b.StudsOffset = Vector3.new(0, 6, 0); b.MaxDistance = 90; b.Parent = puerta
+	letrero(cartel, "🏪 Local disponible", rgb(255, 210, 61), nil, Enum.NormalId.Back)
+	-- letrero flotante: delante de la fachada (si queda dentro, las paredes lo tapan según el ángulo) y medido en
+	-- pasos (escala), para que se lea igual de cerca y de lejos
+	local b = Instance.new("BillboardGui"); b.Size = UDim2.new(16, 0, 2.6, 0); b.StudsOffsetWorldSpace = Vector3.new(0, 4.2, 3); b.MaxDistance = 90; b.LightInfluence = 0; b.Parent = puerta
 	local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(1, 1); t.BackgroundColor3 = rgb(46, 30, 96); t.BackgroundTransparency = 0.15; t.TextColor3 = rgb(255, 255, 255)
 	t.Font = Enum.Font.FredokaOne; t.TextScaled = true; t.Text = "Aquí abre la tienda de tu amigo · ¡invítalo!"; t.Parent = b
 	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = t

@@ -43,6 +43,16 @@ paso("ciudad: terminó sin errores y el diagnóstico responde", function()
 	assert(d.terminada and d.listo and d.lotes == 6, "ciudad incompleta: lotes " .. tostring(d.lotes))
 	assert(#d.errores == 0, "errores: " .. table.concat(d.errores, " | "))
 end)
+paso("locales disponibles: letreros mirando a la calle y letrero flotante delante de la fachada", function()
+	local m = R.workspace.Mundo:FindFirstChild("LocalDisponible2")
+	assert(m, "no hay local disponible en el lote 2")
+	local n = 0
+	for _, d in ipairs(m:GetDescendants()) do
+		if d.ClassName == "SurfaceGui" then n += 1; assert(d.Face and d.Face.Name == "Back", "un letrero mira hacia adentro del local (Face " .. tostring(d.Face and d.Face.Name) .. ")") end
+		if d.ClassName == "BillboardGui" then assert(d.StudsOffsetWorldSpace and d.StudsOffsetWorldSpace.Z >= 2, "el letrero flotante queda dentro de la fachada") end
+	end
+	assert(n == 3, "faltan letreros: " .. n)
+end)
 paso("ciudad ligera: presupuesto de piezas para celular", function()
 	local partes, medias, guis, sombras = 0, 0, 0, 0
 	for _, d in ipairs(R.workspace.Mundo:GetDescendants()) do
