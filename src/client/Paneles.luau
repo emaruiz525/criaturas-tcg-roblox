@@ -90,17 +90,15 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		pintarLogros(r); vLog.abrir()
 	end
 
-	-- ===== Construir: decoración (sube el ambiente) y empleado =====
-	local vCon = E.ventana(gui, "Construir", "construir", 540, 430, C.morado)
-	local lCon = lista(vCon)
-	local function pintarConstruir(r)
-		vaciar(lCon)
+	-- ===== Personal: empleados (se abre desde 🏪 Tienda) =====
+	local vPer = E.ventana(gui, "Personal", "empleado", 540, 430, C.azul)
+	local lPer = lista(vPer)
+	local function pintarPersonal(r)
+		vaciar(lPer)
 		local nivel = (r.perfil and r.perfil.nivel) or 1
-		E.texto(lCon, { Size = UDim2.new(1, 0, 0, 20), Text = string.format("Ambiente de tu tienda: %d · más ambiente = más clientes y más paciencia en la fila", r.ambiente or 0), TextColor3 = C.tinta2, LayoutOrder = 0, ZIndex = 23 }, "cuerpo")
-		-- Empleados: cada uno es mejor para algo (se pueden tener varios)
-		E.texto(lCon, { Size = UDim2.new(1, 0, 0, 22), Text = "👥 Empleados · cada uno es mejor para algo", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1, ZIndex = 23 }, "titulo")
+		E.texto(lPer, { Size = UDim2.new(1, 0, 0, 22), Text = "👥 Cada empleado es mejor para algo · se pueden tener varios", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1, ZIndex = 23 }, "titulo")
 		for k, e in ipairs(r.empleados or {}) do
-			local f = E.fila(lCon, 84, 22, e.tiene and C.filaVerde or nil); f.LayoutOrder = 1 + k
+			local f = E.fila(lPer, 84, 22, e.tiene and C.filaVerde or nil); f.LayoutOrder = 1 + k
 			local ic = E.icono(f, "empleado", UDim2.new(0, 56, 0, 56), 23); ic.Position = UDim2.new(0, 8, 0.5, -28)
 			E.texto(f, { Size = UDim2.new(1, -220, 0, 24), Position = UDim2.new(0, 72, 0, 8), Text = (e.genero == "mujer" and "👩 " or "👨 ") .. e.nombre .. string.format("  ·  $%d al día", e.sueldo), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			E.texto(f, { Size = UDim2.new(1, -220, 0, 40), Position = UDim2.new(0, 72, 0, 34), Text = e.txt, TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
@@ -108,12 +106,56 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 				E.texto(f, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -138, 0.5, -13), Text = "🔒 Nivel " .. e.nivel, TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
 			else
 				local b = E.boton(f, e.tiene and "Despedir" or "Contratar", e.tiene and C.rojo or C.verde, UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
-				b.Activated:Connect(function() local nr = pedir("empleado", { id = e.id, si = not e.tiene }); if nr then pintarConstruir(nr) end end)
+				b.Activated:Connect(function() local nr = pedir("empleado", { id = e.id, si = not e.tiene }); if nr then pintarPersonal(nr) end end)
 			end
 		end
+	end
+	function api.personal()
+		if vPer.visible() then vPer.cerrar() return end
+		local r = pedir("ver"); if not r then return end
+		pintarPersonal(r); vPer.abrir()
+	end
+
+	-- ===== Construir: ampliación, muebles y decoración =====
+	local vCon = E.ventana(gui, "Construir", "construir", 560, 460, C.morado)
+	local lCon = lista(vCon)
+	local function pintarConstruir(r)
+		vaciar(lCon)
+		local nivel = (r.perfil and r.perfil.nivel) or 1
+		local orden = 0
+		local function o() orden += 1; return orden end
+		local function titulo(t) E.texto(lCon, { Size = UDim2.new(1, 0, 0, 24), Text = t, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "titulo") end
+		local function filaCompra(nombre, desc, costo, tiene, nivelReq, bloqueo, accion, id)
+			local g = E.fila(lCon, 70, 22, tiene and C.filaVerde or nil); g.LayoutOrder = o()
+			E.texto(g, { Size = UDim2.new(1, -170, 0, 24), Position = UDim2.new(0, 14, 0, 8), Text = nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(g, { Size = UDim2.new(1, -170, 0, 30), Position = UDim2.new(0, 14, 0, 34), Text = desc, TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
+			if tiene then
+				E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "✓ Ya lo tienes", TextColor3 = C.verdeSombra, ZIndex = 23 }, "titulo")
+			elseif nivel < nivelReq then
+				E.texto(g, { Size = UDim2.new(0, 130, 0, 26), Position = UDim2.new(1, -140, 0.5, -13), Text = "🔒 Nivel " .. nivelReq, TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
+			elseif bloqueo then
+				E.texto(g, { Size = UDim2.new(0, 140, 0, 40), Position = UDim2.new(1, -148, 0.5, -20), Text = bloqueo, TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+			else
+				local b = E.boton(g, "$" .. fmt(costo), C.verde, UDim2.new(0, 120, 0, 48), UDim2.new(1, -130, 0.5, -25), 23)
+				b.Activated:Connect(function() local nr = pedir(accion, id); if nr then pintarConstruir(nr) end end)
+			end
+		end
+		-- Ampliación
+		titulo("🏗️ Ampliación del local")
+		local A = r.ampliacion
+		if A then filaCompra("🎲 " .. A.nombre, A.desc, A.costo, A.tiene, A.nivel, nil, "comprarLocal", A.id) end
+		-- Muebles de la sala
+		titulo(string.format("🪑 Muebles de la Sala de juego · tarifa de mesa: $%d por jugador", r.tarifaMesa or 0))
+		for _, mb in ipairs(r.muebles or {}) do
+			local bloqueo = (not (A and A.tiene)) and "Necesita la Sala de juego" or (mb.requiere and ("Antes: " .. mb.requiere)) or nil
+			filaCompra((mb.tipo == "mesa" and "🎲 " or "🗄️ ") .. mb.nombre, mb.desc, mb.costo, mb.tiene, mb.nivel, bloqueo, "comprarLocal", mb.id)
+		end
+		titulo(string.format("🌿 Decoración · ambiente %d (más ambiente = más clientes y más paciencia)", r.ambiente or 0))
+		orden += 1
+		local base = orden
 		-- Decoración
 		for i, d in ipairs(r.decor or {}) do
-			local g = E.fila(lCon, 66, 22, d.tiene and C.filaVerde or nil); g.LayoutOrder = 10 + i
+			local g = E.fila(lCon, 66, 22, d.tiene and C.filaVerde or nil); g.LayoutOrder = base + i
 			E.texto(g, { Size = UDim2.new(1, -170, 0, 24), Position = UDim2.new(0, 14, 0, 8), Text = d.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			E.texto(g, { Size = UDim2.new(1, -170, 0, 18), Position = UDim2.new(0, 14, 0, 36), Text = d.desc .. " · ambiente +" .. d.amb, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 			if d.tiene then

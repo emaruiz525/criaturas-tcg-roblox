@@ -26,15 +26,16 @@ function Interfaz.iniciar(gui)
 	local C = E.C
 
 	-- ===== Barra de íconos ilustrados (izquierda), con globito rojo de avisos =====
-	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 84, 0, 500); barra.Position = UDim2.new(0, 6, 0, 74); barra.BackgroundTransparency = 1; barra.Parent = gui
-	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 1); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
+	-- Pocos botones grandes (como My Trading Card Shop); lo demás va adentro, en ventanas con tarjetas
+	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 96, 0, 560); barra.Position = UDim2.new(0, 6, 0, 78); barra.BackgroundTransparency = 1; barra.Parent = gui
+	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 4); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
 	local orden = 0
 	-- icono: nombre de Iconos.luau · etiqueta · función. Devuelve una función para poner el número del globito.
 	function api.icono(icono, etiqueta, _color, fn)
 		orden += 1
-		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 84, 0, 50); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
-		local ic = E.icono(b, icono, UDim2.new(0, 38, 0, 38), 2); ic.Position = UDim2.new(0.5, -19, 0, 0)
-		E.texto(b, { Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 36), Text = string.upper(etiqueta), TextScaled = false, TextSize = 13, ZIndex = 3 }, "hud")
+		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 96, 0, 70); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
+		local ic = E.icono(b, icono, UDim2.new(0, 52, 0, 52), 2); ic.Position = UDim2.new(0.5, -26, 0, 0)
+		E.texto(b, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 52), Text = string.upper(etiqueta), TextScaled = false, TextSize = 15, ZIndex = 3 }, "hud")
 		local glob = E.globito(ic, 5)
 		local esc = Instance.new("UIScale"); esc.Parent = ic
 		b.Activated:Connect(function()
@@ -42,6 +43,28 @@ function Interfaz.iniciar(gui)
 			fn()
 		end)
 		return glob
+	end
+
+	-- ===== Centro: ventana con tarjetas grandes para agrupar varias opciones (Progreso, Ciudad, Pruebas) =====
+	-- opciones: { { icono, titulo, sub, fn } }. Devuelve abrir() y globito(i, n) para el aviso rojo de cada tarjeta.
+	function api.centro(titulo, icono, color, opciones)
+		local cols = math.min(3, #opciones)
+		local filas = math.ceil(#opciones / cols)
+		local W = cols * 200 + (cols - 1) * 14 + 40
+		local H = filas * 190 + (filas - 1) * 14 + 76
+		local v = E.ventana(gui, titulo, icono, W, H, color)
+		local globos = {}
+		for i, o in ipairs(opciones) do
+			local c, f = (i - 1) % cols, (i - 1) // cols
+			local t = Instance.new("TextButton"); t.Text = ""; t.AutoButtonColor = true; t.Size = UDim2.new(0, 200, 0, 190); t.Position = UDim2.new(0, 20 + c * 214, 0, 52 + f * 204)
+			t.BackgroundColor3 = C.fila; t.ZIndex = 22; t.Parent = v.cuerpo; E.redondo(t, E.R.fila)
+			local ic = E.icono(t, o[1], UDim2.new(0, 84, 0, 84), 23); ic.Position = UDim2.new(0.5, -42, 0, 12)
+			E.texto(t, { Size = UDim2.new(1, -16, 0, 28), Position = UDim2.new(0, 8, 0, 100), Text = o[2], ZIndex = 23 }, "titulo")
+			E.texto(t, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.new(0, 8, 0, 130), Text = o[3] or "", TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+			globos[i] = E.globito(ic, 25)
+			t.Activated:Connect(function() v.cerrar(); o[4]() end)
+		end
+		return function() if v.visible() then v.cerrar() else v.abrir() end end, function(i, n) if globos[i] then globos[i](n) end end
 	end
 
 	-- ===== Dinero (abajo a la izquierda), con fajo de billetes =====

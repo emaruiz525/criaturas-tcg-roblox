@@ -19,11 +19,14 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 	local function aviso(msg) ui.aviso(msg, string.find(msg, "^⚠️") and "error" or nil) end
 	Remotos.Aviso.OnClientEvent:Connect(aviso)
 
-	-- ===== Ventana TIENDA: pestañas Pedido y Precios =====
+	local api = {}
+	-- ===== Ventana TIENDA: pestañas Pedido, Precios y Personal =====
 	local vT = E.ventana(gui, "Tienda", "tienda", 580, 460, C.verde)
 	local pestana = "pedido"
 	local bPed = E.boton(vT.cuerpo, "📦 Pedido", C.azul, UDim2.new(0, 150, 0, 46), UDim2.new(0, 18, 0, 40), 23)
 	local bPre = E.boton(vT.cuerpo, "🏷️ Precios", C.gris, UDim2.new(0, 150, 0, 46), UDim2.new(0, 176, 0, 40), 23)
+	local bPer = E.boton(vT.cuerpo, "👥 Personal", C.gris, UDim2.new(0, 150, 0, 46), UDim2.new(0, 334, 0, 40), 23)
+	bPer.Activated:Connect(function() vT.cerrar(); if api.abrirPersonal then api.abrirPersonal() end end)
 	local lInv = E.texto(vT.cuerpo, { Size = UDim2.new(1, -36, 0, 18), Position = UDim2.new(0, 18, 0, 94), Text = "", TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 	local filas = Instance.new("ScrollingFrame"); filas.Size = UDim2.new(1, -28, 1, -128); filas.Position = UDim2.new(0, 14, 0, 118); filas.BackgroundTransparency = 1; filas.BorderSizePixel = 0
 	filas.ScrollBarThickness = 6; filas.AutomaticCanvasSize = Enum.AutomaticSize.Y; filas.CanvasSize = UDim2.new(); filas.ZIndex = 22; filas.Parent = vT.cuerpo
@@ -188,7 +191,6 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		pintarPerfil(p); pintar(p.tienda)
 	end)
 
-	local api = {}
 	-- ===== Resumen al cerrar el día (como My Trading Card Shop) =====
 	local vR = E.ventana(gui, "Día completado", "tienda", 680, 430, C.verde)
 	local function tarjetaNum(padre, x, titulo, valor, sub, colorValor)
@@ -202,7 +204,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 		vR.titulo.Text = string.format("%s día %d completado", diaSemana(r.dia), r.dia)
 		local cu = vR.cuerpo
 		local ganancia = (r.ingresos or 0) - (r.gastos or 0)
-		tarjetaNum(cu, 18, "VENDIDO", "$" .. fmt(r.ingresos or 0), string.format("%d sobres · %d cartas", r.ventas or 0, r.cartas or 0), C.verdeSombra)
+		tarjetaNum(cu, 18, "VENDIDO", "$" .. fmt(r.ingresos or 0), (r.mesas or 0) > 0 and string.format("%d sobres · mesas $%s", r.ventas or 0, fmt(r.ingMesas or 0)) or string.format("%d sobres · %d cartas", r.ventas or 0, r.cartas or 0), C.verdeSombra)
 		tarjetaNum(cu, 158, "GASTOS", "$" .. fmt(r.gastos or 0), "cajas, sueldo y más")
 		tarjetaNum(cu, 298, "GANANCIA", (ganancia < 0 and "-$" or "$") .. fmt(math.abs(ganancia)), "vendido menos gastos", ganancia >= 0 and C.verdeSombra or C.rojoSombra)
 		-- clientes: felices contra los que no compraron

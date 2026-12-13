@@ -81,6 +81,22 @@ P.DECOR = {
 	{ id = "arcade", nombre = "Máquina de arcade", desc = "A los niños les encanta", costo = 300, nivel = 6, amb = 3 },
 }
 local DECOR = {}; for _, d in ipairs(P.DECOR) do DECOR[d.id] = d end
+
+-- ===== Ampliación y muebles (idea de My Trading Card Shop) =====
+-- La ampliación abre una Sala de juego al fondo del local (puerta al fondo a la derecha). Ahí van las mesas
+-- de juego (los clientes pagan por jugar) y dos estantes más.
+P.AMPLIACION = { id = "sala", nombre = "Sala de juego (ampliación)", desc = "Abre un cuarto al fondo del local: caben 4 mesas de juego y 2 estantes más", costo = 1500, nivel = 4 }
+P.MUEBLES = {
+	{ id = "mesa1", tipo = "mesa", nombre = "Mesa de juego 1", desc = "Los clientes pagan por jugar cartas aquí y tú te quedas con la tarifa", costo = 400, nivel = 4 },
+	{ id = "mesa2", tipo = "mesa", nombre = "Mesa de juego 2", desc = "Otra mesa: más gente jugando al mismo tiempo", costo = 500, nivel = 4, requiere = "mesa1" },
+	{ id = "mesa3", tipo = "mesa", nombre = "Mesa de juego 3", desc = "Más mesas, más tarifas", costo = 650, nivel = 6, requiere = "mesa2" },
+	{ id = "mesa4", tipo = "mesa", nombre = "Mesa de juego 4", desc = "La sala llena de jugadores", costo = 800, nivel = 8, requiere = "mesa3" },
+	{ id = "estante5", tipo = "estante", nombre = "Estante 5 (en la sala)", desc = "16 sobres más a la venta", costo = 450, nivel = 5 },
+	{ id = "estante6", tipo = "estante", nombre = "Estante 6 (en la sala)", desc = "Otros 16 sobres a la venta", costo = 600, nivel = 7, requiere = "estante5" },
+}
+P.MUEBLE = {}; for _, m in ipairs(P.MUEBLES) do P.MUEBLE[m.id] = m end
+-- Tarifa que paga cada jugador por usar una mesa (sube con tu calificación)
+function P.tarifaMesa(p) return 2 + math.floor((p.nivel or 1) / 3) end
 P.DECOR_ID = DECOR
 P.SUELDO = 40 -- sueldo de Toño, por día (web)
 -- Empleados (como en My Trading Card Shop): cada uno es mejor para algo. Se pueden contratar varios.
@@ -100,6 +116,8 @@ function P.asegurar(p)
 	p.racha = p.racha or { ultimo = nil, dias = 0, cobrado = true }
 	p.sobresRegalo = p.sobresRegalo or { origen = 0, premium = 0 }
 	p.decor = p.decor or {}
+	p.ampliado = p.ampliado == true
+	p.muebles = p.muebles or {}
 	p.resenas = p.resenas or {}
 	p.empleados = p.empleados or {}
 	if p.empleado then p.empleados.tono = true; p.empleado = nil end -- antes solo existía Toño

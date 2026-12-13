@@ -100,7 +100,7 @@ workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar
 local ui = require(script:WaitForChild("Interfaz")).iniciar(gui)
 
 local function mostrarAviso(msg) ui.aviso(msg, "error") end
-local globSobres, globMisiones, globLogros, globShow
+local globSobres, globMisiones, globLogros, globShow, globRacha
 local perfilActual
 local abrirElegir, elegirMostrado -- ventana «Elige tu colección» (se crea más abajo)
 local abrirCS -- abre el panel del Card Show (se asigna más abajo)
@@ -135,6 +135,7 @@ local function pintarPerfil(p)
 	if globMisiones then globMisiones(p.misionesPend or 0) end
 	if globLogros then globLogros(p.logrosPend or 0) end
 	if globShow then globShow(p.cardshow and 1 or 0) end
+	if globRacha then globRacha(p.rachaPend and 1 or 0) end
 end
 
 -- ===== Apertura =====
@@ -554,17 +555,33 @@ if p then
 	if perfilActual and perfilActual.tutorial and not perfilActual.coleccion0 and not elegirMostrado then elegirMostrado = true; task.delay(2, abrirElegir) end
 
 	local paneles = require(script:WaitForChild("Paneles")).iniciar(gui, Remotos, ui, pintarPerfil, function(cual) abrirAlbumFn(cual) end)
+	-- Menú simple: 6 botones grandes. Lo demás va adentro (Gradeo en el Álbum; Misiones y Logros en Progreso;
+	-- La calle y el Card Show en Ciudad; empleados y muebles en Construir).
+	local calle = require(script:WaitForChild("Calle")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
+	local cs = require(script:WaitForChild("CardShow")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
+	local abrirProgreso, globTarjetaProg = ui.centro("Progreso", "misiones", E.C.verde, {
+		{ "misiones", "Misiones", "3 al día · se renuevan a las 6 PM", paneles.misiones },
+		{ "logros", "Logros", "Medallas de bronce, plata y oro", paneles.logros },
+		{ "regalo", "Recompensa diaria", "Entra todos los días y sube tu racha", paneles.racha },
+	})
+	local abrirCiudad, globTarjetaCiudad = ui.centro("Ciudad", "calle", E.C.morado, {
+		{ "calle", "La calle", "Visita a otros jugadores, intercambia y arma tu mazo", calle.calle },
+		{ "duelo", "Duelos", "Juega una práctica contra la compu", function() calle.practica() end },
+		{ "cardshow", "Card Show", "Ferias de cartas en otras ciudades", cs.abrir },
+	})
+	hud.abrirPersonal = paneles.personal
 	ui.icono("tienda", "Tienda", nil, hud.abrirPedidos)
 	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end)
 	ui.icono("album", "Álbum", nil, function() abrirAlbumFn("album") end)
-	ui.icono("gradeo", "Gradeo", nil, function() abrirAlbumFn("gradeo") end)
-	globMisiones = ui.icono("misiones", "Misiones", nil, paneles.misiones)
-	globLogros = ui.icono("logros", "Logros", nil, paneles.logros)
+	local globProg = ui.icono("misiones", "Progreso", nil, abrirProgreso)
+	local globCiudad = ui.icono("calle", "Ciudad", nil, abrirCiudad)
 	ui.icono("construir", "Construir", nil, paneles.construir)
-	local calle = require(script:WaitForChild("Calle")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
-	ui.icono("calle", "Calle", nil, calle.calle)
-	local cs = require(script:WaitForChild("CardShow")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
-	globShow = ui.icono("cardshow", "Card Show", nil, cs.abrir)
+	local nMis, nLog, nRacha = 0, 0, 0
+	local function sumaProg() globProg(nMis + nLog + nRacha); globTarjetaProg(1, nMis); globTarjetaProg(2, nLog); globTarjetaProg(3, nRacha) end
+	globMisiones = function(n) nMis = n; sumaProg() end
+	globLogros = function(n) nLog = n; sumaProg() end
+	globRacha = function(n) nRacha = n; sumaProg() end
+	globShow = function(n) globCiudad(n); globTarjetaCiudad(3, n) end
 	abrirCS = cs.abrir
 	hud.abrirCardShow = cs.abrir
 	-- botón para silenciar la música
@@ -589,12 +606,14 @@ if p then
 	end
 	if p.probador then -- botón y diagnóstico solo para pruebas: aparecen únicamente al dueño del juego
 		diag = texto(gui, { AnchorPoint = Vector2.new(1, 0), Size = UDim2.new(0, 200, 0, 14), Position = UDim2.new(1, -12, 0, 14), Text = "Arte: cargando…", TextColor3 = Color3.fromRGB(61, 220, 151), TextXAlignment = Enum.TextXAlignment.Right })
-		ui.icono("prueba", "+$100 +XP", nil, function()
-			local r = Remotos.DineroPrueba:InvokeServer()
-			if r then pintarPerfil(r) end
-		end)
-		ui.icono("prueba", "🧪 God Pack", nil, function() local r = Remotos.DineroPrueba:InvokeServer("god"); if r then pintarPerfil(r) end end)
-		ui.icono("prueba", "🧪 Gradeo ya", nil, function() local r = Remotos.DineroPrueba:InvokeServer("gradeo"); if r then pintarPerfil(r) end end)
+		-- un solo botón de pruebas con sus opciones adentro
+		local function prueba(que) return function() local r = Remotos.DineroPrueba:InvokeServer(que); if r then pintarPerfil(r) end end end
+		local abrirPruebas = ui.centro("Pruebas", "prueba", E.C.naranja, {
+			{ "dinero", "+$100 +XP", "Dinero y experiencia para probar", prueba(nil) },
+			{ "sobres", "God Pack", "El siguiente sobre que abras sale God Pack", prueba("god") },
+			{ "gradeo", "Gradeo ya", "Lo que está en gradeo regresa en su paquete", prueba("gradeo") },
+		})
+		ui.icono("prueba", "Pruebas", nil, abrirPruebas)
 	end
 else
 	mostrarAviso("No se pudo cargar tu partida")

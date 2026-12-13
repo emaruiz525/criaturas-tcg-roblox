@@ -96,6 +96,7 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		pintarCalle(r); vCalle.abrir()
 	end
 	bPractica.Activated:Connect(function() if pedir("practica") then vCalle.cerrar() end end)
+	function api.practica() pedir("practica") end
 
 	-- ===================== Invitación (tarjeta arriba, no bloquea el juego) =====================
 	local contInv, inv = E.tarjeta(gui, UDim2.new(0, 440, 0, 120), UDim2.new(0.5, -220, 0, 84), 40)

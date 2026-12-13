@@ -335,6 +335,9 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 		p.coleccion0 = a
 		p.sobresRegalo[a] = (p.sobresRegalo[a] or 0) + 2
 		local t = Tienda.de(j); if t then t:emitir() end
+	elseif accion == "comprarLocal" then
+		local ok, err = t:comprarLocal(tostring(a))
+		if not ok then res.ok = false; res.error = err end
 	elseif accion == "comprarDecor" then
 		res.ok, res.error = t:comprarDecor(a)
 	elseif accion == "empleado" then
@@ -360,6 +363,14 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 	res.decor = {}
 	for _, d in ipairs(Progreso.DECOR) do table.insert(res.decor, { id = d.id, nombre = d.nombre, desc = d.desc, costo = d.costo, nivel = d.nivel, amb = d.amb, tiene = table.find(p.decor, d.id) ~= nil }) end
 	res.ambiente = Progreso.ambiente(p)
+	local A = Progreso.AMPLIACION
+	res.ampliacion = { id = A.id, nombre = A.nombre, desc = A.desc, costo = A.costo, nivel = A.nivel, tiene = p.ampliado == true }
+	res.muebles = {}
+	for _, mb in ipairs(Progreso.MUEBLES) do
+		table.insert(res.muebles, { id = mb.id, tipo = mb.tipo, nombre = mb.nombre, desc = mb.desc, costo = mb.costo, nivel = mb.nivel, tiene = p.muebles[mb.id] == true,
+			requiere = mb.requiere and not p.muebles[mb.requiere] and Progreso.MUEBLE[mb.requiere].nombre or nil })
+	end
+	res.tarifaMesa = Progreso.tarifaMesa(p)
 	res.empleados = {}
 	for _, e in ipairs(Progreso.EMPLEADOS) do table.insert(res.empleados, { id = e.id, nombre = e.nombre, genero = e.genero, nivel = e.nivel, sueldo = e.sueldo, txt = e.txt, tiene = p.empleados[e.id] == true }) end
 	res.exclusivo = Progreso.exclusivoHoy(p)

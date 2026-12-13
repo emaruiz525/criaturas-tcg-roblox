@@ -148,7 +148,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = Color3.fromRGB(235, 220, 190), Material = Enum.Material.WoodPlanks }, m)
 	local pared = { Color = Color3.fromRGB(255, 240, 220), Material = Enum.Material.SmoothPlastic }
 	local function muro(nombre, tam, pos, extra) local q = parte(pared, m); q.Name = nombre; q.Size = tam; q.Position = o + pos; for k, v in pairs(extra or {}) do q[k] = v end; return q end
-	muro("Fondo", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, -22))
+	local fondo = muro("Fondo", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, -22))
 	muro("Izq", Vector3.new(1, 12, 40), Vector3.new(-24, 6.5, -2))
 	muro("Der", Vector3.new(1, 12, 40), Vector3.new(24, 6.5, -2))
 	-- Fachada con ventanales: muro bajo, vidrio y muro alto; puerta de vidrio en medio
@@ -293,6 +293,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 		enCamino = 0,
 	}, Tienda)
 	t.escenario = o + Vector3.new(EX, 0, EZ)
+	t.fondo = fondo
 	t.pPuerta = pPuerta
 	pPuerta.Triggered:Connect(function(quien)
 		if quien ~= jugador then return end
@@ -338,21 +339,8 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	t:pintarCajas()
 	t:pintarExhibicion()
 
-	for i, e in ipairs(estantes) do
-		local soltado = true
-		e.prompt.Triggered:Connect(function(quien)
-			if quien ~= jugador then return end
-			soltado = false
-			if not t:acomodar(i, true) then return end
-			-- mantener presionado: sigue acomodando uno por uno
-			task.spawn(function()
-				task.wait(0.35)
-				while not soltado and t:acomodar(i, false) do task.wait(0.2) end
-			end)
-		end)
-		e.prompt.TriggerEnded:Connect(function(quien) if quien == jugador then soltado = true end end)
-	end
-	for i, e in ipairs(estantes) do e.pTomar.Triggered:Connect(function(quien) if quien == jugador then t:tomarUno(i) end end) end
+	for i in ipairs(estantes) do t:conectarEstante(i) end
+	t:pintarLocal() -- ampliación, estantes 5 y 6 y mesas de juego (si ya los compró)
 	pDejar.Triggered:Connect(function(quien) if quien == jugador then t:dejarCaja() end end)
 	pTirar.Triggered:Connect(function(quien) if quien == jugador then t:tirarCaja() end end)
 	pCobrar.Triggered:Connect(function(quien)
@@ -367,6 +355,190 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 end
 
 function Tienda.de(j) return tiendas[j] end
+
+-- Botones de un estante: acomodar (mantener presionado sigue acomodando) y «Tomar uno»
+function Tienda:conectarEstante(i)
+	local e, jugador = self.estantes[i], self.jugador
+	local soltado = true
+	e.prompt.Triggered:Connect(function(quien)
+		if quien ~= jugador then return end
+		soltado = false
+		if not self:acomodar(i, true) then return end
+		task.spawn(function()
+			task.wait(0.35)
+			while not soltado and self:acomodar(i, false) do task.wait(0.2) end
+		end)
+	end)
+	e.prompt.TriggerEnded:Connect(function(quien) if quien == jugador then soltado = true end end)
+	e.pTomar.Triggered:Connect(function(quien) if quien == jugador then self:tomarUno(i) end end)
+end
+
+-- ===== Ampliación: Sala de juego al fondo del local (z de -22 a -48), con puerta al fondo a la derecha =====
+local SALA_Z0, SALA_Z1 = -22, -48
+local PUERTA_SALA_X = 18
+local POS_ESTANTES_SALA = { estante5 = Vector3.new(-12, 0, -45.8), estante6 = Vector3.new(4, 0, -45.8) }
+local POS_MESAS = { mesa1 = Vector3.new(-17, 0, -30), mesa2 = Vector3.new(-6, 0, -30), mesa3 = Vector3.new(5, 0, -30), mesa4 = Vector3.new(-17, 0, -38) }
+function Tienda:enSala(pos) return pos.Z < self.o.Z + SALA_Z0 end
+function Tienda:pintarLocal()
+	local p, o, m = self.perfil, self.o, self.modelo
+	if not p.ampliado then return end
+	local MORADO = Color3.fromRGB(46, 30, 96)
+	local MADERA = Color3.fromRGB(160, 110, 70)
+	if not self.salaHecha then
+		self.salaHecha = true
+		local f = Instance.new("Folder"); f.Name = "SalaDeJuego"; f.Parent = m
+		local pared = { Color = Color3.fromRGB(255, 240, 220), Material = Enum.Material.SmoothPlastic }
+		local function muro(nombre, tam, pos, extra)
+			local props = { Name = nombre, Size = tam, Position = o + pos }
+			for k, v in pairs(pared) do props[k] = v end
+			for k, v in pairs(extra or {}) do props[k] = v end
+			return parte(props, f)
+		end
+		-- el muro del fondo del local se cambia por uno con puerta (8 de ancho, a la derecha)
+		if self.fondo then self.fondo:Destroy(); self.fondo = nil end
+		local x0, x1 = PUERTA_SALA_X - 4, PUERTA_SALA_X + 4
+		muro("FondoConPuerta", Vector3.new(x0 + 24, 12, 1), Vector3.new((-24 + x0) / 2, 6.5, -22))
+		muro("FondoConPuerta", Vector3.new(24 - x1, 12, 1), Vector3.new((x1 + 24) / 2, 6.5, -22))
+		muro("DintelSala", Vector3.new(8, 3, 1), Vector3.new(PUERTA_SALA_X, 11, -22))
+		local pc = o + Vector3.new(PUERTA_SALA_X, 10.7, -21.3)
+		local cartelS = parte({ Name = "CartelSala", Size = Vector3.new(7.6, 1.4, 0.2), CFrame = CFrame.lookAt(pc, pc + Vector3.new(0, 0, 1)), Color = MORADO }, f)
+		cartel(cartelS, "🎲 SALA DE JUEGO")
+		-- el cuarto nuevo
+		parte({ Name = "PisoSala", Size = Vector3.new(48, 1, 26), Position = o + Vector3.new(0, 0.5, (SALA_Z0 + SALA_Z1) / 2), Color = Color3.fromRGB(205, 225, 245), Material = Enum.Material.WoodPlanks }, f)
+		muro("FondoSala", Vector3.new(48, 12, 1), Vector3.new(0, 6.5, SALA_Z1))
+		muro("IzqSala", Vector3.new(1, 12, 26), Vector3.new(-24, 6.5, (SALA_Z0 + SALA_Z1) / 2))
+		muro("DerSala", Vector3.new(1, 12, 26), Vector3.new(24, 6.5, (SALA_Z0 + SALA_Z1) / 2))
+		-- tapete del pasillo y lámparas
+		parte({ Name = "Pasillo", Size = Vector3.new(6, 0.05, 24), Position = o + Vector3.new(PUERTA_SALA_X, 1.03, -35), Color = Color3.fromRGB(176, 108, 255), CanCollide = false }, f)
+		for _, x in ipairs({ -12, 6 }) do
+			local l = parte({ Name = "LamparaSala", Size = Vector3.new(4, 0.4, 4), Position = o + Vector3.new(x, 11.6, -34), Color = Color3.fromRGB(255, 240, 200), Material = Enum.Material.Neon }, f)
+			local luz = Instance.new("PointLight"); luz.Range = 22; luz.Brightness = 1.2; luz.Parent = l
+		end
+	end
+	-- estantes 5 y 6 (una vez construidos se quedan; tienen sus botones conectados)
+	for _, id in ipairs({ "estante5", "estante6" }) do
+		local k = id == "estante5" and 5 or 6
+		if p.muebles[id] and not self.estantes[k] and #self.estantes == k - 1 then
+			local pos = o + POS_ESTANTES_SALA[id]
+			self.estantes[k] = construirEstante(m, CFrame.lookAt(pos, pos + Vector3.new(0, 0, 1)), k)
+			self:conectarEstante(k)
+		end
+	end
+	while #p.tienda.estantes < #self.estantes do table.insert(p.tienda.estantes, { tipo = nil, n = 0 }) end
+	self:pintarEstantes()
+	-- mesas de juego
+	self.mesas = self.mesas or {}
+	for _, id in ipairs({ "mesa1", "mesa2", "mesa3", "mesa4" }) do
+		if p.muebles[id] and not self.mesas[id] then
+			local c = o + POS_MESAS[id]
+			local fm = Instance.new("Model"); fm.Name = "MesaJuego_" .. id; fm.Parent = m
+			local tabla = parte({ Name = "TableroMesa", Size = Vector3.new(5, 0.3, 3.2), Position = c + Vector3.new(0, 3.3, 0), Color = Color3.fromRGB(40, 110, 70), Material = Enum.Material.Fabric }, fm)
+			parte({ Name = "Borde", Size = Vector3.new(5.4, 0.25, 3.6), Position = c + Vector3.new(0, 3.1, 0), Color = MADERA, Material = Enum.Material.Wood }, fm)
+			parte({ Name = "Pata", Size = Vector3.new(0.6, 2.6, 0.6), Position = c + Vector3.new(0, 1.8, 0), Color = MORADO }, fm)
+			local asientos = {}
+			for k, dx in ipairs({ -3.6, 3.6 }) do
+				local seat = Instance.new("Seat"); seat.Name = "Banco"; seat.Anchored = true; seat.Size = Vector3.new(1.8, 0.4, 1.8); seat.Position = c + Vector3.new(dx, 2.1, 0)
+				seat.Color = Color3.fromRGB(255, 138, 61); seat.CFrame = CFrame.lookAt(seat.Position, c + Vector3.new(0, 2.1, 0)); seat.Disabled = false; seat.Parent = fm
+				parte({ Name = "PataBanco", Size = Vector3.new(0.4, 1.6, 0.4), Position = c + Vector3.new(dx, 1.1, 0), Color = MORADO }, fm)
+				asientos[k] = seat
+			end
+			local pl = c + Vector3.new(0, 6.4, 0)
+			local cartelM = parte({ Name = "CartelMesa", Size = Vector3.new(4.6, 1.1, 0.2), CFrame = CFrame.lookAt(pl, pl + Vector3.new(0, 0, 1)), Color = MORADO, CanCollide = false }, fm)
+			local tc = cartel(cartelM, "🎲 $" .. Progreso.tarifaMesa(p) .. " por jugar")
+			local cartas = Instance.new("Folder"); cartas.Name = "Cartas"; cartas.Parent = fm
+			self.mesas[id] = { c = c, tablero = tabla, asientos = asientos, cartas = cartas, ocupada = false, texto = tc }
+		end
+	end
+	for _, me in pairs(self.mesas) do me.texto.Text = "🎲 $" .. Progreso.tarifaMesa(p) .. " por jugar" end
+end
+
+-- Comprar la ampliación o un mueble (desde 🛠️ Construir)
+function Tienda:comprarLocal(id)
+	local p = self.perfil
+	local def = id == "sala" and Progreso.AMPLIACION or Progreso.MUEBLE[id]
+	if not def then return false, "No existe" end
+	if id == "sala" then
+		if p.ampliado then return false, "Ya tienes la Sala de juego" end
+	else
+		if not p.ampliado then return false, "Primero compra la Sala de juego (ampliación)" end
+		if p.muebles[id] then return false, "Ya lo tienes" end
+		if def.requiere and not p.muebles[def.requiere] then return false, "Primero compra " .. Progreso.MUEBLE[def.requiere].nombre end
+	end
+	if p.nivel < def.nivel then return false, "Se desbloquea en el nivel " .. def.nivel end
+	if p.dinero < def.costo then return false, "No te alcanza: cuesta $" .. def.costo end
+	p.dinero = r2(p.dinero - def.costo); self.hoy.gastos = r2((self.hoy.gastos or 0) + def.costo)
+	if id == "sala" then p.ampliado = true else p.muebles[id] = true end
+	self:pintarLocal()
+	self.avisar(id == "sala" and "🏗️ ¡Tu local creció! Entra a la Sala de juego por la puerta del fondo a la derecha y pon mesas en 🛠️ Construir"
+		or ("🪑 ¡Pusiste " .. def.nombre .. "!" .. (def.tipo == "mesa" and " Cuando abras, los clientes vendrán a jugar y pagarán la tarifa" or "")))
+	self:emitir()
+	return true
+end
+
+-- ===== Mesas de juego: llegan dos clientes, se sientan, pagan la tarifa y juegan un rato =====
+local FRASES_MESA = { "¡Te toca!", "¡Ataque con ventaja de fuego! 🔥", "¡No puede ser! 😱", "¡Gané esta ronda!", "Revancha…", "¡Qué buena carta! ✨", "Mmm… déjame pensar", "¡Empate! 😅" }
+function Tienda:partidaMesa(id)
+	local me = self.mesas and self.mesas[id]
+	if not me or me.ocupada then return end
+	me.ocupada = true
+	local p = self.perfil
+	local npcs = {}
+	for k = 1, 2 do
+		local npc, hum = Personas.cliente(self.puerta + Vector3.new(math.random(-4, 4), 0, 5 + k), math.random() < 0.25)
+		if npc then npc.Parent = self.modelo; table.insert(npcs, { npc = npc, hum = hum, asiento = me.asientos[k] }) end
+	end
+	local sentados = 0
+	for _, n in ipairs(npcs) do
+		task.spawn(function()
+			self:caminar(n.hum, self.entrada, 10)
+			self:caminar(n.hum, n.asiento.Position + (me.c - n.asiento.Position).Unit * -1.6 + Vector3.new(0, 1, 0), 18)
+			if n.hum.Parent and self.abierta then n.asiento:Sit(n.hum); sentados += 1 end
+		end)
+	end
+	local t0 = os.clock()
+	while sentados < #npcs and os.clock() - t0 < 30 and self.abierta do task.wait(0.5) end
+	if sentados > 0 and self.abierta then
+		local tarifa = Progreso.tarifaMesa(p) * sentados
+		p.dinero = r2(p.dinero + tarifa)
+		self.hoy.ingresos = r2(self.hoy.ingresos + tarifa); self.hoy.mesas = (self.hoy.mesas or 0) + sentados; self.hoy.ingMesas = (self.hoy.ingMesas or 0) + tarifa
+		self:sumar("income", tarifa)
+		globo(me.tablero, "+$" .. tarifa .. " 🎲", 3)
+		self:emitir()
+		-- cartas sobre la mesa
+		for k, dx in ipairs({ -1.2, 1.2 }) do
+			local c = parte({ Name = "CartaJuego", Size = Vector3.new(1, 0.04, 1.4), Position = me.c + Vector3.new(dx, 3.47, 0), CanCollide = false, Transparency = 1 }, me.cartas)
+			pcall(function() Tienda.cartaEnPieza(c, tostring(math.random(1, 206)), Enum.NormalId.Top) end)
+		end
+		local dur = 25 + math.random() * 20
+		local tj = os.clock()
+		while os.clock() - tj < dur and self.abierta do
+			task.wait(4 + math.random() * 4)
+			local n = npcs[math.random(1, #npcs)]
+			if n and n.npc.Parent then globo(n.npc:FindFirstChild("Head") or n.npc.PrimaryPart, FRASES_MESA[math.random(1, #FRASES_MESA)], 2.5) end
+		end
+	end
+	me.cartas:ClearAllChildren()
+	for _, n in ipairs(npcs) do
+		task.spawn(function()
+			local w = n.asiento:FindFirstChild("SeatWeld"); if w then w:Destroy() end
+			if n.hum.Parent then n.hum.Sit = false; n.hum.Jump = true end
+			task.wait(0.4)
+			self:caminar(n.hum, self.puerta, 25)
+			if n.npc.Parent then n.npc:Destroy() end
+		end)
+	end
+	task.wait(3)
+	me.ocupada = false
+end
+function Tienda:cicloMesas()
+	while self.abierta and self.modelo.Parent do
+		task.wait(6 + math.random() * 8)
+		if not self.abierta or self.puertasCerradas then break end
+		local libres = {}
+		for id, me in pairs(self.mesas or {}) do if not me.ocupada then table.insert(libres, id) end end
+		if #libres > 0 and math.random() < 0.7 then task.spawn(function() self:partidaMesa(libres[math.random(1, #libres)]) end) end
+	end
+end
 
 function Tienda:xp(n) self.hoy.xp = (self.hoy.xp or 0) + n; Progreso.darXP(self.perfil, n, self.alSubir) end
 function Tienda:sumar(key, n) Progreso.sumar(self.perfil, key, n, self.avisar) end
@@ -977,6 +1149,18 @@ end
 
 -- ===== Clientes =====
 function Tienda:caminar(hum, destino, limite)
+	-- si hay que pasar entre el local y la Sala de juego, va por la puerta del fondo
+	local raiz = hum.Parent and hum.Parent:FindFirstChild("HumanoidRootPart")
+	if raiz and self.perfil.ampliado and self:enSala(raiz.Position) ~= self:enSala(destino) then
+		local a = self.o + Vector3.new(PUERTA_SALA_X, 3, SALA_Z0 + 4)
+		local b = self.o + Vector3.new(PUERTA_SALA_X, 3, SALA_Z0 - 4)
+		local entrando = not self:enSala(raiz.Position)
+		self:caminarDirecto(hum, entrando and a or b, 10)
+		self:caminarDirecto(hum, entrando and b or a, 6)
+	end
+	self:caminarDirecto(hum, destino, limite)
+end
+function Tienda:caminarDirecto(hum, destino, limite)
 	hum:MoveTo(destino)
 	local hecho = false
 	local c = hum.MoveToFinished:Connect(function() hecho = true end)
@@ -987,7 +1171,11 @@ end
 
 function Tienda:acomodarFila()
 	for i, c in ipairs(self.fila) do
-		if c.hum.Parent then c.hum:MoveTo(self.filaPos[math.min(i, #self.filaPos)]) end
+		if c.hum.Parent then
+			local raiz = c.npc and c.npc:FindFirstChild("HumanoidRootPart")
+			local destino = self.filaPos[math.min(i, #self.filaPos)]
+			if raiz and self:enSala(raiz.Position) then task.spawn(function() self:caminar(c.hum, destino, 15) end) else c.hum:MoveTo(destino) end
+		end
 	end
 	self.pCobrar.Enabled = #self.fila > 0
 	if #self.fila > 0 then self.pCobrar.ObjectText = string.format("Caja · %d en fila", #self.fila) end
@@ -1089,7 +1277,7 @@ function Tienda:nuevoCliente()
 			globo(cabeza, frase("sueltasCompra"), 2.5)
 		else
 			local i = self:elegirEstante()
-			self:caminar(hum, self.estantes[i].frente + Vector3.new(math.random(-2, 2) * 0.5, 0, 0), 10)
+			self:caminar(hum, self.estantes[i].frente + Vector3.new(math.random(-2, 2) * 0.5, 0, 0), i > 4 and 18 or 10)
 			task.wait(1 + math.random())
 			if not self.abierta then return irse(frase("vacio")) end
 			local lineas, dicho, est = self:decidirEnEstante(i, nino)
@@ -1212,6 +1400,7 @@ function Tienda:abrir(confirmado)
 	if not confirmado and not self.abierta and self.antesDeAbrir and not self.antesDeAbrir() then return end
 	if self.abierta then return end
 	self.abierta = true; self.restante = DURACION_DIA; self.puertasCerradas = false
+	task.spawn(function() self:cicloMesas() end)
 	self.hoy = nuevoHoy()
 	self.avisar("🔓 ¡Abriste la tienda! Día " .. self.perfil.tienda.dia)
 	-- Misiones nuevas cada día y sueldo de Toño (web: nextDay)
@@ -1378,7 +1567,7 @@ function Tienda:cerrar()
 	table.sort(res, function(a, b) return a.n > b.n end)
 	local cal, nRes = Progreso.calificacion(self.perfil)
 	local resumen = { cartas = h.cartas or 0, dia = self.perfil.tienda.dia, ventas = h.ventas, ingresos = h.ingresos, gastos = h.gastos, served = h.served, felices = h.felices,
-		sinStock = h.sinStock, caros = h.caros, enojados = h.enojados, xp = h.xp, resenas = res, mejor = h.mejor, calificacion = cal, nResenas = nRes }
+		sinStock = h.sinStock, caros = h.caros, enojados = h.enojados, xp = h.xp, resenas = res, mejor = h.mejor, calificacion = cal, nResenas = nRes, mesas = h.mesas or 0, ingMesas = h.ingMesas or 0 }
 	self.perfil.tienda.dia += 1
 	self.emitirResumen(resumen)
 	self:emitir()
