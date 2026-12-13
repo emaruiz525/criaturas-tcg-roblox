@@ -269,6 +269,10 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	end
 
 	local spawnJugador = o + Vector3.new(4, 3, 2)
+	-- Punto de aparición de esta tienda: el jugador aparece aquí al tocar JUGAR (Roblox lo pone a la altura correcta)
+	local pa = Instance.new("SpawnLocation"); pa.Name = "Aparicion"; pa.Anchored = true; pa.Size = Vector3.new(4, 1, 4)
+	pa.Position = o + Vector3.new(4, 0.55, 2); pa.Transparency = 1; pa.CanCollide = false; pa.CanTouch = false; pa.CanQuery = false
+	pa.Neutral = true; pa.Duration = 0; pa.Enabled = true; pa.Parent = m
 	local puerta = o + Vector3.new(0, 3, 26)
 	local fila = {}
 	for i = 1, 5 do fila[i] = o + Vector3.new(10.5, 3, 8 - (i - 1) * 3.5) end
@@ -298,7 +302,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local t = setmetatable({ mesaPos = o + Vector3.new(MX, 0, MZ), cartasMesa = cartasMesa, vitrinaPos = o + Vector3.new(VX, 0, VZ), cartasVitrina = cartasVitrina, caja = registradora.Position,
 		jugador = jugador, perfil = perfil, avisar = avisar, modelo = m, lote = lote, o = o,
 		estantes = estantes, pCobrar = pCobrar, pDejar = pDejar, pTirar = pTirar, cajasPiso = cajasPiso, zona = o + Vector3.new(ZX, 0, ZZ),
-		spawn = spawnJugador, puerta = puerta, entrada = o + Vector3.new(0, 3, 15), centro = o + Vector3.new(-2, 3, 4), filaPos = fila,
+		spawn = spawnJugador, puntoAparicion = pa, puerta = puerta, entrada = o + Vector3.new(0, 3, 15), centro = o + Vector3.new(-2, 3, 4), filaPos = fila,
 		fila = {}, clientes = 0, abierta = false, restante = 0, hoy = nuevoHoy(),
 		enCamino = 0,
 	}, Tienda)

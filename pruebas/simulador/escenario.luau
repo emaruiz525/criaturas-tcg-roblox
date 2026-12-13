@@ -114,4 +114,14 @@ paso("misiones: textos y avance de todas (versión 37 rompió «ver» con «grad
 	for _, m in ipairs(p.misiones.lista) do Progreso.sumar(p, Progreso.MISIONES[1].key, 1, function() end) end
 	if Progreso.vistaResenas then Progreso.vistaResenas(p) end
 end)
+paso("empezar de cero: respaldo y partida nueva en la misma tabla", function()
+	local Perfiles = require("./Perfiles")
+	local j = tAvanzado.jugador
+	local p = tAvanzado.perfil
+	Perfiles.cargados[j] = p
+	assert(Perfiles.respaldar(j), "no guardó el respaldo")
+	Perfiles.reiniciar(j)
+	assert(p.dinero == 120 and p.nivel == 1 and next(p.coleccion) == nil, "no quedó como nueva")
+	assert(tAvanzado.puntoAparicion and tAvanzado.puntoAparicion.ClassName == "SpawnLocation", "la tienda no tiene punto de aparición")
+end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

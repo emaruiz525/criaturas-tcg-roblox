@@ -78,10 +78,16 @@ local function armar(desc, pos)
 		if not ok or not npc then return nil end
 	end
 	local animate = npc:FindFirstChild("Animate"); if animate then animate:Destroy() end
+	-- altura según su estatura (las posiciones vienen como «piso + 2»): así no aparece con las piernas metidas en el piso
+	local h0 = npc:FindFirstChildOfClass("Humanoid"); local r0 = npc:FindFirstChild("HumanoidRootPart")
+	if h0 and r0 then pos = Vector3.new(pos.X, pos.Y - 2 + h0.HipHeight + r0.Size.Y / 2 + 0.05, pos.Z) end
 	npc:PivotTo(CFrame.new(pos))
 	npc.Parent = workspace
 	local hum = npc:FindFirstChildOfClass("Humanoid")
 	hum.WalkSpeed = 10; hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	-- que no se puedan caer ni voltear (DevForum 2025-2026: estos estados se apagan donde se simula, aquí el servidor)
+	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+	hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 	for _, p in ipairs(npc:GetDescendants()) do
 		if p:IsA("BasePart") then p.CollisionGroup = "Clientes" end
 	end

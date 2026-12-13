@@ -61,6 +61,30 @@ function Perfiles.cargar(jugador: Player)
 	return datos
 end
 
+-- Respaldo de la partida antes de «Empezar de cero» (portada). Se guarda aparte y no se borra: si alguien se
+-- arrepiente, se puede recuperar desde aquí (clave r_<UserId>, con la fecha).
+local respaldos = DataStoreService:GetDataStore("Respaldos")
+function Perfiles.respaldar(jugador: Player): boolean
+	local datos = Perfiles.cargados[jugador]
+	if not datos then return false end
+	local copia = table.clone(datos)
+	copia._sesion = nil
+	copia._respaldado = os.time()
+	local ok = conReintentos(function() respaldos:SetAsync("r_" .. jugador.UserId, copia) end)
+	return ok
+end
+-- Deja la partida como nueva (mismo objeto, para que todo lo que la tiene en la mano vea el cambio)
+function Perfiles.reiniciar(jugador: Player)
+	local datos = Perfiles.cargados[jugador]
+	if not datos then return end
+	local sesion = datos._sesion
+	for k in pairs(datos) do datos[k] = nil end
+	for k, v in pairs(nuevo()) do datos[k] = v end
+	datos._sesion = sesion
+	datos.reiniciado = os.time()
+	Perfiles.guardar(jugador)
+end
+
 function Perfiles.guardar(jugador: Player, soltar: boolean?)
 	local datos = Perfiles.cargados[jugador]
 	if not datos then return end

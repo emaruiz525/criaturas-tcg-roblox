@@ -11,20 +11,17 @@ local Sobres = require(Compartido:WaitForChild("Sobres"))
 local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Remotos = ReplicatedStorage:WaitForChild("Remotos")
--- Avisar al servidor cuando ya se ve el piso de mi tienda (hasta entonces me tiene congelado para no caerme)
-task.spawn(function()
-	local inicio = os.clock()
-	while os.clock() - inicio < 30 do
-		for _, m in ipairs(workspace:GetChildren()) do
-			if m:IsA("Model") and m:GetAttribute("Dueno") == Players.LocalPlayer.UserId and m:FindFirstChild("Piso") then
-				task.wait(0.3)
-				Remotos:WaitForChild("TiendaVisible"):FireServer()
-				return
-			end
-		end
-		task.wait(0.25)
+-- Mi personaje no se puede caer ni voltear: lo simula este celular, así que aquí se apagan esos estados
+-- (DevForum 2025-2026: no se replican desde el servidor)
+local function sinCaidas(char)
+	local hum = char:WaitForChild("Humanoid", 10)
+	if hum then
+		hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+		hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 	end
-end)
+end
+if jugador.Character then task.spawn(sinCaidas, jugador.Character) end
+jugador.CharacterAdded:Connect(sinCaidas)
 local Musica = require(script:WaitForChild("Musica"))
 
 local TOTAL_SET = 206
@@ -102,6 +99,7 @@ end
 -- ===== Interfaz principal =====
 local gui = Instance.new("ScreenGui")
 gui.Name = "CriaturasTCG"; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.Enabled = false -- se prende al salir de la portada
 gui.Parent = jugador:WaitForChild("PlayerGui")
 local escalaGui = Instance.new("UIScale"); escalaGui.Parent = gui
 local function ajustarEscala()
@@ -540,6 +538,16 @@ end
 
 local p = Remotos.ObtenerPerfil:InvokeServer()
 if p then
+	-- Portada: logo, JUGAR y novedades mientras la tienda termina de llegar; el personaje aparece al entrar
+	local okP, nuevo = pcall(require(script:WaitForChild("Portada")).mostrar, p, Remotos, function(s) s.Scale = escalaGui.Scale end)
+	if okP and nuevo then p = nuevo elseif not okP then
+		warn("[Portada] " .. tostring(nuevo))
+		local pg = jugador.PlayerGui:FindFirstChild("Portada"); if pg then pg:Destroy() end
+		local bl = game:GetService("Lighting"):FindFirstChildOfClass("BlurEffect"); if bl then bl:Destroy() end
+		workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
+		pcall(function() Remotos.Entrar:InvokeServer() end)
+	end
+	gui.Enabled = true
 	perfilActual = p
 	local hud = require(script:WaitForChild("HudTienda")).iniciar(gui, Remotos, pintarPerfil, ui, p)
 	hud.pintar(p.tienda)
@@ -633,6 +641,7 @@ if p then
 		ui.icono("prueba", "Pruebas", nil, abrirPruebas, "der", true)
 	end
 else
+	gui.Enabled = true
 	mostrarAviso("No se pudo cargar tu partida")
 end
 task.spawn(precargar)

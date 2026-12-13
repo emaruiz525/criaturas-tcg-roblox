@@ -184,6 +184,7 @@ code{background:#0b0818;border-radius:5px;padding:1px 5px}
 <section id="reglas">
   <h2>📏 Reglas de trabajo</h2>
   <div class="regla"><b>Dos versiones vivas.</b> La versión web y celular sigue en <code>criaturas-tcg</code> y la de Roblox en <code>criaturas-tcg-roblox</code>. Las cartas, rarezas y probabilidades se editan en la versión web, y un script las pasa a Roblox.</div>
+  <div class="regla"><b>Portada antes de aparecer (como My Trading Card Shop).</b> El personaje no existe hasta que el jugador toca JUGAR: así la ciudad y su tienda terminan de llegar al celular antes de que aparezca, en el punto de aparición de su propia tienda y sin poder caerse ni voltearse. Toda función nueva que mueva o cree personajes respeta este orden.</div>
   <div class="regla"><b>Simulador antes de publicar.</b> Cada versión pasa primero por <code>pruebas/simulador/correr.py</code> (arma la ciudad, una tienda nueva y una avanzada, abre el día y cierra). Lo que se construye en el mundo nunca va dentro de la tienda de un jugador y siempre va protegido, para que una falla no deje a nadie sin tienda.</div>
   <div class="regla"><b>El servidor manda.</b> El dinero, las cartas y los sobres se deciden en el servidor de Roblox, no en el celular del jugador. Así nadie puede hacer trampa.</div>
   <div class="regla"><b>Tu partida se guarda sola</b> en la nube cada minuto y al salir. Si algo falla al cargar, el juego te pide volver a entrar en vez de borrar tu progreso.</div>
@@ -334,6 +335,9 @@ const LU=[
 ['🧭 Menú nuevo','n1','Se ven 3 botones a la izquierda (Tienda, Álbum, Construir) y 3 a la derecha (Sobres, Progreso, Ciudad), sin encimarse ni quedar abajo del menú de Roblox','7.10'],
 ['🧭 Menú nuevo','n6','⭐ Progreso → Reseñas (o tocar el letrero de calificación en la banqueta): se ve la calificación, qué mejorar y las reseñas recientes','7.10'],
 ['🧭 Menú nuevo','n7','Construir abre siempre (si algo falla, sale un aviso con el error: mándame captura)','7.10'],
+['🏙️ Ciudad','p1','Al entrar sale la portada (logo, JUGAR, novedades) con la calle girando de fondo; JUGAR se pone verde cuando tu tienda ya cargó','7.11a'],
+['🏙️ Ciudad','p2','Con partida: JUGAR te pregunta Continuar o Empezar de cero; Empezar de cero pide tocar dos veces','7.11a'],
+['🏙️ Ciudad','p3','Al tocar Continuar apareces de pie dentro de tu tienda y luego sale la recompensa diaria (si toca)','7.11a'],
 ['🏙️ Ciudad','u0','Al entrar apareces dentro de tu tienda (no en el SpawnLocation ni frente a una pared) y arriba dice tu día real, no «Día 1»','7.11a'],
 ['🏙️ Ciudad','u1','Al salir del lote se ve la calle completa con 6 lotes, plaza con fuente, centro comercial y edificios altos','7.11a'],
 ['🏙️ Ciudad','u2','Los lotes vacíos dicen «Local disponible»; cuando JL entra, su tienda aparece en uno de ellos','7.11a'],

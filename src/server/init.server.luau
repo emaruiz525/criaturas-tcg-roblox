@@ -1,6 +1,7 @@
 --!nocheck
 -- Servidor de Criaturas TCG: aquí se decide el dinero, las cartas y los sobres.
 local Players = game:GetService("Players")
+Players.CharacterAutoLoads = false -- el personaje aparece hasta que el jugador toca JUGAR en la portada (como My Trading Card Shop)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
@@ -28,7 +29,8 @@ local fPrecio = Instance.new("RemoteFunction"); fPrecio.Name = "Precio"; fPrecio
 local fAbrirTienda = Instance.new("RemoteFunction"); fAbrirTienda.Name = "AbrirTienda"; fAbrirTienda.Parent = remotos
 local eEstado = Instance.new("RemoteEvent"); eEstado.Name = "Estado"; eEstado.Parent = remotos
 local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent = remotos
-local eVisible = Instance.new("RemoteEvent"); eVisible.Name = "TiendaVisible"; eVisible.Parent = remotos -- el celular avisa cuando ya «ve» el piso de su tienda
+local fEntrar = Instance.new("RemoteFunction"); fEntrar.Name = "Entrar"; fEntrar.Parent = remotos -- JUGAR en la portada: aparece el personaje en su tienda
+local fDeCero = Instance.new("RemoteFunction"); fDeCero.Name = "EmpezarDeCero"; fDeCero.Parent = remotos -- portada: borrar la partida (con respaldo)
 local eResumenDia = Instance.new("RemoteEvent"); eResumenDia.Name = "ResumenDia"; eResumenDia.Parent = remotos
 local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "IniciarCobro"; fIniciarCobro.Parent = remotos
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
@@ -107,7 +109,7 @@ local function prepararTienda(j, p)
 	Progreso.revisarMisiones(p) -- misiones del día real
 	-- si sigue conectado al cambio de día (6 PM de México), le llegan las misiones nuevas
 	task.spawn(function()
-		while j.Parent do
+		while j.Parent and not t.destruido do
 			task.wait(math.min(600, Progreso.faltaMedianoche() + 2))
 			if j.Parent and Perfiles.cargados[j] == p and Progreso.revisarMisiones(p) then
 				if t.avisar then t.avisar("🎯 ¡Nuevo día! Ya tienes misiones nuevas en 🎯 Misiones") end
@@ -115,46 +117,59 @@ local function prepararTienda(j, p)
 			end
 		end
 	end)
-	if Progreso.revisarRacha(p) then task.delay(4, function() if j.Parent then eMenu:FireClient(j, "racha") end end) end
+	t.rachaPendiente = Progreso.revisarRacha(p) -- se abre al tocar JUGAR (fEntrar)
 	-- «Tomar uno» del estante: se abre gratis (el sobre ya se pagó con la caja)
 	t.abrirTomado = function(tipo)
 		local cartas, nuevas, god = abrirSobreDe(j, p, tipo)
 		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j), god)
 	end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
-	-- Llevar al jugador a su tienda SIN que se caiga a través del piso. El personaje lo mueve el celular, y si
-	-- el piso de la tienda todavía no le llega (la ciudad son miles de piezas), se cae y queda atorado debajo
-	-- (versión 39: tú y los empleados «entre el piso»). Por eso: se congela el personaje, se lleva a la tienda
-	-- y se suelta hasta que el celular avisa que ya ve el piso (o a los 15 s). Y un vigilante lo regresa si cae.
-	local visto = false
-	local conVisto = eVisible.OnServerEvent:Connect(function(quien) if quien == j then visto = true end end)
-	t.alDestruir = function() conVisto:Disconnect() end
+	-- El personaje aparece hasta que el jugador toca JUGAR (la tienda y la calle ya están armadas y su celular
+	-- ya las ve). Aparece en el SpawnLocation de su propia tienda (Roblox calcula la altura correcta), sin poder
+	-- caerse ni voltearse. Lección de las versiones 38-40 (personajes hundidos o volteados al entrar).
+	j.RespawnLocation = t.puntoAparicion
 	local function llevar(char)
+		local hum = char:WaitForChild("Humanoid", 10)
 		local raiz = char:WaitForChild("HumanoidRootPart", 10)
+		if hum then
+			hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+			hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+			-- Sin saltos: en una tienda no hace falta y así nadie se sube a los muebles (también quita el botón de saltar del celular)
+			hum.UseJumpPower = false; hum.JumpHeight = 0
+			-- sin regeneración automática (CharacterAutoLoads apagado): si se regenera, reaparece en su tienda
+			hum.Died:Connect(function() task.delay(3, function() if j.Parent and not t.destruido then j:LoadCharacter() end end) end)
+		end
 		if raiz then
-			-- Igual que en la versión 37 (que funcionaba): solo se lleva a la tienda. Se quitó el «congelar» de
-			-- la versión 40 por si al soltarlo volteaba al personaje; el vigilante de abajo se queda.
-			task.wait(0.2)
-			char:PivotTo(CFrame.new(t.spawn))
+			-- respaldo: si por algo no apareció en su tienda, se lleva a la altura correcta según su estatura
+			if hum and (raiz.Position - t.spawn).Magnitude > 8 then
+				local y = 1 + hum.HipHeight + raiz.Size.Y / 2 + 0.1
+				char:PivotTo(CFrame.new(Vector3.new(t.spawn.X, y, t.spawn.Z)))
+				raiz.AssemblyLinearVelocity = Vector3.zero; raiz.AssemblyAngularVelocity = Vector3.zero
+			end
 			-- vigilante: si el personaje queda debajo del piso (todos los pisos están a la altura 0-1), regresa a la tienda
 			task.spawn(function()
 				while raiz.Parent and j.Parent do
 					task.wait(2)
-					if raiz.Parent and raiz.Position.Y < 1.2 and not raiz.Anchored then
-						char:PivotTo(CFrame.new(t.spawn))
-						raiz.AssemblyLinearVelocity = Vector3.zero
+					if raiz.Parent and raiz.Position.Y < 1.2 and not raiz.Anchored and hum then
+						char:PivotTo(CFrame.new(Vector3.new(t.spawn.X, 1 + hum.HipHeight + raiz.Size.Y / 2 + 0.1, t.spawn.Z)))
+						raiz.AssemblyLinearVelocity = Vector3.zero; raiz.AssemblyAngularVelocity = Vector3.zero
 					end
 				end
 			end)
 		end
-		-- Sin saltos: en una tienda no hace falta y así nadie se sube a los muebles (también quita el botón de saltar del celular)
-		local hum = char:FindFirstChildOfClass("Humanoid")
-		if hum then hum.UseJumpPower = false; hum.JumpHeight = 0 end
 	end
-	if j.Character then task.spawn(llevar, j.Character) end
-	j.CharacterAdded:Connect(llevar)
+	local conChar = j.CharacterAdded:Connect(llevar)
+	t.alDestruir = function() t.destruido = true; conChar:Disconnect() end
+	t.entrar = function()
+		if j.Character then return end
+		j:LoadCharacter()
+		task.delay(1.5, function()
+			if not j.Parent then return end
+			if t.rachaPendiente then t.rachaPendiente = false; eMenu:FireClient(j, "racha") end
+			if CardShow.revisar then CardShow.revisar(j, p, true) end
+		end)
+	end
 	task.delay(2, function() t:emitir() end)
-	task.delay(3, function() if j.Parent and CardShow.revisar then CardShow.revisar(j, p, true) end end)
 end
 
 -- La ciudad (calle de 6 lotes, plaza, torres) se arma UNA vez al iniciar el servidor, en su propio hilo
@@ -179,7 +194,28 @@ local function recibir(j)
 	end
 end
 Players.PlayerAdded:Connect(recibir)
-for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end -- por si alguien entró antes de que el script arrancara
+for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end
+
+fEntrar.OnServerInvoke = function(j)
+	local t = Tienda.de(j)
+	if not t then return false end
+	local ok, err = pcall(t.entrar)
+	if not ok then warn("[Entrar] " .. tostring(err)); return false end
+	return true
+end
+
+-- Empezar de cero: guarda un respaldo de la partida y arma una tienda nueva (solo desde la portada, sin personaje)
+fDeCero.OnServerInvoke = function(j)
+	local p, t = Perfiles.cargados[j], Tienda.de(j)
+	if not p or not t or j.Character then return nil end
+	local okR = Perfiles.respaldar(j)
+	if not okR then return { ok = false, error = "No se pudo guardar el respaldo; no se borró nada. Intenta otra vez." } end
+	t:destruir()
+	Perfiles.reiniciar(j)
+	local ok, err = pcall(prepararTienda, j, p)
+	if not ok then warn("[EmpezarDeCero] " .. tostring(err)); return { ok = false, error = tostring(err) } end
+	return { ok = true, perfil = resumen(p, j) }
+end -- por si alguien entró antes de que el script arrancara
 Players.PlayerRemoving:Connect(function(j)
 	local t = Tienda.de(j)
 	if t then t:destruir() end
@@ -284,7 +320,7 @@ end
 fObtener.OnServerInvoke = function(j)
 	local p = Perfiles.cargados[j]
 	local espera = 0
-	while not p and espera < 15 do task.wait(0.25); espera += 0.25; p = Perfiles.cargados[j] end
+	while not p and espera < 75 and j.Parent do task.wait(0.25); espera += 0.25; p = Perfiles.cargados[j] end -- hasta 75 s: el servidor anterior puede tardar en soltar la partida
 	return p and resumen(p, j) or nil
 end
 

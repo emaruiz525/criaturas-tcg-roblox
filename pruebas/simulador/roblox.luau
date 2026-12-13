@@ -204,6 +204,8 @@ local function servicio(n)
 	return servicios[n]
 end
 function game.GetService(_, n) return servicio(n) end
+function game.BindToClose() end
+game.JobId = "simulador"
 servicio("Workspace")
 R.game = game
 R.workspace = workspace
