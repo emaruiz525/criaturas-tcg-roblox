@@ -314,6 +314,90 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		if vTor.visible() then pintarTorneo() end
 	end)
 
+	-- ===== Habilidades por colección y clientes regulares (7.12) =====
+	local vHab = E.ventana(gui, "Habilidades", "nivel", 640, 480, C.oro)
+	local lHab = lista(vHab)
+	local pintarHabilidades
+	pintarHabilidades = function(r)
+		vaciar(lHab)
+		local n = r.negocio
+		if not n then return end
+		local orden = 0
+		local function o() orden += 1; return orden end
+		E.texto(lHab, { Size = UDim2.new(1, 0, 0, 36), Text = string.format("Vende sobres de una colección (1 de experiencia por sobre) o ábrelos (3 por sobre). Cada %d = 1 punto para mejorar esa colección.", n.xpPunto), TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "cuerpo")
+		for _, g in ipairs(n.grupos) do
+			local f = E.fila(lHab, 176, 22, g.puntos > 0 and C.filaVerde or nil); f.LayoutOrder = o()
+			E.texto(f, { Size = UDim2.new(1, -200, 0, 26), Position = UDim2.new(0, 14, 0, 8), Text = "⭐ " .. g.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(f, { Size = UDim2.new(0, 180, 0, 26), Position = UDim2.new(1, -194, 0, 8), Text = string.format("%d punto%s", g.puntos, g.puntos == 1 and "" or "s"), TextColor3 = g.puntos > 0 and C.verdeSombra or C.tinta2, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 23 }, "titulo")
+			local poner = E.barra(f, UDim2.new(1, -28, 0, 10), UDim2.new(0, 14, 0, 40), C.oro, 23)
+			poner(g.xp / n.xpPunto)
+			for k, mj in ipairs(n.mejoras) do
+				local nv = g.niv[mj.id] or 0
+				local y = 58 + (k - 1) * 38
+				local txt = string.format(mj.txt, mj.por * math.max(1, nv))
+				E.texto(f, { Size = UDim2.new(1, -200, 0, 34), Position = UDim2.new(0, 14, 0, y), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23,
+					Text = string.format("%s %s · %s", string.rep("●", nv) .. string.rep("○", 2 - nv), mj.nombre, nv > 0 and txt or string.format(mj.txt, mj.por)) }, "cuerpo")
+				if nv < 2 then
+					local costo = n.costoMejora[nv + 1]
+					local b = E.boton(f, string.format("Mejorar (%d)", costo), g.puntos >= costo and C.verde or C.gris, UDim2.new(0, 150, 0, 34), UDim2.new(1, -164, 0, y), 23)
+					b.Activated:Connect(function()
+						if g.puntos < costo then ui.aviso("⚠️ Te faltan puntos de " .. g.nombre, "error") return end
+						local nr = pedir("mejorar", { g = g.id, m = mj.id }); if nr then pintarHabilidades(nr) end
+					end)
+				else
+					E.texto(f, { Size = UDim2.new(0, 150, 0, 30), Position = UDim2.new(1, -164, 0, y + 2), Text = "✓ Al máximo", TextColor3 = C.verdeSombra, ZIndex = 23 }, "titulo")
+				end
+			end
+		end
+		E.texto(lHab, { Size = UDim2.new(1, 0, 0, 26), Text = "⭐ Clientes regulares", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "titulo")
+		if #n.regulares == 0 then
+			E.texto(lHab, { Size = UDim2.new(1, 0, 0, 36), Text = "Todavía no llega ninguno. Los regulares traen una ⭐ con su nombre; si encuentran su colección favorita y no esperan mucho, vuelven seguido y compran más.", TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "cuerpo")
+		end
+		for _, rg in ipairs(n.regulares) do
+			local f = E.fila(lHab, 50, 22); f.LayoutOrder = o()
+			E.texto(f, { Size = UDim2.new(1, -220, 0, 24), Position = UDim2.new(0, 14, 0.5, -12), Text = string.format("%s %s · fan de %s · %d visita%s", rg.emoji, rg.nombre, rg.fav, rg.visitas, rg.visitas == 1 and "" or "s"), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			E.texto(f, { Size = UDim2.new(0, 190, 0, 26), Position = UDim2.new(1, -200, 0.5, -13), Text = string.rep("❤️", rg.lealtad) .. string.rep("🤍", 5 - rg.lealtad), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 23 }, "titulo")
+		end
+	end
+	function api.habilidades()
+		if vHab.visible() then vHab.cerrar() return end
+		local r = pedir("ver"); if not r then return end
+		pintarHabilidades(r); vHab.abrir()
+	end
+
+	-- ===== ⚙️ Ajustes: volumen de música y efectos (7.12) =====
+	local vAj = E.ventana(gui, "Ajustes", "prueba", 460, 300, C.azul)
+	local ajustes = { musica = 10, efectos = 10 }
+	local Musica = require(script.Parent:WaitForChild("Musica"))
+	local function aplicar() Musica.volumenes(ajustes.musica, ajustes.efectos) end
+	function api.cargarAjustes(a)
+		if type(a) == "table" then ajustes.musica = a.musica or 10; ajustes.efectos = a.efectos or 10 end
+		aplicar()
+	end
+	local pintarAjustes
+	pintarAjustes = function()
+		vaciar(vAj.cuerpo)
+		for k, it in ipairs({ { "musica", "🎵 Música" }, { "efectos", "🔔 Efectos" } }) do
+			local y = 54 + (k - 1) * 84
+			E.texto(vAj.cuerpo, { Size = UDim2.new(0, 160, 0, 30), Position = UDim2.new(0, 24, 0, y + 12), Text = it[2], TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			local menos = E.boton(vAj.cuerpo, "-", C.morado, UDim2.new(0, 50, 0, 50), UDim2.new(0, 190, 0, y), 23)
+			E.texto(vAj.cuerpo, { Size = UDim2.new(0, 90, 0, 40), Position = UDim2.new(0, 246, 0, y + 5), Text = ajustes[it[1]] == 0 and "Apagado" or (ajustes[it[1]] * 10 .. " %"), ZIndex = 23 }, "titulo")
+			local mas = E.boton(vAj.cuerpo, "+", C.morado, UDim2.new(0, 50, 0, 50), UDim2.new(0, 342, 0, y), 23)
+			local function cambia(d)
+				ajustes[it[1]] = math.clamp(ajustes[it[1]] + d, 0, 10)
+				aplicar(); pintarAjustes()
+				task.spawn(function() pcall(function() Remotos.Progreso:InvokeServer("ajustes", ajustes) end) end)
+			end
+			menos.Activated:Connect(function() cambia(-1) end)
+			mas.Activated:Connect(function() cambia(1) end)
+		end
+		E.texto(vAj.cuerpo, { Size = UDim2.new(1, -40, 0, 20), Position = UDim2.new(0, 20, 1, -40), Text = "Se guarda en tu partida", TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
+	end
+	function api.ajustes()
+		if vAj.visible() then vAj.cerrar() return end
+		pintarAjustes(); vAj.abrir()
+	end
+
 	-- ===== Reseñas: qué dicen los clientes y qué mejorar =====
 	local vRes = E.ventana(gui, "Calificación de la tienda", "logros", 600, 470, C.oro)
 	local lRes = lista(vRes)

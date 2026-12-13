@@ -111,6 +111,81 @@ P.TORNEOS = {
 P.TORNEO = {}; for _, t in ipairs(P.TORNEOS) do P.TORNEO[t.id] = t end
 P.NOMBRES_TORNEO = { "Leo", "Vale", "Iker", "Ximena", "Toto", "Renata", "Mateo", "Sofía", "Emi", "Dani", "Santi", "Regina", "Bruno", "Camila", "Diego", "Ana Pau", "Chuy", "Fer", "Moni", "Rodri" }
 
+-- ===== Mercancía para la caja (7.12): los clientes la agregan a su compra al pagar =====
+-- costo = lo que te cuesta cada pieza; precio = lo que paga el cliente; prob = qué tanto se antoja
+P.MAX_MERCANCIA = 40
+P.MERCANCIA = {
+	{ id = "botanas", nombre = "Botanas", emoji = "🍿", costo = 1, precio = 2.5, lote = 20, nivel = 1, prob = 0.16 },
+	{ id = "refrescos", nombre = "Refrescos", emoji = "🥤", costo = 1.5, precio = 3.5, lote = 20, nivel = 2, prob = 0.16 },
+	{ id = "micas", nombre = "Micas protectoras", emoji = "🛡️", costo = 0.5, precio = 1.5, lote = 20, nivel = 3, prob = 0.06, probCarta = 0.45, desc = "Quien compra una carta suelta o gradeada casi siempre se lleva una" },
+	{ id = "fundas", nombre = "Fundas (paquete)", emoji = "🗂️", costo = 2, precio = 5, lote = 20, nivel = 4, prob = 0.04, probSobres = 0.14, desc = "Se las llevan los que compran sobres" },
+	{ id = "carpetas", nombre = "Carpetas para colección", emoji = "📒", costo = 5, precio = 12, lote = 10, nivel = 5, prob = 0.05 },
+	{ id = "ciegas", nombre = "Cajas ciegas", emoji = "🎁", costo = 4, precio = 9, lote = 10, nivel = 6, prob = 0.05, probNino = 0.3, desc = "Una figura sorpresa de criatura; a los niños les encantan" },
+}
+P.MERC = {}; for _, m in ipairs(P.MERCANCIA) do P.MERC[m.id] = m end
+P.FIGURAS = { "el Dragón de Ceniza 🐉", "la Zorra Lunar 🦊", "el Tiburón Voltio 🦈", "el Búho Arcano 🦉", "la Tortuga Volcán 🐢", "el Lobo de Escarcha 🐺", "¡la DORADA! ✨" }
+
+-- ===== Habilidades por colección (7.12) =====
+-- Ganas experiencia de una colección al vender sus sobres (1 por sobre) y al abrirlos (3 por sobre).
+-- Cada 30 de experiencia = 1 punto; los puntos se gastan en 3 mejoras de esa colección (2 niveles cada una).
+P.GRUPOS = {
+	{ id = "origen", tipos = { "origen", "premium" } }, { id = "anime", tipos = { "anime" } }, { id = "futbol", tipos = { "futbol" } },
+	{ id = "basquet", tipos = { "basquet" } }, { id = "navidad", tipos = { "navidad" } },
+}
+local GRUPO_DE = {}; for _, g in ipairs(P.GRUPOS) do for _, t in ipairs(g.tipos) do GRUPO_DE[t] = g.id end end
+function P.grupoDe(tipo) return GRUPO_DE[tipo] end
+P.XP_PUNTO = 30
+P.MEJORAS = {
+	{ id = "mayoreo", nombre = "Mayoreo", txt = "Cajas de esta colección %d %% más baratas", por = 8 },
+	{ id = "fans", nombre = "Fans", txt = "Los clientes aguantan precios %d %% más altos en estos sobres", por = 10 },
+	{ id = "extra", nombre = "Cajas extra", txt = "Cada caja trae %d sobre(s) de más", por = 1 },
+}
+P.COSTO_MEJORA = { 1, 2 } -- puntos para el nivel 1 y el nivel 2
+function P.hab(p)
+	p.hab = p.hab or {}
+	p.hab.xp = p.hab.xp or {}; p.hab.gastados = p.hab.gastados or {}; p.hab.niv = p.hab.niv or {}
+	return p.hab
+end
+function P.nivelMejora(p, tipo, mejora)
+	local g = GRUPO_DE[tipo]; if not g then return 0 end
+	local h = P.hab(p)
+	return (h.niv[g] and h.niv[g][mejora]) or 0
+end
+function P.puntos(p, g)
+	local h = P.hab(p)
+	return math.floor((h.xp[g] or 0) / P.XP_PUNTO) - (h.gastados[g] or 0)
+end
+-- suma experiencia de una colección; avisa si ganaste un punto
+function P.xpColeccion(p, tipo, n, avisar, nombre)
+	local g = GRUPO_DE[tipo]; if not g then return end
+	local h = P.hab(p)
+	local antes = math.floor((h.xp[g] or 0) / P.XP_PUNTO)
+	h.xp[g] = (h.xp[g] or 0) + n
+	if math.floor(h.xp[g] / P.XP_PUNTO) > antes and avisar then avisar("⭐ ¡Ganaste un punto de habilidad de " .. (nombre or g) .. "! Úsalo en ⭐ Progreso → Habilidades") end
+end
+function P.mejorar(p, g, mejora)
+	local h = P.hab(p)
+	local def; for _, m in ipairs(P.MEJORAS) do if m.id == mejora then def = m end end
+	if not def then return false, "Mejora inválida" end
+	local ok = false; for _, x in ipairs(P.GRUPOS) do if x.id == g then ok = true end end
+	if not ok then return false, "Colección inválida" end
+	h.niv[g] = h.niv[g] or {}
+	local nivel = h.niv[g][mejora] or 0
+	if nivel >= #P.COSTO_MEJORA then return false, "Ya está al máximo" end
+	local costo = P.COSTO_MEJORA[nivel + 1]
+	if P.puntos(p, g) < costo then return false, string.format("Necesitas %d punto%s de esa colección", costo, costo > 1 and "s" or "") end
+	h.gastados[g] = (h.gastados[g] or 0) + costo
+	h.niv[g][mejora] = nivel + 1
+	return true
+end
+
+-- ===== Clientes regulares (7.12): regresan si los tratas bien =====
+P.REGULARES = {
+	{ nombre = "Doña Mari", fav = "origen", emoji = "👵" }, { nombre = "Don Pepe", fav = "futbol", emoji = "👴" }, { nombre = "Lalo", fav = "anime", emoji = "🧑" },
+	{ nombre = "Fer", fav = "basquet", emoji = "👩" }, { nombre = "El Profe", fav = "origen", emoji = "🧔" }, { nombre = "Karla", fav = "anime", emoji = "👧" },
+	{ nombre = "Memo", fav = "futbol", emoji = "👦" }, { nombre = "Tía Lucha", fav = "navidad", emoji = "👩‍🦳" },
+}
+
 -- ===== Pintar la tienda (7.11b) =====
 P.COSTO_PINTAR = 20
 P.SUPERFICIES = { { id = "paredes", nombre = "Paredes" }, { id = "piso", nombre = "Piso" }, { id = "fachada", nombre = "Fachada" }, { id = "toldo", nombre = "Toldo" } }

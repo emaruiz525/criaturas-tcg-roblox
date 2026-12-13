@@ -588,6 +588,7 @@ if p then
 		{ "logros", "Logros", "Medallas de bronce, plata y oro", paneles.logros },
 		{ "regalo", "Recompensa diaria", "Entra todos los días y sube tu racha", paneles.racha },
 		{ "logros", "Reseñas", "Tu calificación y qué mejorar", paneles.resenas },
+		{ "nivel", "Habilidades", "Mejoras por colección y clientes regulares", paneles.habilidades },
 	})
 	local abrirCiudad, globTarjetaCiudad = ui.centro("Ciudad", "calle", E.C.morado, {
 		{ "calle", "La calle", "Visita a otros jugadores, intercambia y arma tu mazo", calle.calle },
@@ -612,9 +613,11 @@ if p then
 	hud.abrirCardShow = cs.abrir
 	-- botón para silenciar la música
 	local bMus = Instance.new("TextButton"); bMus.AnchorPoint = Vector2.new(1, 0); bMus.Size = UDim2.new(0, 34, 0, 30); bMus.Position = UDim2.new(1, -278, 0, 34)
-	bMus.BackgroundColor3 = Color3.fromRGB(60, 48, 110); bMus.TextColor3 = Color3.new(1, 1, 1); bMus.Text = "🔊"; bMus.TextScaled = true; bMus.Font = Enum.Font.FredokaOne; bMus.ZIndex = 5; bMus.Parent = gui
+	bMus.BackgroundColor3 = Color3.fromRGB(60, 48, 110); bMus.TextColor3 = Color3.new(1, 1, 1); bMus.Text = "⚙️"; bMus.TextScaled = true; bMus.Font = Enum.Font.FredokaOne; bMus.ZIndex = 5; bMus.Parent = gui
 	E.redondo(bMus, 10)
-	bMus.Activated:Connect(function() Musica.silenciar(not Musica.callada()); bMus.Text = Musica.callada() and "🔇" or "🔊" end)
+	-- ⚙️ Ajustes: volumen de música y efectos (antes este botón solo silenciaba)
+	bMus.Activated:Connect(function() paneles.ajustes() end)
+	paneles.cargarAjustes(p.ajustes)
 	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual)
 		if abriendo then return end
 		if cual == "racha" then paneles.racha() elseif cual == "cardshow" then cs.abrir() elseif cual == "resenas" then paneles.resenas() else abrirAlbumFn(cual) end

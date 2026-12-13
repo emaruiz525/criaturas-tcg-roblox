@@ -16,6 +16,7 @@ local function paso(nombre, f)
 end
 
 local Tienda, Ciudad
+local function Sobres_costo(tipo) return require("../shared/Sobres").datos.sobres[tipo].costo * 10 end
 paso("cargar módulos del servidor", function()
 	Ciudad = require("./Ciudad")
 	Tienda = require("./Tienda")
@@ -236,5 +237,63 @@ paso("7.11b · torneo: reglas para organizarlo y torneo completo con ganancia", 
 	assert(#tC.ultimoTorneo.rondas[4] == 1, "no hubo campeón")
 	assert(not tC:organizarTorneo("barrio"), "dejó otro torneo el mismo día")
 	tC.abierta = false
+end)
+-- ===== 7.12: mercancía, habilidades y clientes regulares =====
+local Progreso = require("./Progreso")
+paso("7.12 · pedir mercancía: se cobra, llega al exhibidor y respeta el máximo", function()
+	local p = tC.perfil
+	local antes = p.dinero
+	local ok, err = tC:pedirMercancia("botanas"); assert(ok, err)
+	assert(p.mercancia.botanas == 20 and math.abs(antes - p.dinero - 20) < 0.01, "botanas mal cobradas")
+	ok = tC:pedirMercancia("botanas"); assert(ok)
+	assert(not tC:pedirMercancia("botanas"), "pasó del máximo de 40")
+	assert(tC.modelo:FindFirstChild("Exhibidor"), "no hay exhibidor en el mostrador")
+	p.nivel = 2
+	assert(not tC:pedirMercancia("ciegas"), "vendió cajas ciegas antes del nivel 6")
+	p.nivel = 9
+end)
+paso("7.12 · antojos en la caja: salen del exhibidor, van en el ticket y regresan si el cliente se va", function()
+	local p = tC.perfil
+	local total = 0
+	for _ = 1, 200 do
+		local c = { lineas = { { nombre = "Sobre", precio = 5, tipo = "origen" } }, compra = nil }
+		tC:antojos(c, false)
+		total += #c.extras
+		assert(#c.extras <= 2, "más de 2 antojos")
+		tC:devolverExtras(c)
+	end
+	assert(total > 10, "casi nadie compró botanas: " .. total)
+	assert(p.mercancia.botanas == 40, "no regresaron al exhibidor: " .. p.mercancia.botanas)
+	-- en el ticket la carta sigue al final
+	local c = { lineas = { { nombre = "Sobre", precio = 5, tipo = "origen" } }, compra = { nombre = "Carta", precio = 3, clave = "5", tipo = "mesa" }, extras = { { nombre = "🍿 Botanas", precio = 2.5, merc = "botanas" } }, npc = R.Instance.new("Model") }
+	tC.fila = { c }
+	local tk = tC:iniciarCobro()
+	assert(#tk.lineas == 3 and tk.lineas[3].clave == "5" and math.abs(tk.total - 10.5) < 0.01, "ticket mal armado")
+	tC.fila = {}
+end)
+paso("7.12 · habilidades: puntos por colección, mejoras y su efecto en las cajas", function()
+	local p = tC.perfil
+	for _ = 1, 20 do Progreso.xpColeccion(p, "premium", 3) end -- 60 de experiencia del Set Origen = 2 puntos
+	assert(Progreso.puntos(p, "origen") == 2, "puntos: " .. Progreso.puntos(p, "origen"))
+	assert(Progreso.puntos(p, "anime") == 0, "le dio puntos a otra colección")
+	local ok, err = Progreso.mejorar(p, "origen", "mayoreo"); assert(ok, err)
+	assert(not Progreso.mejorar(p, "origen", "mayoreo"), "subió el nivel 2 sin los 2 puntos")
+	ok, err = Progreso.mejorar(p, "origen", "extra"); assert(ok, err)
+	assert(math.abs(tC:factorMayoreo("origen") - 0.92) < 0.001 and tC:factorMayoreo("anime") == 1, "mayoreo mal aplicado")
+	assert(tC:sobresPorCaja("premium") == 11 and tC:sobresPorCaja("anime") == 10, "cajas extra mal aplicadas")
+	local info; for _, x in ipairs(tC:tiposInfo()) do if x.id == "origen" then info = x end end
+	assert(info and math.abs(info.costoCaja - 0.92 * Sobres_costo("origen")) < 0.01, "el Pedido no muestra el precio con mayoreo")
+end)
+paso("7.12 · clientes regulares: llegan con nombre, ganan o pierden lealtad", function()
+	local p = tC.perfil
+	local r
+	for _ = 1, 100 do r = tC:elegirRegular(); if r then break end end
+	assert(r, "nunca llegó un regular")
+	tC:visitaRegular(r, true); tC:visitaRegular(r, true)
+	assert(p.regulares[r.nombre].lealtad == 2 and p.regulares[r.nombre].visitas == 2, "lealtad mal contada")
+	tC:visitaRegular(r, false)
+	assert(p.regulares[r.nombre].lealtad == 1, "no bajó la lealtad al irse molesto")
+	local v = tC:vistaNegocio()
+	assert(#v.regulares >= 1 and #v.grupos == 5 and #v.mercancia == 6, "vista de negocio incompleta")
 end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

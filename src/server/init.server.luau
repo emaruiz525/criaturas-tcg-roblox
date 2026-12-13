@@ -74,7 +74,7 @@ local function resumen(p, j)
 		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
 		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = p.sobresRegalo, coleccion0 = p.coleccion0,
 		rachaPend = p.racha and not p.racha.cobrado, paquete = #(p.paquete or {}), calificacion = cal, resenas = nRes, empleado = next(p.empleados or {}) ~= nil,
-		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), csInfo = CardShow.info and CardShow.info(p) or nil, temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil }
+		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), csInfo = CardShow.info and CardShow.info(p) or nil, temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil, ajustes = p.ajustes }
 end
 
 local abrirSobreDe -- se define más abajo
@@ -361,6 +361,7 @@ abrirSobreDe = function(j, p, sobreId)
 	p.sobresAbiertos += 1
 	local t = Tienda.de(j)
 	Progreso.sumar(p, "abiertos", 1, t and t.avisar)
+	Progreso.xpColeccion(p, sobreId, 3, t and t.avisar, Tienda.nombreGrupo and Tienda.nombreGrupo(Progreso.grupoDe(sobreId))) -- habilidades (7.12)
 	if t then -- la mejor carta del día va en el resumen
 		for _, k in ipairs(cartas) do
 			local inf = Sobres.info(k)
@@ -470,6 +471,16 @@ manejarProgreso = function(j, accion, a)
 	elseif accion == "pintar" then
 		if type(a) ~= "table" then return { ok = false, error = "Color inválido" } end
 		res.ok, res.error = t:pintar(tostring(a.s), a.c)
+	elseif accion == "mercancia" then
+		res.ok, res.error = t:pedirMercancia(tostring(a))
+	elseif accion == "mejorar" then
+		if type(a) ~= "table" then return { ok = false, error = "Mejora inválida" } end
+		res.ok, res.error = Progreso.mejorar(p, tostring(a.g), tostring(a.m))
+		if res.ok then res.msg = "⭐ ¡Mejora aprendida!"; t:emitir() end
+	elseif accion == "ajustes" then
+		if type(a) ~= "table" then return { ok = false } end
+		p.ajustes = { musica = math.clamp(math.floor(tonumber(a.musica) or 10), 0, 10), efectos = math.clamp(math.floor(tonumber(a.efectos) or 10), 0, 10) }
+		return { ok = true, ajustes = p.ajustes }
 	elseif accion == "torneo" then
 		res.ok, res.error = t:organizarTorneo(tostring(a))
 		if res.ok then res.msg = "🏆 ¡Torneo organizado! Ve a tu Sala de juego" end
@@ -500,6 +511,7 @@ manejarProgreso = function(j, accion, a)
 	end
 	res.tarifaMesa = Progreso.tarifaMesa(p)
 	res.construir = t:vistaConstruir() -- pintar, 2ª ampliación y torneos (7.11b)
+	res.negocio = t:vistaNegocio() -- mercancía, habilidades y clientes regulares (7.12)
 	res.empleados = {}
 	for _, e in ipairs(Progreso.EMPLEADOS) do table.insert(res.empleados, { id = e.id, nombre = e.nombre, genero = e.genero, nivel = e.nivel, sueldo = e.sueldo, txt = e.txt, tiene = p.empleados[e.id] == true }) end
 	res.exclusivo = Progreso.exclusivoHoy(p)

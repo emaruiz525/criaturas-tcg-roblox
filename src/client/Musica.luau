@@ -30,7 +30,9 @@ local EFECTOS = {
 	god = "rbxassetid://1839997904", -- Roll Reveal
 	nota = "rbxassetid://1839997929", -- Correct Answer (al revelar la calificación)
 }
-local VOLUMEN = 0.32
+local VOLUMEN_BASE = 0.32
+local VOLUMEN = VOLUMEN_BASE
+local factorEfectos = 1 -- ⚙️ Ajustes (7.12): 0 a 1
 
 local grupo = Instance.new("SoundGroup"); grupo.Name = "Musica"; grupo.Volume = 1; grupo.Parent = SoundService
 local sonido = Instance.new("Sound"); sonido.Name = "Fondo"; sonido.Volume = VOLUMEN; sonido.SoundGroup = grupo; sonido.Looped = true; sonido.Parent = SoundService
@@ -105,10 +107,23 @@ function Musica.callada() return silencio end
 function Musica.efecto(cual)
 	local id = EFECTOS[cual]
 	if not id then return end
-	local s = Instance.new("Sound"); s.SoundId = id; s.Volume = 0.6; s.Parent = SoundService
+	if factorEfectos <= 0 then return end
+	local s = Instance.new("Sound"); s.SoundId = id; s.Volume = 0.6 * factorEfectos; s.Parent = SoundService
 	s:Play()
 	s.Ended:Once(function() s:Destroy() end)
 	task.delay(15, function() if s.Parent then s:Destroy() end end)
+end
+
+-- ⚙️ Ajustes: música y efectos de 0 a 10 (0 = apagado)
+function Musica.volumenes(musica, efectos)
+	musica = math.clamp(tonumber(musica) or 10, 0, 10); efectos = math.clamp(tonumber(efectos) or 10, 0, 10)
+	VOLUMEN = VOLUMEN_BASE * musica / 10
+	factorEfectos = efectos / 10
+	if musica <= 0 then
+		if not silencio then Musica.silenciar(true) end
+	else
+		if silencio then Musica.silenciar(false) else sonido.Volume = VOLUMEN end
+	end
 end
 
 return Musica

@@ -45,6 +45,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 	local ocupado = false
 	local cantidades = {}
 	local exclusivo = nil
+	local mercancia = nil -- botanas, refrescos, micas… (7.12): viene en la acción «ver»
 	local ultimaFirma = ""
 	local pintarPedidos
 	pintarPedidos = function(t, forzar)
@@ -61,7 +62,8 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 			lInv.Text = "Si cobras más que el mercado, algunos clientes se van sin comprar"
 		end
 		local firma = pestana .. (t.espacio or 0) .. "|" .. math.floor(t.dinero or 0) .. tostring(exclusivo and exclusivo.comprado)
-		for _, ti in ipairs(t.tipos) do firma ..= ti.id .. ti.precio .. "/" .. ti.mercado .. tostring(ti.ok) .. (cantidades[ti.id] or 1) .. ";" end
+		for _, m in ipairs(mercancia or {}) do firma ..= m.id .. ((t.merc or {})[m.id] or m.tiene) end
+		for _, ti in ipairs(t.tipos) do firma ..= ti.id .. ti.precio .. "/" .. ti.mercado .. "/" .. (ti.costoCaja or 0) .. tostring(ti.ok) .. (cantidades[ti.id] or 1) .. ";" end
 		if not forzar and firma == ultimaFirma and #filas:GetChildren() > 1 then return end
 		ultimaFirma = firma
 		for _, h in ipairs(filas:GetChildren()) do if h:IsA("GuiObject") then h:Destroy() end end
@@ -102,7 +104,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 			elseif pestana == "pedido" then
 				local maxC = math.max(1, t.espacio or 1)
 				local cant = math.clamp(cantidades[ti.id] or 1, 1, maxC)
-				E.texto(f, { Size = UDim2.new(0, 170, 0, 18), Position = UDim2.new(0, 54, 0, 40), Text = string.format("Caja de 10 · $%s", fmt(ti.costoCaja)), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+				E.texto(f, { Size = UDim2.new(0, 170, 0, 18), Position = UDim2.new(0, 54, 0, 40), Text = string.format("Caja de %d · $%s", ti.porCaja or 10, fmt(ti.costoCaja)), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 				local menos = E.boton(f, "-", C.morado, UDim2.new(0, 42, 0, 46), UDim2.new(0, 226, 0.5, -24), 23)
 				E.texto(f, { Size = UDim2.new(0, 40, 0, 30), Position = UDim2.new(0, 270, 0.5, -15), Text = tostring(cant), ZIndex = 23 }, "titulo")
 				local mas = E.boton(f, "+", C.morado, UDim2.new(0, 42, 0, 46), UDim2.new(0, 312, 0.5, -24), 23)
@@ -131,12 +133,47 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 			end
 		end
 	end
+	-- Mercancía para la caja (7.12): se agrega al final de Pedido
+	local pintarSoloSobres = pintarPedidos
+	pintarPedidos = function(t, forzar)
+		local antes = #filas:GetChildren()
+		pintarSoloSobres(t, forzar)
+		if pestana ~= "pedido" or not mercancia or not vT.visible() or not t then return end
+		if filas:FindFirstChild("TituloMercancia") then return end -- ya está (no se repintó)
+		local nivel = t.nivel or 1
+		local tituloM = E.texto(filas, { Name = "TituloMercancia", Size = UDim2.new(1, 0, 0, 26), Text = "🍿 Mercancía para la caja · los clientes la agregan al pagar", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1000, ZIndex = 23 }, "titulo")
+		for k, m in ipairs(mercancia) do
+			local tiene = (t.merc or {})[m.id] or m.tiene or 0
+			local f = E.fila(filas, 74, 22); f.LayoutOrder = 1000 + k
+			E.texto(f, { Size = UDim2.new(0, 44, 0, 44), Position = UDim2.new(0, 8, 0.5, -22), Text = m.emoji, ZIndex = 23 }, "titulo")
+			E.texto(f, { Size = UDim2.new(1, -240, 0, 24), Position = UDim2.new(0, 58, 0, 8), Text = string.format("%s · tienes %d", m.nombre, tiene), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(f, { Size = UDim2.new(1, -240, 0, 34), Position = UDim2.new(0, 58, 0, 34), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
+				Text = string.format("Te cuesta $%s, la vendes en $%s%s", fmt(m.costo), fmt(m.precio), m.desc and (" · " .. m.desc) or "") }, "cuerpo")
+			if nivel < m.nivel then
+				E.texto(f, { Size = UDim2.new(0, 160, 0, 26), Position = UDim2.new(1, -170, 0.5, -13), Text = "🔒 Nivel " .. m.nivel, TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
+				continue
+			end
+			local b = E.boton(f, string.format("%d por $%s", m.lote, fmt(m.costo * m.lote)), C.verde, UDim2.new(0, 160, 0, 50), UDim2.new(1, -170, 0.5, -26), 23)
+			b.Activated:Connect(function()
+				if ocupado then return end
+				ocupado = true
+				local _, r = pcall(function() return Remotos.Progreso:InvokeServer("mercancia", m.id) end)
+				ocupado = false
+				if type(r) == "table" then
+					if r.ok == false and r.error then aviso("⚠️ " .. r.error) end
+					if r.negocio then mercancia = r.negocio.mercancia end
+					if r.perfil then pintarPerfil(r.perfil) end
+				end
+				pintarPedidos(estadoActual, true)
+			end)
+		end
+	end
 	bPed.Activated:Connect(function() pestana = "pedido"; pintarPedidos(estadoActual, true) end)
 	bPre.Activated:Connect(function() pestana = "precios"; pintarPedidos(estadoActual, true) end)
 	vT.alAbrir = function()
 		task.spawn(function()
 			local r = Remotos.Progreso:InvokeServer("ver")
-			if r then exclusivo = r.exclusivo end
+			if r then exclusivo = r.exclusivo; mercancia = r.negocio and r.negocio.mercancia end
 			pintarPedidos(estadoActual, true)
 		end)
 		pintarPedidos(estadoActual, true)

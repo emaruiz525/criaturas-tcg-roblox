@@ -366,6 +366,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	for i in ipairs(estantes) do t:conectarEstante(i) end
 	t:pintarLocal() -- ampliación, estantes 5 y 6 y mesas de juego (si ya los compró)
 	t:pintarColores() -- colores que eligió en 🛠️ Construir → Pintar
+	t:pintarMercancia() -- botanas, refrescos, micas… en el mostrador (7.12)
 	pDejar.Triggered:Connect(function(quien) if quien == jugador then t:dejarCaja() end end)
 	pTirar.Triggered:Connect(function(quien) if quien == jugador then t:tirarCaja() end end)
 	pCobrar.Triggered:Connect(function(quien)
@@ -629,7 +630,7 @@ function Tienda:tiposInfo()
 		local d = defSobre(k)
 		local ok, motivo = disponible(p, k)
 		if ok or not d.temporada then -- los de temporada solo se muestran en su temporada
-			table.insert(lista, { id = k, nombre = d.corto, color = d.color, costoCaja = d.costo * CAJA_SOBRES, mercado = p.mercado[k], precio = p.precios[k], ok = ok, motivo = motivo })
+			table.insert(lista, { id = k, nombre = d.corto, color = d.color, costoCaja = r2(d.costo * CAJA_SOBRES * self:factorMayoreo(k)), porCaja = self:sobresPorCaja(k), mercado = p.mercado[k], precio = p.precios[k], ok = ok, motivo = motivo })
 		end
 	end
 	return lista
@@ -652,7 +653,7 @@ function Tienda:estado()
 	for _, c in ipairs(ti.cajas) do if not c.mano then piso += 1 end end
 	return { caja = self.caja, duracion = DURACION_DIA, capacidad = CAP_ESTANTE, estantes = est, cajasPiso = piso, enCamino = self.enCamino, espacio = self:espacioCajas(), maxCajas = MAX_CAJAS,
 		mano = m and { tipo = m.tipo, n = m.n, nombre = defSobre(m.tipo).corto } or nil, tipos = self:tiposInfo(),
-		dia = ti.dia, calificacion = (Progreso.calificacion(self.perfil)), abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
+		dia = ti.dia, calificacion = (Progreso.calificacion(self.perfil)), merc = self.perfil.mercancia, nivel = self.perfil.nivel, abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
 end
 
 -- Un sobre 3D (para estantes y cajas)
@@ -1071,7 +1072,7 @@ function Tienda:pedirCaja(tipo, cantidad)
 	local libre = self:espacioCajas()
 	if libre <= 0 then return false, "La plataforma de entregas está llena" end
 	if cantidad > libre then return false, string.format("Solo caben %d caja%s más en la plataforma", libre, libre == 1 and "" or "s") end
-	local costo = r2(d.costo * CAJA_SOBRES * cantidad)
+	local costo = r2(d.costo * CAJA_SOBRES * cantidad * self:factorMayoreo(tipo)) -- habilidad «Mayoreo» (7.12)
 	if p.dinero < costo then return false, "No te alcanza: cuesta $" .. Coleccion.fmt(costo) end
 	p.dinero = r2(p.dinero - costo)
 	self.hoy.gastos = r2((self.hoy.gastos or 0) + costo)
@@ -1079,7 +1080,8 @@ function Tienda:pedirCaja(tipo, cantidad)
 	for _ = 1, cantidad do table.insert(p.tienda.pendientes, tipo) end
 	local espera = (p.nivel or 1) >= 2 and 3 or 6 -- web: deliveryDelay
 	self.avisar(string.format("🚚 Pedido en camino: %d caja%s de %s", cantidad, cantidad == 1 and "" or "s", d.corto))
-	task.delay(espera, function() self:llegaRepartidor(tipo, cantidad) end)
+	local porCaja = self:sobresPorCaja(tipo) -- habilidad «Cajas extra» (7.12)
+	task.delay(espera, function() self:llegaRepartidor(tipo, cantidad, porCaja) end)
 	return true
 end
 
@@ -1240,7 +1242,7 @@ function Tienda:elegirEstante()
 end
 
 -- Decide en el estante (web: decideAtShelf). Devuelve las líneas del ticket o nil y la frase de salida.
-function Tienda:decidirEnEstante(i, nino)
+function Tienda:decidirEnEstante(i, nino, regular)
 	local p = self.perfil
 	local st = p.tienda.estantes[i]
 	if not st.tipo or st.n <= 0 then
@@ -1256,14 +1258,15 @@ function Tienda:decidirEnEstante(i, nino)
 		return nil, math.random() < 0.75 and frase("sinProducto", nom) or frase("vacio")
 	end
 	local precio = p.precios[st.tipo]
-	local ratio = precio / p.mercado[st.tipo]
+	-- habilidad «Fans» y clientes regulares: aguantan precios un poco más altos (7.12)
+	local ratio = precio / p.mercado[st.tipo] - 0.1 * Progreso.nivelMejora(p, st.tipo, "fans") - (regular and 0.15 or 0)
 	local prob = ratio <= 1 and 1 or ratio <= 1.25 and 0.75 or ratio <= 1.5 and 0.35 or 0.05
 	if math.random() > prob then
 		self.hoy.caros += 1; self:resena("caro")
 		return nil, frase("caro", Coleccion.fmt(precio))
 	end
 	self.ultimoBarato = ratio < 0.9
-	local n = 1 + math.floor(math.random() * 3) + (ratio < 0.9 and 1 or 0)
+	local n = 1 + math.floor(math.random() * 3) + (ratio < 0.9 and 1 or 0) + (regular and 1 or 0)
 	n = math.min(n, st.n)
 	st.n -= n
 	local tipo = st.tipo
@@ -1289,11 +1292,15 @@ function Tienda:nuevoCliente()
 	local coleccionista = #p.vitrina > 0 and r < ((p.nivel or 1) >= 8 and 0.28 or 0.2)
 	local sueltas = not coleccionista and #p.mesa > 0 and r < 0.45
 	local nino = not coleccionista and not sueltas and math.random() < 0.2
+	local regular = (not coleccionista and not sueltas and not nino) and self:elegirRegular() or nil -- cliente regular (7.12)
 	local npc, hum = Personas.cliente(self.puerta + Vector3.new(math.random(-4, 4), 0, 6), nino)
-	if not npc then return end
+	if not npc then if regular then self:visitaRegular(regular, false) end return end
 	self.clientes += 1
 	local cabeza = npc:FindFirstChild("Head") or npc.PrimaryPart
+	if regular then self:etiquetaRegular(npc, regular) end
+	local pagoRegular = false
 	local function irse(texto)
+		if regular then self:visitaRegular(regular, pagoRegular); regular = nil end
 		if texto then globo(cabeza, texto, 3) end
 		self:caminar(hum, self.centro, 8)
 		self:caminar(hum, self.puerta + Vector3.new(math.random(-3, 3), 0, 10), 10)
@@ -1321,17 +1328,18 @@ function Tienda:nuevoCliente()
 			c.compra = compra
 			globo(cabeza, frase("sueltasCompra"), 2.5)
 		else
-			local i = self:elegirEstante()
+			local i = regular and self:estanteFavorito(regular) or self:elegirEstante()
 			self:caminar(hum, self.estantes[i].frente + Vector3.new(math.random(-2, 2) * 0.5, 0, 0), i > 4 and 18 or 10)
 			task.wait(1 + math.random())
 			if not self.abierta then return irse(frase("vacio")) end
-			local lineas, dicho, est = self:decidirEnEstante(i, nino)
+			local lineas, dicho, est = self:decidirEnEstante(i, nino, regular)
 			if not lineas then return irse(dicho) end
 			c.lineas = lineas; c.estante = est; c.barato = self.ultimoBarato
 			globo(cabeza, dicho, 2.5)
 			self:emitir()
 			self:caminar(hum, self.centro, 6)
 		end
+		self:antojos(c, nino) -- botanas, refrescos, micas… (7.12)
 		table.insert(self.fila, c)
 		c.tFila = os.clock()
 		self:acomodarFila()
@@ -1352,12 +1360,15 @@ function Tienda:nuevoCliente()
 				self:pintarEstantes()
 			end
 			Coleccion.devolver(p, c.compra); self:pintarExhibicion()
+			self:devolverExtras(c)
 			self.hoy.enojados += 1; self:resena("espera")
 			self.avisar(c.sale and "😠 El cliente se fue molesto por el cobro" or "😠 Un cliente se cansó de esperar en la caja")
 			self:acomodarFila(); self:emitir()
 			return irse(frase("enojo"))
 		end
-		globo(cabeza, c.despedida or frase("gracias"), 2.5)
+		pagoRegular = true
+		globo(cabeza, regular and ("¡Hasta la próxima! ⭐") or c.despedida or frase("gracias"), 2.5)
+		self:pagoExtras(c, cabeza)
 		irse(nil)
 	end)
 end
@@ -1371,6 +1382,7 @@ function Tienda:iniciarCobro()
 	if not c.ticket then
 		local lineas = {}
 		for _, l in ipairs(c.lineas) do table.insert(lineas, { nombre = l.nombre, precio = l.precio }) end
+		for _, x in ipairs(c.extras or {}) do table.insert(lineas, { nombre = x.nombre, precio = x.precio }) end
 		if c.compra then table.insert(lineas, { nombre = c.compra.nombre, precio = c.compra.precio, clave = c.compra.clave, gradeada = c.compra.tipo == "vitrina" }) end
 		local total = 0
 		for _, l in ipairs(lineas) do total = r2(total + l.precio) end
@@ -1429,6 +1441,7 @@ function Tienda:terminarCobro(id, valor)
 	end
 	if c.compra and not tk.lineas[#tk.lineas].gradeada then self:sumar("singles", 1) end
 	if #c.lineas > 0 then self:sumar("packs", #c.lineas) end
+	for _, l in ipairs(c.lineas) do if l.tipo then Progreso.xpColeccion(self.perfil, l.tipo, 1, self.avisar, Tienda.nombreGrupo and Tienda.nombreGrupo(Progreso.grupoDe(l.tipo))) end end
 	self:sumar("served", 1); self:sumar("income", neto)
 	if extra == 0 then self:sumar("exact", 1) end
 	self:xp(xp)
@@ -1632,4 +1645,5 @@ Tienda._h = { parte = parte, cartel = cartel, globo = globo, frase = frase, r2 =
 	CAJA_SOBRES = CAJA_SOBRES, CAP_ESTANTE = CAP_ESTANTE, SALA_Z0 = SALA_Z0, SALA_Z1 = SALA_Z1, PUERTA_SALA_X = PUERTA_SALA_X, POS_MESAS = POS_MESAS,
 	POS_ESTANTES_SALA = POS_ESTANTES_SALA, temporadaHoy = temporadaHoy, disponible = disponible }
 require(script.Parent:WaitForChild("TiendaExtra"))(Tienda)
+require(script.Parent:WaitForChild("TiendaNegocio"))(Tienda)
 return Tienda
