@@ -314,4 +314,121 @@ function Ciudad.construir(padre: Instance, o: Vector3, lote: number)
 	return c
 end
 
+-- ===== La ciudad completa (se construye una vez por servidor) =====
+-- 6 lotes en fila sobre la misma calle (un servidor es de 6 jugadores). Los lotes sin dueño muestran un
+-- «local disponible» para invitar amigos. Alrededor: avenidas en las esquinas, una plaza con fuente,
+-- un centro comercial y edificios altos, para que al salir del lote no se vea un campo vacío.
+Ciudad.LOTES = 6
+Ciudad.SEPARACION = 70
+function Ciudad.origen(lote: number): Vector3
+	return Vector3.new(((lote - 1) % 6) * Ciudad.SEPARACION - 2.5 * Ciudad.SEPARACION, 0, -90 - math.floor((lote - 1) / 6) * 130)
+end
+
+local mundo: Folder? = nil
+local vacios = {}
+
+-- Edificio alto sencillo: cuerpo, franjas de ventanas y azotea
+local function torre(padre: Instance, pos: Vector3, ancho: number, fondo: number, alto: number, color: Color3, rnd: Random)
+	local m = Instance.new("Model"); m.Name = "Torre"; m.Parent = padre
+	parte({ Name = "Cuerpo", Size = Vector3.new(ancho, alto, fondo), Position = pos + Vector3.new(0, alto / 2, 0), Color = color, Material = Enum.Material.Concrete }, m)
+	local pisos = math.floor((alto - 4) / 6)
+	for f = 1, pisos do
+		local y = 3 + f * 6
+		local luz = rnd:NextNumber() < 0.25
+		local c = luz and rgb(255, 225, 150) or VIDRIO
+		parte({ Name = "Ventanas", Size = Vector3.new(ancho + 0.2, 2.4, fondo + 0.2), Position = pos + Vector3.new(0, y, 0), Color = c, Material = luz and Enum.Material.Neon or Enum.Material.Glass, Transparency = luz and 0.35 or 0.1, CastShadow = false }, m)
+	end
+	parte({ Name = "Azotea", Size = Vector3.new(ancho + 1, 1, fondo + 1), Position = pos + Vector3.new(0, alto + 0.5, 0), Color = color:Lerp(rgb(30, 30, 40), 0.3) }, m)
+	if rnd:NextNumber() < 0.4 then parte({ Name = "Antena", Size = Vector3.new(0.6, 8, 0.6), Position = pos + Vector3.new(0, alto + 5, 0), Color = HIERRO }, m) end
+end
+
+-- Local disponible en un lote sin dueño
+function Ciudad.ponerVacio(lote: number)
+	if not mundo or vacios[lote] then return end
+	local o = Ciudad.origen(lote)
+	local m = Instance.new("Model"); m.Name = "LocalDisponible" .. lote; m.Parent = mundo
+	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = rgb(200, 195, 185), Material = Enum.Material.Concrete }, m)
+	parte({ Name = "Cuerpo", Size = Vector3.new(48, 13, 39), Position = o + Vector3.new(0, 6.5, -2.5), Color = rgb(230, 225, 240) }, m)
+	parte({ Name = "Fachada", Size = Vector3.new(48, 13, 0.8), Position = o + Vector3.new(0, 6.5, 17.6), Color = rgb(150, 140, 175) }, m)
+	for _, x in ipairs({ -15, 15 }) do
+		local v = parte({ Name = "VentanalTapado", Size = Vector3.new(18, 6, 0.3), Position = o + Vector3.new(x, 6.5, 18.1), Color = rgb(245, 240, 220), Material = Enum.Material.Fabric }, m)
+		letrero(v, "SE RENTA", rgb(200, 60, 60))
+	end
+	local puerta = parte({ Name = "Cortina", Size = Vector3.new(10, 8, 0.3), Position = o + Vector3.new(0, 5, 18.1), Color = rgb(120, 120, 130), Material = Enum.Material.CorrugatedSteel }, m)
+	local cartel = parte({ Name = "Letrero", Size = Vector3.new(26, 3.4, 0.5), Position = o + Vector3.new(0, 14.8, 18.2), Color = rgb(46, 30, 96) }, m)
+	letrero(cartel, "🏪 Local disponible", rgb(255, 210, 61))
+	local b = Instance.new("BillboardGui"); b.Size = UDim2.new(0, 260, 0, 46); b.StudsOffset = Vector3.new(0, 6, 0); b.MaxDistance = 90; b.Parent = puerta
+	local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(1, 1); t.BackgroundColor3 = rgb(46, 30, 96); t.BackgroundTransparency = 0.15; t.TextColor3 = rgb(255, 255, 255)
+	t.Font = Enum.Font.FredokaOne; t.TextScaled = true; t.Text = "Aquí abre la tienda de tu amigo · ¡invítalo!"; t.Parent = b
+	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = t
+	vacios[lote] = m
+end
+function Ciudad.quitarVacio(lote: number)
+	if vacios[lote] then vacios[lote]:Destroy(); vacios[lote] = nil end
+end
+
+function Ciudad.mundo()
+	if mundo then return end
+	local f = Instance.new("Folder"); f.Name = "Mundo"; f.Parent = workspace
+	mundo = f
+	local rnd = Random.new(20261212)
+	-- Piso de toda la zona (para que no se vea el pasto plano de Roblox)
+	parte({ Name = "PisoCiudad", Size = Vector3.new(620, 1, 420), Position = Vector3.new(0, -0.45, -30), Color = rgb(170, 172, 180), Material = Enum.Material.Pavement }, f)
+	-- La calle con los 6 lotes
+	for lote = 1, Ciudad.LOTES do
+		Ciudad.construir(f, Ciudad.origen(lote), lote)
+		Ciudad.ponerVacio(lote)
+	end
+	local zCalle = Ciudad.origen(1).Z + 39
+	local xFin = Ciudad.origen(Ciudad.LOTES).X + 35
+	local xIni = Ciudad.origen(1).X - 35
+	-- Avenidas en las dos esquinas (de arriba abajo), con banquetas
+	for _, x in ipairs({ xIni - 9, xFin + 9 }) do
+		parte({ Name = "Avenida", Size = Vector3.new(18, 0.4, 260), Position = Vector3.new(x, 0.2, zCalle - 20), Color = rgb(58, 58, 66), Material = Enum.Material.Asphalt }, f)
+		for k = -12, 12 do parte({ Name = "Raya", Size = Vector3.new(0.35, 0.05, 4.5), Position = Vector3.new(x, 0.42, zCalle - 20 + k * 10), Color = rgb(255, 215, 80), CanCollide = false }, f) end
+		for k = -2, 2 do parte({ Name = "Cebra", Size = Vector3.new(16, 0.06, 1.2), Position = Vector3.new(x, 0.43, zCalle - 10 + k * 2.2), Color = BLANCO, CanCollide = false }, f) end
+	end
+	-- Plaza con fuente, árboles y bancas al final de la calle (izquierda)
+	local plaza = Vector3.new(xIni - 52, 0, zCalle)
+	parte({ Name = "Plaza", Size = Vector3.new(66, 0.6, 90), Position = plaza + Vector3.new(0, 0.3, 0), Color = rgb(225, 215, 195), Material = Enum.Material.Brick }, f)
+	local fu = parte({ Name = "Fuente", Size = Vector3.new(3, 18, 18), CFrame = CFrame.new(plaza + Vector3.new(0, 1.6, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = rgb(200, 200, 210), Material = Enum.Material.Marble }, f)
+	fu.Shape = Enum.PartType.Cylinder
+	local agua = parte({ Name = "Agua", Size = Vector3.new(0.6, 15, 15), CFrame = CFrame.new(plaza + Vector3.new(0, 3.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = rgb(80, 170, 230), Material = Enum.Material.Glass, Transparency = 0.25 }, f)
+	agua.Shape = Enum.PartType.Cylinder
+	local chorro = parte({ Name = "Chorro", Size = Vector3.new(1.2, 6, 1.2), Position = plaza + Vector3.new(0, 6, 0), Color = rgb(170, 220, 255), Material = Enum.Material.Neon, Transparency = 0.4, CanCollide = false }, f)
+	local pe = Instance.new("ParticleEmitter"); pe.Rate = 40; pe.Lifetime = NumberRange.new(1, 1.6); pe.Speed = NumberRange.new(10, 14); pe.SpreadAngle = Vector2.new(15, 15)
+	pe.Acceleration = Vector3.new(0, -30, 0); pe.Color = ColorSequence.new(rgb(200, 235, 255)); pe.Size = NumberSequence.new(0.6, 0.2); pe.Transparency = NumberSequence.new(0.2, 1); pe.Parent = chorro
+	for _, d in ipairs({ { -22, -30 }, { 22, -30 }, { -22, 30 }, { 22, 30 }, { -26, 0 }, { 26, 0 } }) do arbol(f, plaza + Vector3.new(d[1], 0.6, d[2]), rnd) end
+	for _, d in ipairs({ { 0, -14, 0 }, { 0, 14, math.pi }, { -14, 0, math.pi / 2 }, { 14, 0, -math.pi / 2 } }) do banca(f, CFrame.new(plaza + Vector3.new(d[1], 0.6, d[2])) * CFrame.Angles(0, d[3], 0)) end
+	for _, d in ipairs({ { -10, -20 }, { 10, 20 } }) do farol(f, plaza + Vector3.new(d[1], 0.6, d[2]), Vector3.new(0, 0, 1)) end
+	-- Centro comercial al final de la calle (derecha)
+	local cc = Vector3.new(xFin + 50, 0, zCalle)
+	parte({ Name = "CentroComercial", Size = Vector3.new(60, 26, 80), Position = cc + Vector3.new(0, 13, 0), Color = rgb(235, 235, 245), Material = Enum.Material.SmoothPlastic }, f)
+	parte({ Name = "Vitral", Size = Vector3.new(0.6, 14, 50), Position = cc + Vector3.new(-30.2, 11, 0), Color = VIDRIO, Material = Enum.Material.Glass, Transparency = 0.15 }, f)
+	local lcc = parte({ Name = "LetreroCC", Size = Vector3.new(0.8, 5, 34), Position = cc + Vector3.new(-30.6, 22, 0), Color = rgb(46, 30, 96) }, f)
+	local g = Instance.new("SurfaceGui"); g.Face = Enum.NormalId.Left; g.PixelsPerStud = 20; g.Parent = lcc
+	local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundTransparency = 1; tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.TextColor3 = rgb(255, 210, 61); tl.Text = "PLAZA CRIATURAS"; tl.Parent = g
+	-- Edificios altos alrededor (atrás de las tiendas, atrás de los locales de enfrente y en las orillas)
+	local COLORES = { rgb(205, 190, 175), rgb(170, 185, 205), rgb(220, 205, 190), rgb(150, 160, 180), rgb(190, 170, 200), rgb(230, 220, 205), rgb(140, 150, 165) }
+	local function fila(z, x0, x1, fondoMin, fondoMax, altoMin, altoMax)
+		local x = x0
+		while x < x1 do
+			local ancho = rnd:NextInteger(18, 30)
+			torre(f, Vector3.new(x + ancho / 2, 0, z + rnd:NextNumber(-3, 3)), ancho - 1, rnd:NextInteger(fondoMin, fondoMax), rnd:NextInteger(altoMin, altoMax), COLORES[rnd:NextInteger(1, #COLORES)], rnd)
+			x += ancho
+		end
+	end
+	local zAtras = Ciudad.origen(1).Z - 78
+	fila(zAtras, xIni - 120, xFin + 120, 18, 26, 30, 70)          -- atrás de las tiendas (deja lugar a la sala de juego)
+	fila(zCalle + 46, xIni - 120, xFin + 120, 18, 26, 35, 85)      -- atrás de los locales de enfrente
+	for _, x in ipairs({ xIni - 108, xFin + 108 }) do              -- orillas
+		local z = zAtras + 14
+		while z < zCalle + 40 do
+			local fondo = rnd:NextInteger(18, 28)
+			torre(f, Vector3.new(x, 0, z + fondo / 2), rnd:NextInteger(20, 28), fondo - 1, rnd:NextInteger(30, 75), COLORES[rnd:NextInteger(1, #COLORES)], rnd)
+			z += fondo
+		end
+	end
+end
+
 return Ciudad

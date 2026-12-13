@@ -303,7 +303,15 @@ local function unicasDe(p)
 	end
 	return u
 end
+local manejarProgreso
+-- Envuelto: si algo falla, el jugador recibe un aviso con el error y la ventana no se traba
 fProgreso.OnServerInvoke = function(j, accion, a)
+	local ok, r = pcall(manejarProgreso, j, accion, a)
+	if ok then return r end
+	warn("[Progreso] " .. tostring(accion) .. ": " .. tostring(r))
+	return { ok = false, error = "Algo falló en el servidor (" .. tostring(accion) .. "): " .. tostring(r) }
+end
+manejarProgreso = function(j, accion, a)
 	local p = Perfiles.cargados[j]
 	local t = Tienda.de(j)
 	if not p or not t then return nil end
@@ -335,6 +343,8 @@ fProgreso.OnServerInvoke = function(j, accion, a)
 		p.coleccion0 = a
 		p.sobresRegalo[a] = (p.sobresRegalo[a] or 0) + 2
 		local t = Tienda.de(j); if t then t:emitir() end
+	elseif accion == "resenas" then
+		return { ok = true, resenas = Progreso.vistaResenas(p) }
 	elseif accion == "comprarLocal" then
 		local ok, err = t:comprarLocal(tostring(a))
 		if not ok then res.ok = false; res.error = err end

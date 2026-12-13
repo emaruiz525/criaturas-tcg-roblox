@@ -296,6 +296,35 @@ function P.resena(p, tipo)
 	table.insert(p.resenas, { tipo })
 	while #p.resenas > 40 do table.remove(p.resenas, 1) end
 end
+-- Qué hacer para mejorar cada reseña mala (y qué celebrar de las buenas)
+P.CONSEJOS = {
+	caro = "Baja tus precios en 🏪 Tienda → Precios: si cobras mucho más que el mercado, se van sin comprar",
+	sinStock = "Surte más: pide cajas en 🏪 Tienda → Pedido, llena todos los estantes o contrata a Toño",
+	espera = "Cobra más rápido o contrata a Lupita (cajera); la banca para la fila y la promotora también ayudan",
+	barato = "Tus precios encantan: sigue cerca del precio del mercado",
+	rapido = "Cobras rápido: sigue así",
+	coleccion = "Tu vitrina luce: pon tus mejores gradeadas",
+	bien = "Buena tienda: decoración y estantes llenos suben la calificación",
+}
+local NOMBRES_RESENA = { "Mía", "Leo", "Valeria", "Toñito", "Sofía R.", "Iker", "Renata", "Emi", "Dani", "Fer", "Luz", "Santi", "Paola", "Beto G.", "Ximena", "Joaquín", "Camila", "Mateo", "Regina", "Abril" }
+-- Lista para la ventana de reseñas: conteo por tipo (de las últimas 40) y las más recientes con nombre
+function P.vistaResenas(p)
+	local conteo = {}
+	for _, r in ipairs(p.resenas) do conteo[r[1]] = (conteo[r[1]] or 0) + 1 end
+	local lista = {}
+	for tipo, n in pairs(conteo) do
+		local d = P.RESENAS[tipo]
+		if d then table.insert(lista, { tipo = tipo, n = n, estrellas = d[1], txt = d[2], consejo = P.CONSEJOS[tipo] }) end
+	end
+	table.sort(lista, function(a, b) if (a.estrellas <= 2) ~= (b.estrellas <= 2) then return a.estrellas <= 2 end return a.n > b.n end)
+	local recientes = {}
+	for i = #p.resenas, math.max(1, #p.resenas - 11), -1 do
+		local r = p.resenas[i]; local d = P.RESENAS[r[1]]
+		if d then table.insert(recientes, { nombre = NOMBRES_RESENA[(i * 7) % #NOMBRES_RESENA + 1], estrellas = d[1], txt = d[2] }) end
+	end
+	local cal, n = P.calificacion(p)
+	return { calificacion = cal, n = n, conteo = lista, recientes = recientes }
+end
 function P.calificacion(p)
 	if #p.resenas == 0 then return nil, 0 end
 	local s = 0

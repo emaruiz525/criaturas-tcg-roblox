@@ -27,13 +27,19 @@ function Interfaz.iniciar(gui)
 
 	-- ===== Barra de íconos ilustrados (izquierda), con globito rojo de avisos =====
 	-- Pocos botones grandes (como My Trading Card Shop); lo demás va adentro, en ventanas con tarjetas
-	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.Size = UDim2.new(0, 96, 0, 560); barra.Position = UDim2.new(0, 6, 0, 78); barra.BackgroundTransparency = 1; barra.Parent = gui
-	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 4); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.Parent = barra
+	-- 3 a la izquierda (Tienda, Álbum, Construir) y 3 a la derecha (Sobres, Progreso, Ciudad), con aire entre ellos.
+	-- Empiezan abajo del menú de Roblox (arriba a la izquierda) y de las etiquetas de arriba a la derecha.
+	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.AnchorPoint = Vector2.new(0, 0.5); barra.Size = UDim2.new(0, 96, 0, 300); barra.Position = UDim2.new(0, 8, 0.5, 10); barra.BackgroundTransparency = 1; barra.Parent = gui
+	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 18); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.VerticalAlignment = Enum.VerticalAlignment.Center; lay.Parent = barra
+	local barraDer = Instance.new("Frame"); barraDer.Name = "BarraIconosDer"; barraDer.AnchorPoint = Vector2.new(1, 0.5); barraDer.Size = UDim2.new(0, 96, 0, 300); barraDer.Position = UDim2.new(1, -8, 0.5, -20); barraDer.BackgroundTransparency = 1; barraDer.Parent = gui
+	local layD = Instance.new("UIListLayout"); layD.Padding = UDim.new(0, 18); layD.SortOrder = Enum.SortOrder.LayoutOrder; layD.VerticalAlignment = Enum.VerticalAlignment.Center; layD.Parent = barraDer
 	local orden = 0
 	-- icono: nombre de Iconos.luau · etiqueta · función. Devuelve una función para poner el número del globito.
-	function api.icono(icono, etiqueta, _color, fn)
+	-- lado: "der" para la barra de la derecha; chico = true para un botón pequeño (Pruebas)
+	function api.icono(icono, etiqueta, _color, fn, lado, chico)
 		orden += 1
-		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 96, 0, 70); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = barra
+		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, 96, 0, 70); b.BackgroundTransparency = 1; b.Text = ""; b.LayoutOrder = orden; b.Parent = lado == "der" and barraDer or barra
+		if chico then b.Size = UDim2.new(0, 96, 0, 54) end
 		local ic = E.icono(b, icono, UDim2.new(0, 52, 0, 52), 2); ic.Position = UDim2.new(0.5, -26, 0, 0)
 		E.texto(b, { Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 0, 52), Text = string.upper(etiqueta), TextScaled = false, TextSize = 15, ZIndex = 3 }, "hud")
 		local glob = E.globito(ic, 5)
@@ -122,7 +128,7 @@ function Interfaz.iniciar(gui)
 	end
 
 	-- ===== Avisos (tarjetitas blancas abajo a la derecha, con barrita de tiempo) =====
-	local pila = Instance.new("Frame"); pila.AnchorPoint = Vector2.new(1, 1); pila.Size = UDim2.new(0, 330, 0, 300); pila.Position = UDim2.new(1, -12, 1, -12); pila.BackgroundTransparency = 1; pila.Parent = gui
+	local pila = Instance.new("Frame"); pila.AnchorPoint = Vector2.new(1, 1); pila.Size = UDim2.new(0, 330, 0, 300); pila.Position = UDim2.new(1, -112, 1, -12); pila.BackgroundTransparency = 1; pila.Parent = gui
 	local lp = Instance.new("UIListLayout"); lp.Padding = UDim.new(0, 6); lp.VerticalAlignment = Enum.VerticalAlignment.Bottom; lp.SortOrder = Enum.SortOrder.LayoutOrder; lp.Parent = pila
 	local n = 0
 	function api.aviso(msg, tipo)

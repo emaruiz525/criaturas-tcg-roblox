@@ -76,7 +76,8 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 				b.Activated:Connect(function()
 					if ocupado then return end
 					ocupado = true
-					local r = Remotos.Progreso:InvokeServer("exclusivo")
+					local _, r = pcall(function() return Remotos.Progreso:InvokeServer("exclusivo") end)
+					if type(r) ~= "table" then r = nil end
 					ocupado = false
 					if r then exclusivo = r.exclusivo; if r.ok == false and r.error then aviso("⚠️ " .. r.error) end; if r.perfil then pintarPerfil(r.perfil) end end
 					pintarPedidos(estadoActual, true)
@@ -109,7 +110,8 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 				comprar.Activated:Connect(function()
 					if ocupado or sinLugar then return end
 					ocupado = true
-					local r = Remotos.PedirCaja:InvokeServer(ti.id, cant)
+					local _, r = pcall(function() return Remotos.PedirCaja:InvokeServer(ti.id, cant) end)
+					if type(r) ~= "table" then r = nil end
 					ocupado = false
 					if r and not r.ok and r.error then aviso("⚠️ " .. r.error) else cantidades[ti.id] = 1 end
 				end)
@@ -120,7 +122,7 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 				local menos = E.boton(f, "-", C.morado, UDim2.new(0, 46, 0, 48), UDim2.new(1, -220, 0.5, -25), 23)
 				E.texto(f, { Size = UDim2.new(0, 90, 0, 30), Position = UDim2.new(1, -170, 0.5, -15), Text = "$" .. fmt(ti.precio), TextColor3 = C.verdeSombra, ZIndex = 23 }, "titulo")
 				local mas = E.boton(f, "+", C.morado, UDim2.new(0, 46, 0, 48), UDim2.new(1, -74, 0.5, -25), 23)
-				local function precio(d) if ocupado then return end ocupado = true; Remotos.Precio:InvokeServer(ti.id, d); ocupado = false end
+				local function precio(d) if ocupado then return end ocupado = true; pcall(function() Remotos.Precio:InvokeServer(ti.id, d) end); ocupado = false end
 				menos.Activated:Connect(function() precio(-0.5) end)
 				mas.Activated:Connect(function() precio(0.5) end)
 			end

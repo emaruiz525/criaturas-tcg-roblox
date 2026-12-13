@@ -137,7 +137,9 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local lote = 1
 	while ocupados[lote] do lote += 1 end
 	ocupados[lote] = true
-	local o = Vector3.new(((lote - 1) % 6) * SEPARACION - 2.5 * SEPARACION, 0, -90 - math.floor((lote - 1) / 6) * 130) -- 6 tiendas por calle (servidor de 6)
+	local o = Ciudad.origen(lote) -- 6 tiendas por calle (servidor de 6)
+	Ciudad.mundo()
+	Ciudad.quitarVacio(lote)
 	local m = Instance.new("Model"); m.Name = "Tienda_" .. jugador.Name
 	m:SetAttribute("Dueno", jugador.UserId) -- el cliente solo muestra los botones de su propia tienda (y los de visita en las ajenas)
 
@@ -254,8 +256,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local pEsc = Instance.new("ProximityPrompt"); pEsc.Style = Enum.ProximityPromptStyle.Custom; pEsc.ActionText = "Abrir frente a la multitud"; pEsc.ObjectText = "Escenario"
 	pEsc.HoldDuration = 0; pEsc.MaxActivationDistance = 9; pEsc.RequiresLineOfSight = false; pEsc.Parent = mesaE
 
-	-- Ciudad alrededor: calle, banquetas, locales vecinos, árboles, faroles, autos (módulo Ciudad)
-	Ciudad.construir(m, o, lote)
+	-- La calle, los vecinos y los edificios ya están en el mundo (Ciudad.mundo); aquí solo lo de la tienda
 	if temporadaHoy() == "navidad" then Ciudad.navidad(m, o) end
 
 	local spawnJugador = o + Vector3.new(4, 3, 2)
@@ -334,6 +335,9 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	local cal = parte({ Name = "LetreroCalificacion", Size = Vector3.new(4.4, 4.4, 0.3), CFrame = CFrame.lookAt(pCal, pCal + Vector3.new(0, 0, 1)) * CFrame.Angles(math.rad(-10), 0, 0), Color = Color3.new(1, 1, 1) }, m)
 	parte({ Name = "PataLetrero", Size = Vector3.new(0.3, 1.4, 0.3), Position = o + Vector3.new(9, 1.3, 22.2), Color = Color3.fromRGB(46, 30, 96) }, m)
 	t.textoCalificacion = cartel(cal, "")
+	local pCal2 = Instance.new("ProximityPrompt"); pCal2.Style = Enum.ProximityPromptStyle.Custom; pCal2.ActionText = "Leer reseñas"; pCal2.ObjectText = "Calificación"
+	pCal2.HoldDuration = 0; pCal2.MaxActivationDistance = 9; pCal2.RequiresLineOfSight = false; pCal2.Parent = cal
+	pCal2.Triggered:Connect(function(quien) if quien == jugador and t.abrirMenu then t.abrirMenu("resenas") end end)
 	t.textoCalificacion.TextColor3 = Color3.fromRGB(32, 25, 66)
 	t:pintarEstantes()
 	t:pintarCajas()
@@ -1577,6 +1581,7 @@ function Tienda:destruir()
 	self.abierta = false
 	if self.modelo then self.modelo:Destroy() end
 	ocupados[self.lote] = nil
+	if self.lote <= Ciudad.LOTES then Ciudad.ponerVacio(self.lote) end -- vuelve el «local disponible»
 	tiendas[self.jugador] = nil
 end
 

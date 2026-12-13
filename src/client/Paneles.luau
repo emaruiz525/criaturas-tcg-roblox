@@ -15,8 +15,10 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 	local function pedir(accion, a)
 		if ocupado then return nil end
 		ocupado = true
-		local r = Remotos.Progreso:InvokeServer(accion, a)
+		-- si el servidor falla, no se queda «ocupado» para siempre (antes las ventanas dejaban de abrir)
+		local bien, r = pcall(function() return Remotos.Progreso:InvokeServer(accion, a) end)
 		ocupado = false
+		if not bien then ui.aviso("⚠️ Algo falló, intenta otra vez", "error"); warn("[Progreso] " .. tostring(r)); return nil end
 		if r and r.perfil then pintarPerfil(r.perfil) end
 		if r and r.ok == false and r.error then ui.aviso("⚠️ " .. r.error, "error") end
 		if r and r.msg then ui.aviso(r.msg, "bien") end
@@ -172,6 +174,43 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		if vCon.visible() then vCon.cerrar() return end
 		local r = pedir("ver"); if not r then return end
 		pintarConstruir(r); vCon.abrir()
+	end
+
+	-- ===== Reseñas: qué dicen los clientes y qué mejorar =====
+	local vRes = E.ventana(gui, "Calificación de la tienda", "logros", 600, 470, C.oro)
+	local lRes = lista(vRes)
+	local function estrellas(n) return string.rep("★", n) .. string.rep("☆", 5 - n) end
+	local function pintarResenas(v)
+		vaciar(lRes)
+		local orden = 0
+		local function o() orden += 1; return orden end
+		local cab = E.fila(lRes, 70, 22); cab.LayoutOrder = o()
+		E.texto(cab, { Size = UDim2.new(0, 110, 0, 50), Position = UDim2.new(0, 14, 0.5, -25), Text = v.calificacion and string.format("%.1f", v.calificacion) or "—", ZIndex = 23 }, "titulo")
+		E.texto(cab, { Size = UDim2.new(1, -150, 0, 26), Position = UDim2.new(0, 130, 0, 8), Text = v.calificacion and estrellas(math.floor(v.calificacion + 0.5)) or "Aún sin reseñas", TextColor3 = C.oro, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+		E.texto(cab, { Size = UDim2.new(1, -150, 0, 20), Position = UDim2.new(0, 130, 0, 38), Text = string.format("Promedio de las últimas %d reseñas", v.n or 0), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+		if #(v.conteo or {}) > 0 then
+			E.texto(lRes, { Size = UDim2.new(1, 0, 0, 24), Text = "📊 Qué dicen y qué hacer", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "titulo")
+			for _, c in ipairs(v.conteo) do
+				local malo = c.estrellas <= 2
+				local f = E.fila(lRes, 66, 22, malo and Color3.fromRGB(253, 232, 236) or C.filaVerde); f.LayoutOrder = o()
+				E.texto(f, { Size = UDim2.new(1, -90, 0, 24), Position = UDim2.new(0, 14, 0, 6), Text = string.format("%s  «%s»", estrellas(c.estrellas), c.txt), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+				E.texto(f, { Size = UDim2.new(1, -90, 0, 30), Position = UDim2.new(0, 14, 0, 32), Text = (malo and "💡 " or "👍 ") .. (c.consejo or ""), TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
+				E.texto(f, { Size = UDim2.new(0, 70, 0, 30), Position = UDim2.new(1, -80, 0.5, -15), Text = "×" .. c.n, TextColor3 = malo and C.rojoSombra or C.verdeSombra, ZIndex = 23 }, "titulo")
+			end
+		end
+		if #(v.recientes or {}) > 0 then
+			E.texto(lRes, { Size = UDim2.new(1, 0, 0, 24), Text = "🗨️ Reseñas recientes", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = o(), ZIndex = 23 }, "titulo")
+			for _, r in ipairs(v.recientes) do
+				local f = E.fila(lRes, 44, 22); f.LayoutOrder = o()
+				E.texto(f, { Size = UDim2.new(0, 110, 0, 22), Position = UDim2.new(0, 12, 0.5, -11), Text = estrellas(r.estrellas), TextColor3 = C.oro, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+				E.texto(f, { Size = UDim2.new(1, -140, 0, 22), Position = UDim2.new(0, 128, 0.5, -11), Text = r.nombre .. ": «" .. r.txt .. "»", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			end
+		end
+	end
+	function api.resenas()
+		if vRes.visible() then vRes.cerrar() return end
+		local r = pedir("resenas"); if not r or not r.resenas then return end
+		pintarResenas(r.resenas); vRes.abrir()
 	end
 
 	-- ===== Recompensas diarias (7 días, como My Trading Card Shop) =====

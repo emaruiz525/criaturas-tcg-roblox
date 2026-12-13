@@ -415,7 +415,8 @@ local ocupado = false
 local function abrir(sobreId, escenario)
 	if ocupado or abriendo then return end
 	ocupado = true
-	local res = Remotos.ComprarYAbrir:InvokeServer(sobreId, escenario == true)
+	local _, res = pcall(function() return Remotos.ComprarYAbrir:InvokeServer(sobreId, escenario == true) end)
+	if type(res) ~= "table" then res = nil end
 	ocupado = false
 	if not res or not res.ok then mostrarAviso(res and res.error or "Algo falló, intenta de nuevo"); return end
 	pintarPerfil(res.perfil)
@@ -426,7 +427,8 @@ end
 local function abrirRegalo(sobreId)
 	if ocupado or abriendo then return end
 	ocupado = true
-	local r = Remotos.Progreso:InvokeServer("regalo", sobreId)
+	local _, r = pcall(function() return Remotos.Progreso:InvokeServer("regalo", sobreId) end)
+	if type(r) ~= "table" then r = nil end
 	ocupado = false
 	if not r or r.ok == false then mostrarAviso(r and r.error or "Algo falló"); return end
 	pintarPerfil(r.perfil)
@@ -563,6 +565,7 @@ if p then
 		{ "misiones", "Misiones", "3 al día · se renuevan a las 6 PM", paneles.misiones },
 		{ "logros", "Logros", "Medallas de bronce, plata y oro", paneles.logros },
 		{ "regalo", "Recompensa diaria", "Entra todos los días y sube tu racha", paneles.racha },
+		{ "logros", "Reseñas", "Tu calificación y qué mejorar", paneles.resenas },
 	})
 	local abrirCiudad, globTarjetaCiudad = ui.centro("Ciudad", "calle", E.C.morado, {
 		{ "calle", "La calle", "Visita a otros jugadores, intercambia y arma tu mazo", calle.calle },
@@ -571,11 +574,11 @@ if p then
 	})
 	hud.abrirPersonal = paneles.personal
 	ui.icono("tienda", "Tienda", nil, hud.abrirPedidos)
-	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end)
 	ui.icono("album", "Álbum", nil, function() abrirAlbumFn("album") end)
-	local globProg = ui.icono("misiones", "Progreso", nil, abrirProgreso)
-	local globCiudad = ui.icono("calle", "Ciudad", nil, abrirCiudad)
 	ui.icono("construir", "Construir", nil, paneles.construir)
+	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end, "der")
+	local globProg = ui.icono("misiones", "Progreso", nil, abrirProgreso, "der")
+	local globCiudad = ui.icono("calle", "Ciudad", nil, abrirCiudad, "der")
 	local nMis, nLog, nRacha = 0, 0, 0
 	local function sumaProg() globProg(nMis + nLog + nRacha); globTarjetaProg(1, nMis); globTarjetaProg(2, nLog); globTarjetaProg(3, nRacha) end
 	globMisiones = function(n) nMis = n; sumaProg() end
@@ -591,7 +594,7 @@ if p then
 	bMus.Activated:Connect(function() Musica.silenciar(not Musica.callada()); bMus.Text = Musica.callada() and "🔇" or "🔊" end)
 	Remotos.AbrirMenu.OnClientEvent:Connect(function(cual)
 		if abriendo then return end
-		if cual == "racha" then paneles.racha() elseif cual == "cardshow" then cs.abrir() else abrirAlbumFn(cual) end
+		if cual == "racha" then paneles.racha() elseif cual == "cardshow" then cs.abrir() elseif cual == "resenas" then paneles.resenas() else abrirAlbumFn(cual) end
 	end)
 	Remotos.SubioNivel.OnClientEvent:Connect(paneles.subioNivel)
 	pintarPerfil(p)
@@ -613,7 +616,7 @@ if p then
 			{ "sobres", "God Pack", "El siguiente sobre que abras sale God Pack", prueba("god") },
 			{ "gradeo", "Gradeo ya", "Lo que está en gradeo regresa en su paquete", prueba("gradeo") },
 		})
-		ui.icono("prueba", "Pruebas", nil, abrirPruebas)
+		ui.icono("prueba", "Pruebas", nil, abrirPruebas, "der", true)
 	end
 else
 	mostrarAviso("No se pudo cargar tu partida")
