@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan · Ciudad grande sin que nadie se caiga · Criaturas TCG</title>
+<style>
+:root{--fondo:#16112e;--card:#221a45;--card2:#2c2259;--txt:#f1edff;--sub:#b9b0e0;--or:#ffd23d;--ok:#3ddc84;--mal:#ff5d6c;--az:#5cc8ff;--mo:#a98bff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fondo);color:var(--txt);line-height:1.5}
+header{padding:28px 20px 10px;max-width:1100px;margin:auto}h1{margin:0 0 6px;font-size:28px}h1 span{color:var(--or)}
+.sub{color:var(--sub)}main{max-width:1100px;margin:auto;padding:0 20px 60px}
+nav{position:sticky;top:0;background:#16112ef2;backdrop-filter:blur(6px);z-index:5;padding:10px 20px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;border-bottom:1px solid #3a2f73}
+nav a{color:var(--txt);text-decoration:none;background:var(--card2);padding:6px 12px;border-radius:99px;font-size:14px}nav a:hover{background:var(--mo);color:#16112e}
+section{margin-top:34px}h2{font-size:22px;margin:0 0 12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border-radius:16px;padding:16px;border:1px solid #3a2f73}
+.card h3{margin:0 0 6px;font-size:17px}.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;font-weight:700;margin-bottom:6px}
+.t-ok{background:#3ddc8433;color:var(--ok)}.t-mal{background:#ff5d6c33;color:var(--mal)}.t-or{background:#ffd23d33;color:var(--or)}.t-az{background:#5cc8ff33;color:var(--az)}
+/* diagrama */
+.flujo{display:flex;flex-direction:column;gap:10px}
+.fila{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.paso{flex:1;min-width:170px;background:var(--card2);border-radius:14px;padding:12px;position:relative;font-size:14px}
+.paso b{display:block;font-size:15px;margin-bottom:2px}.paso .t{font-size:12px;color:var(--sub)}
+.flecha{align-self:center;font-size:22px;color:var(--sub)}
+.paso.mal{border:2px solid var(--mal)}.paso.ok{border:2px solid var(--ok)}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{background:var(--card2);color:var(--txt);border:0;border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700}
+.tabs button.on{background:var(--or);color:#16112e}
+/* barras */
+.barra{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}.barra .n{width:190px;flex:none}
+.barra .b{height:22px;border-radius:6px;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:700;color:#16112e;transition:width .8s}
+/* tabla */
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid #3a2f73;text-align:left;vertical-align:top}th{color:var(--or);font-size:13px}
+/* gantt */
+.gantt{overflow-x:auto}.g{display:grid;grid-template-columns:230px repeat(6,1fr);min-width:720px;font-size:13px}
+.g div{padding:7px 6px;border-bottom:1px solid #3a2f73}.g .h{color:var(--sub);font-weight:700;text-align:center}
+.g .bar{border-radius:7px;margin:3px 0;color:#16112e;font-weight:700;font-size:12px;display:flex;align-items:center;padding:0 8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #3a2f73;cursor:pointer}.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok)}
+.fuentes a{color:var(--az)}.fuentes li{margin:4px 0;font-size:14px}
+.nota{border-left:4px solid var(--or);background:var(--card);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0}
+</style>
+</head>
+<body>
+<nav><a href="#resumen">📌 Resumen</a><a href="#porque">🔍 Por qué se rompía</a><a href="#piezas">🧱 Piezas</a><a href="#plan">🛠️ Plan</a><a href="#gantt">📅 Gantt</a><a href="#pruebas">🧪 Pruebas</a><a href="#fuentes">📚 Fuentes</a></nav>
+<header>
+<h1>Ciudad grande <span>sin que nadie se caiga</span></h1>
+<div class="sub">Criaturas TCG (Roblox) · plan armado con la investigación de los tres agentes (DevForum, documentación de Roblox y foros, fuentes de 2025 y 2026) · 13 dic 2026</div>
+</header>
+<main>
+
+<section id="resumen">
+<h2>📌 Resumen en 30 segundos</h2>
+<div class="grid">
+<div class="card"><span class="tag t-mal">El problema</span><h3>La tienda llegaba tarde al celular</h3>La ciudad grande (unas 3,500 piezas) llenaba la «fila» de piezas que viajan al celular. El servidor te llevaba a la tienda antes de que llegara su piso: caías, el piso aparecía encima de ti y el juego te expulsaba dando vueltas. Con los empleados pasaba algo parecido.</div>
+<div class="card"><span class="tag t-ok">Sí se puede</span><h3>Así lo hacen los juegos grandes</h3>Los juegos grandes de Roblox hacen tres cosas: arman el mapa antes de que entren los jugadores, te llevan a tu lugar hasta que tu celular ya lo ve, y usan pocas piezas que se repiten. Nosotros hacíamos lo contrario.</div>
+<div class="card"><span class="tag t-or">El plan</span><h3>3 fases, la primera solo con código</h3><b>Fase 1</b>: el orden correcto al entrar y que nadie se pueda voltear. <b>Fase 2</b>: una ciudad ligera, de unas 3,500 a unas 900 piezas. <b>Fase 3</b> (después del lanzamiento): ciudad hecha en Studio con mallas y SLIM, como el competidor.</div>
+</div>
+</section>
+
+<section id="porque">
+<h2>🔍 Por qué se rompía y qué cambia</h2>
+<div class="tabs"><button class="on" onclick="verFlujo('antes',this)">❌ Antes (versiones 38-40)</button><button onclick="verFlujo('despues',this)">✅ Después (plan)</button></div>
+<div id="antes" class="flujo">
+<div class="fila">
+<div class="paso"><b>1. Arranca el servidor</b><span class="t">Empieza a armar 3,500 piezas de ciudad</span></div><div class="flecha">➜</div>
+<div class="paso"><b>2. Entras al juego</b><span class="t">Tu celular recibe miles de piezas en fila</span></div><div class="flecha">➜</div>
+<div class="paso"><b>3. Se arma tu tienda</b><span class="t">Sus piezas se forman al final de la fila</span></div>
+</div>
+<div class="fila">
+<div class="paso mal"><b>4. A los 0.2 s te mueven</b><span class="t">El piso de tu tienda todavía no te llega</span></div><div class="flecha">➜</div>
+<div class="paso mal"><b>5. Caes o quedas encimado</b><span class="t">Llega el piso y te expulsa: vueltas y acostado</span></div><div class="flecha">➜</div>
+<div class="paso mal"><b>6. Nadie puede caminar</b><span class="t">Empleados igual: estados de caída activados</span></div>
+</div>
+</div>
+<div id="despues" class="flujo" style="display:none">
+<div class="fila">
+<div class="paso ok"><b>1. Arranca el servidor</b><span class="t">Arma la ciudad ligera y los pisos de los 6 lotes ANTES de que entre nadie</span></div><div class="flecha">➜</div>
+<div class="paso ok"><b>2. Entras al juego</b><span class="t">Ciudad y pisos llegan en la carga inicial (pantalla de carga)</span></div><div class="flecha">➜</div>
+<div class="paso ok"><b>3. Se personaliza tu tienda</b><span class="t">Estantes, letreros, tu nombre (pocas piezas)</span></div>
+</div>
+<div class="fila">
+<div class="paso ok"><b>4. Tu celular avisa «ya veo mi piso»</b><span class="t">Solo entonces el servidor te lleva</span></div><div class="flecha">➜</div>
+<div class="paso ok"><b>5. Apareces a la altura exacta</b><span class="t">Calculada con la estatura de tu personaje, sin velocidad</span></div><div class="flecha">➜</div>
+<div class="paso ok"><b>6. No te puedes voltear</b><span class="t">Caída y ragdoll apagados en servidor y celular</span></div>
+</div>
+</div>
+</section>
+
+<section id="piezas">
+<h2>🧱 Cuántas piezas tiene la ciudad</h2>
+<p class="sub">Unas 2,000 de las 3,500 piezas son franjas de ventanas de las torres, en Neon y Glass semitransparentes, que son lo más pesado para el celular. Las cifras de la ciudad ligera son una meta; se miden en el simulador antes de publicar.</p>
+<div id="barras"></div>
+<div class="nota"><b>Regla de Roblox (documentación, dic 2026):</b> en el dispositivo de referencia, quedarse por debajo de 1,000 «draw calls» (dibujos por cuadro). Cada pieza transparente, cada letrero con texto y cada sombra suma. Por eso no basta con «menos piezas»: también hay que quitar la transparencia, las sombras de lo pequeño y los letreros lejanos.</div>
+</section>
+
+<section id="plan">
+<h2>🛠️ El plan, cambio por cambio</h2>
+<table>
+<tr><th>Fase</th><th>Cambio</th><th>Por qué (fuente)</th><th>Quién</th></tr>
+<tr><td><span class="tag t-or">1</span></td><td><b>Fijar la carga del mapa por zonas como apagada</b> («streaming»), de forma explícita en el proyecto. Con 6 jugadores y una ciudad ligera, todo llega en la carga inicial.</td><td>Rojo no la fija y la documentación de Rojo recomienda fijarla siempre. Con unas 1,200 piezas por servidor, la comunidad recomienda no usar streaming.</td><td>Claude</td></tr>
+<tr><td><span class="tag t-or">1</span></td><td><b>Armar la ciudad y los pisos de los 6 lotes al iniciar</b>, antes de aceptar jugadores. La tienda del jugador solo agrega sus cosas encima.</td><td>Las piezas creadas después de entrar llegan en la fila normal, sin garantía de orden (documentación de streaming, 2026).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-or">1</span></td><td><b>Llevarte a la tienda solo cuando tu celular confirme que ve el piso</b> (con espera máxima de 15 s).</td><td>Patrón recomendado; además, mover al personaje desde el servidor mientras el celular lo simula puede fallar (DevForum, jul 2026).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-or">1</span></td><td><b>Altura exacta al aparecer</b>: piso + estatura de la cadera + mitad del cuerpo (≈4 en vez de 3), y velocidad en cero.</td><td>Con altura fija, las piernas pueden quedar metidas en el piso y el juego te expulsa (DevForum, ene 2026).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-or">1</span></td><td><b>Apagar «caerse» y «ragdoll»</b> en el personaje (en el celular) y en empleados y clientes (en el servidor). Nunca congelar al personaje.</td><td>Esos estados no viajan del servidor al celular, así que se apagan en los dos lados (DevForum, mar 2025). Congelar y soltar provoca tirones (DevForum, oct 2025).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-az">2</span></td><td><b>Torres de una sola pieza</b> con 2 o 3 franjas de ventana opacas (sin Neon ni Glass transparente). Las torres del fondo, todavía más simples.</td><td>Transparencia solo 0 o 1; los objetos semitransparentes son caros de dibujar (documentación de rendimiento, dic 2026).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-az">2</span></td><td><b>Decoración liviana</b>: sin sombras, sin colisión, sin «toques» ni «búsquedas» en árboles, faroles, autos y torres lejanas.</td><td>La geometría de colisión ocupa memoria aunque no se use; las sombras de piezas pequeñas cuestan sin aportar (documentación, dic 2026).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-az">2</span></td><td><b>Letreros con distancia máxima</b> (100-150 pasos) y los fijos más simples.</td><td>Cada letrero de texto carga el sistema de interfaz; si no tiene distancia máxima se dibuja siempre (staff de Roblox, 2023).</td><td>Claude</td></tr>
+<tr><td><span class="tag t-az">2</span></td><td><b>Probar en tu celular con la consola</b> (escribir <code>/console</code> en el chat → Memoria) antes y después.</td><td>Medir con el celular real; el emulador de Studio no mide bien la memoria (documentación, dic 2026).</td><td>Emmanuel</td></tr>
+<tr><td><span class="tag t-mal">3</span></td><td><b>Ciudad hecha en Studio</b> con mallas reutilizadas (cada edificio subido una vez y copiado) y <b>SLIM</b> (Roblox simplifica lo lejano por su cuenta).</td><td>SLIM (dic 2025) bajó los dibujos de 2,402 a 1,454 y los triángulos de 20 M a 3.35 M en su ejemplo, pero exige streaming, Team Create y modelos guardados en el lugar, no generados por código.</td><td>Emmanuel + Claude</td></tr>
+</table>
+<div class="nota"><b>Por qué la fase 3 va después del lanzamiento:</b> pide modelar en Studio, subir mallas, aprobar sus IDs y cambiar a streaming. Es la forma «profesional» y la que probablemente usa el competidor. Las fases 1 y 2 ya resuelven que nadie se caiga y que la ciudad se vea completa, sin atrasar el lanzamiento.</div>
+</section>
+
+<section id="gantt">
+<h2>📅 Gantt</h2>
+<div class="gantt"><div class="g" id="g"></div></div>
+</section>
+
+<section id="pruebas">
+<h2>🧪 Lista de pruebas (Fases 1 y 2)</h2>
+<p class="sub">Se guarda en este navegador al marcar.</p>
+<div id="lista"></div>
+</section>
+
+<section id="fuentes" class="fuentes">
+<h2>📚 Fuentes principales</h2>
+<ul>
+<li><a href="https://create.roblox.com/docs/workspace/streaming">Instance streaming</a>: documentación de Roblox, actualizada el 11-dic-2026</li>
+<li><a href="https://create.roblox.com/docs/workspace/streaming/techniques">Streaming techniques</a>: documentación de Roblox, 2026</li>
+<li><a href="https://create.roblox.com/docs/projects/rojo/fully-managed">Fully managed Rojo</a>: documentación de Roblox, 2026</li>
+<li><a href="https://create.roblox.com/docs/performance-optimization/design">Design for performance</a> y <a href="https://create.roblox.com/docs/performance-optimization/improve">Improve performance</a>: documentación de Roblox, 11-dic-2026</li>
+<li><a href="https://create.roblox.com/docs/workspace/streaming/slim">SLIM</a> y <a href="https://about.roblox.com/newsroom/2025/12/introducing-roblox-slim-scalable-lightweight-interactive-models">anuncio de SLIM</a>, dic 2025</li>
+<li><a href="https://devforum.roblox.com/t/npcs-spawn-ragdolled/4214766">NPCs spawn ragdolled</a>: DevForum, 4-ene-2026</li>
+<li><a href="https://devforum.roblox.com/t/players-fall-through-terrain-when-teleported-with-streaming-enabled/4762912">Players fall through terrain when teleported</a>: DevForum, 29-jul-2026</li>
+<li><a href="https://devforum.roblox.com/t/server-side-pivotto-on-player-character-causes-motor6d-joint-breakage-on-remote-clients/4740685">Server-side PivotTo on character</a>: DevForum, 16-jul-2026</li>
+<li><a href="https://devforum.roblox.com/t/npc-falls-over-after-unanchor/3540185">NPC falls over after unanchor</a>: DevForum, mar 2025</li>
+<li><a href="https://devforum.roblox.com/t/unanchoring-humanoid-root-part-causes-a-freezedelay-effect/4017574">Unanchoring HRP causes freeze</a>: DevForum, 20-oct-2025</li>
+<li><a href="https://devforum.roblox.com/t/issue-with-streamingenabled-in-tycoon-game/3884084">StreamingEnabled en tycoon</a>: DevForum, ago 2025</li>
+<li><a href="https://devforum.roblox.com/t/long-server-frame-times-on-initial-replication/4260687">Long server frame times on initial replication</a>: staff de Roblox, 21-ene-2026</li>
+</ul>
+</section>
+</main>
+<script>
+function verFlujo(id,b){document.getElementById('antes').style.display=id==='antes'?'flex':'none';document.getElementById('despues').style.display=id==='despues'?'flex':'none';document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+const B=[['Ciudad grande (versión 38)',3500,'var(--mal)'],['  de eso, ventanas de torres',2000,'#ff8f9a'],['Ciudad ligera (meta fase 2)',900,'var(--ok)'],['Calle de una tienda (versión 41)',500,'var(--az)']];
+const bx=document.getElementById('barras');B.forEach(([n,v,c])=>{const d=document.createElement('div');d.className='barra';d.innerHTML=`<span class="n">${n}</span><div class="b" style="width:0;background:${c}">≈${v.toLocaleString('es-MX')}</div>`;bx.appendChild(d);setTimeout(()=>d.querySelector('.b').style.width=(v/3500*70+6)+'%',150)});
+const G=[['Fase 1 · orden al entrar y anti-volteo',0,1,'var(--or)'],['Fase 2 · ciudad ligera',1,2,'var(--az)'],['Simulador + publicar + tus pruebas',1,3,'var(--mo)'],['Prender ciudad para todos',3,4,'var(--ok)'],['Lanzamiento 16+ (~18 dic)',5,6,'#ffffff'],['Fase 3 · ciudad en Studio + SLIM',5,6,'var(--mal)']];
+const dias=['13 dic','14 dic','15 dic','16 dic','17 dic','18 dic+'];const g=document.getElementById('g');
+g.innerHTML='<div class="h" style="text-align:left">Tarea</div>'+dias.map(d=>`<div class="h">${d}</div>`).join('');
+G.forEach(([n,a,b,c])=>{g.innerHTML+=`<div>${n}</div>`;for(let i=0;i<6;i++){g.innerHTML+=(i===a)?`<div style="grid-column:span ${b-a}"><div class="bar" style="background:${c};height:22px">${b-a} día${b-a>1?'s':''}</div></div>`:(i>a&&i<b)?'':'<div></div>'}});
+const L=['Entras a un servidor NUEVO y apareces de pie dentro de tu tienda, sin dar vueltas','Puedes caminar por toda la tienda y salir a la calle','Lupita, Toño y los clientes caminan de pie todo el día (abre la tienda un día completo)','Al salir del lote se ve la ciudad completa: 6 lotes, plaza, centro comercial y torres','Los lotes vacíos dicen «Local disponible»; si entra JL, su tienda aparece en uno','El juego se siente fluido en tu celular (no se traba al girar la cámara en la calle)','Consola (/console en el chat): la memoria no sube sin parar mientras juegas','Cambias de servidor 3 veces seguidas y siempre entras bien','Con JL: los dos aparecen de pie en sus tiendas y pueden visitarse'];
+const K='plan_ciudad_grande_pruebas';let P={};try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+const li=document.getElementById('lista');L.forEach((t,i)=>{const d=document.createElement('label');d.className='chk';d.innerHTML=`<input type="checkbox" ${P[i]?'checked':''}><span>${t}</span>`;d.querySelector('input').onchange=e=>{P[i]=e.target.checked;try{localStorage.setItem(K,JSON.stringify(P))}catch(_){}};li.appendChild(d)});
+</script>
+</body>
+</html>
