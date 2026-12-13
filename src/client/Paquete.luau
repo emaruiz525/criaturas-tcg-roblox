@@ -45,6 +45,34 @@ function Paquete.iniciar(gui, E, Musica, irAGradeo)
 		return m, et
 	end
 
+	-- 10/10: festejo especial (destello dorado, rayos que giran, confeti y letrero)
+	local function festejo10()
+		local f = Instance.new("Frame"); f.Size = UDim2.fromScale(1, 1); f.BackgroundColor3 = Color3.fromRGB(255, 220, 90); f.BackgroundTransparency = 0.2; f.ZIndex = 61; f.Parent = capa
+		temp(f)
+		TweenService:Create(f, TweenInfo.new(0.8), { BackgroundTransparency = 1 }):Play()
+		local rayos = Instance.new("Frame"); rayos.AnchorPoint = Vector2.new(0.5, 0.5); rayos.Size = UDim2.new(0, 900, 0, 900); rayos.Position = UDim2.new(0.5, 0, 0.5, -20); rayos.BackgroundTransparency = 1; rayos.ZIndex = 61; rayos.Parent = capa
+		temp(rayos)
+		for i = 1, 12 do
+			local r = Instance.new("Frame"); r.AnchorPoint = Vector2.new(0.5, 0.5); r.Size = UDim2.new(0, 46, 1, 0); r.Position = UDim2.fromScale(0.5, 0.5); r.Rotation = i * 15
+			r.BackgroundColor3 = Color3.fromRGB(255, 210, 61); r.BackgroundTransparency = 0.72; r.BorderSizePixel = 0; r.ZIndex = 61; r.Parent = rayos
+			local g = Instance.new("UIGradient"); g.Rotation = 90; g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }); g.Parent = r
+		end
+		task.spawn(function() while rayos.Parent do rayos.Rotation += 1.2; task.wait(0.03) end end)
+		local colores = { Color3.fromRGB(255, 210, 61), Color3.fromRGB(176, 108, 255), Color3.fromRGB(61, 220, 151), Color3.fromRGB(255, 107, 61), Color3.fromRGB(59, 155, 255) }
+		for i = 1, 70 do
+			local c = Instance.new("Frame"); c.Size = UDim2.new(0, math.random(8, 14), 0, math.random(12, 20)); c.Position = UDim2.new(math.random(), 0, 0, -30); c.Rotation = math.random(0, 360)
+			c.BackgroundColor3 = colores[math.random(1, #colores)]; c.BorderSizePixel = 0; c.ZIndex = 66; c.Parent = capa
+			temp(c)
+			TweenService:Create(c, TweenInfo.new(1.6 + math.random() * 1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(c.Position.X.Scale + (math.random() - 0.5) * 0.2, 0, 1.1, 0), Rotation = c.Rotation + math.random(-360, 360) }):Play()
+		end
+		local l = E.texto(capa, { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.new(0, 640, 0, 70), Position = UDim2.new(0.5, 0, 0, 60), Text = "🏆 ¡10/10 PERFECTA! 🏆", TextColor3 = Color3.fromRGB(255, 210, 61), ZIndex = 67 }, "hud")
+		temp(l)
+		local sc = Instance.new("UIScale"); sc.Scale = 0.2; sc.Parent = l
+		TweenService:Create(sc, TweenInfo.new(0.5, Enum.EasingStyle.Back), { Scale = 1.1 }):Play()
+		if Musica then Musica.efecto("god") end
+		task.delay(3.2, function() for _, o in ipairs({ f, rayos, l }) do if o.Parent then o:Destroy() end end end)
+	end
+
 	local function mostrar(items)
 		if not items or #items == 0 then return end
 		limpiar(); capa.Visible = true
@@ -84,9 +112,9 @@ function Paquete.iniciar(gui, E, Musica, irAGradeo)
 				et.Visible = true
 				local s3 = Instance.new("UIScale"); s3.Scale = 2; s3.Parent = et
 				TweenService:Create(s3, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-				if Musica then Musica.efecto("nota") end
+				if it.nota >= 10 then festejo10() elseif Musica then Musica.efecto("nota") end
 				pista.Text = string.format("%s · %d/10 · ahora vale $%s%s", info.nombre, it.nota, fmt(it.valor), it.nota >= 10 and "  🎉 ¡PERFECTA!" or "")
-				task.wait(it.nota >= 9 and 1.8 or 1.2)
+				task.wait(it.nota >= 10 and 3.4 or it.nota >= 9 and 1.8 or 1.2)
 				if i < #orden then m.Visible = false end
 			end
 			-- resumen

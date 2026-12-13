@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido:WaitForChild("Sobres"))
+local Reloj = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Reloj")) -- el día cambia a las 00:00 UTC (6 PM en CDMX)
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
 local Coleccion = require(script.Parent:WaitForChild("Coleccion"))
 local Personas = require(script.Parent:WaitForChild("Personas"))
@@ -37,7 +38,7 @@ local function colorHex(h)
 	return Color3.fromRGB(tonumber(string.sub(h, 1, 2), 16), tonumber(string.sub(h, 3, 4), 16), tonumber(string.sub(h, 5, 6), 16))
 end
 local function temporadaHoy()
-	local hoy = os.date("!*t")
+	local hoy = Reloj.hoy()
 	local t = Sobres.temporadaActiva(hoy.month, hoy.day)
 	return t and t.sobre or nil
 end

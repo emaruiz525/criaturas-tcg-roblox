@@ -124,15 +124,11 @@ function P.darXP(p, n, alSubir)
 	end
 end
 
--- ===== Días reales (hora de la Ciudad de México): misiones diarias y recompensas diarias =====
-local OFFSET_MX = -6 * 3600
-local function fecha(t) return string.format("%04d-%02d-%02d", t.year, t.month, t.day) end
-function P.hoyReal(segundos) return fecha(os.date("!*t", (segundos or os.time()) + OFFSET_MX)) end
--- Segundos que faltan para la medianoche (hora de la Ciudad de México): ahí cambian las misiones
-function P.faltaMedianoche()
-	local t = os.time() + OFFSET_MX
-	return 86400 - (t % 86400)
-end
+-- ===== Días reales (00:00 UTC = 6 PM en CDMX, ver Reloj): misiones diarias y recompensas diarias =====
+local Reloj = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Reloj"))
+function P.hoyReal(segundos) return Reloj.fecha(segundos) end
+-- Segundos que faltan para el cambio de día (00:00 UTC): ahí cambian las misiones
+function P.faltaMedianoche() return Reloj.faltaMedianoche() end
 -- Misiones nuevas cada día real (no cada día de la tienda). Regresa true si las cambió.
 function P.revisarMisiones(p)
 	local hoy = P.hoyReal()
@@ -191,12 +187,12 @@ function P.cobrarMision(p, i, alSubir, avisar)
 	return true, pr
 end
 
--- ===== Recompensas diarias (días reales, hora de la Ciudad de México) =====
+-- ===== Recompensas diarias (días reales, 00:00 UTC) =====
 function P.revisarRacha(p)
 	local ahora = os.time()
 	local hoy, ayer = P.hoyReal(ahora), P.hoyReal(ahora - 86400)
 	local r = p.racha
-	-- antes se contaba en hora UTC (6 horas adelante): una fecha «de mañana» se toma como hoy para no romper la racha
+	-- por si una fecha guardada quedó adelante (cambio de regla), se toma como hoy para no romper la racha
 	if r.ultimo and r.ultimo > hoy then r.ultimo = hoy end
 	if r.ultimo ~= hoy then
 		r.dias = (r.ultimo == ayer) and (r.dias + 1) or 1
@@ -255,7 +251,7 @@ end
 
 -- ===== Exclusivo del día =====
 local function temporadaHoy()
-	local hoy = os.date("!*t"); local t = Sobres.temporadaActiva(hoy.month, hoy.day); return t and t.sobre or nil
+	local hoy = Reloj.hoy(); local t = Sobres.temporadaActiva(hoy.month, hoy.day); return t and t.sobre or nil
 end
 function P.exclusivoHoy(p)
 	local ok = {}

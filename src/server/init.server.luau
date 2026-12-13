@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido.Sobres)
+local Reloj = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Reloj")) -- el día cambia a las 00:00 UTC (6 PM en CDMX)
 local Perfiles = require(script.Perfiles)
 local Tienda = require(script.Tienda)
 local Progreso = require(script.Progreso)
@@ -56,7 +57,7 @@ local function resumen(p, j)
 		local n = tonumber((string.gsub(clave, "%*", "")))
 		if n and n <= 206 and not vistas[n] then vistas[n] = true; unicas += 1 end
 	end
-	local hoy = os.date("!*t")
+	local hoy = Reloj.hoy()
 	local temp = Sobres.temporadaActiva(hoy.month, hoy.day)
 	local t = Tienda.de(j)
 	Progreso.asegurar(p)
@@ -102,7 +103,7 @@ local function prepararTienda(j, p)
 	t.alSubir = function(nivel, premio, desbloqueo) eNivel:FireClient(j, nivel, premio, desbloqueo) end
 	Progreso.asegurar(p)
 	Progreso.revisarMisiones(p) -- misiones del día real
-	-- si sigue conectado a la medianoche, le llegan las misiones nuevas
+	-- si sigue conectado al cambio de día (6 PM de México), le llegan las misiones nuevas
 	task.spawn(function()
 		while j.Parent do
 			task.wait(math.min(600, Progreso.faltaMedianoche() + 2))
@@ -276,7 +277,7 @@ fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
 	local def = Sobres.datos.sobres[sobreId]
 	if not def then return { ok = false, error = "Sobre inválido" } end
 	if def.temporada then
-		local hoy = os.date("!*t")
+		local hoy = Reloj.hoy()
 		local t = Sobres.temporadaActiva(hoy.month, hoy.day)
 		if not t or t.sobre ~= sobreId then return { ok = false, error = "Este sobre no está disponible hoy" } end
 	end

@@ -125,15 +125,28 @@ function Sobres.abrir(sobreId: string, rng: () -> number, sinGod: boolean?, forz
 	local res = {}
 	if forzarGod or (not sinGod and rng() < Sobres.PROB_GOD) then
 		-- God Pack: todas especiales (el navideño: 3 especiales del Set Origen + 2 navideñas de las raras para arriba)
+		-- como en la vida real: en un God Pack nunca se repite una carta (ni la misma criatura en brillante)
+		local vistas = {}
+		local function unica(sacar)
+			local k
+			for _ = 1, 60 do
+				k = sacar()
+				local base = string.gsub(k, "%*", "")
+				if not vistas[base] then vistas[base] = true; return k end
+			end
+			return k
+		end
 		if sobreId == "navidad" then
-			for _ = 1, 3 do table.insert(res, Sobres.sacarEspecial("origen", rng)) end
+			for _ = 1, 3 do table.insert(res, unica(function() return Sobres.sacarEspecial("origen", rng) end)) end
 			for _ = 1, 2 do
-				local k
-				repeat k = Sobres.sacarNavidad(rng) until Cartas[tonumber(k)].rareza ~= "navidad"
-				table.insert(res, k)
+				table.insert(res, unica(function()
+					local k
+					repeat k = Sobres.sacarNavidad(rng) until Cartas[tonumber(k)].rareza ~= "navidad"
+					return k
+				end))
 			end
 		else
-			for _ = 1, SobresD.cartasPorSobre do table.insert(res, Sobres.sacarEspecial(sobreId, rng)) end
+			for _ = 1, SobresD.cartasPorSobre do table.insert(res, unica(function() return Sobres.sacarEspecial(sobreId, rng) end)) end
 		end
 		return res, true
 	end
@@ -222,7 +235,7 @@ function Sobres.temporadaActiva(mes: number, dia: number)
 	return nil
 end
 
--- Días que le quedan a la temporada (web: diasRestantes). hoy = os.date("!*t")
+-- Días que le quedan a la temporada (web: diasRestantes). hoy = Reloj.hoy() (00:00 UTC)
 function Sobres.diasRestantes(t, hoy)
 	if not t then return 0 end
 	local ahora = os.time({ year = hoy.year, month = hoy.month, day = hoy.day, hour = 12 })

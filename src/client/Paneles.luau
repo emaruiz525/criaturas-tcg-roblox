@@ -52,7 +52,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		if r.bono then E.texto(lMis, { Size = UDim2.new(1, 0, 0, 24), Text = "🎁 ¡Ya ganaste el sobre de regalo de hoy! Ábrelo en Sobres", TextColor3 = C.verdeSombra, LayoutOrder = 9, ZIndex = 23 }, "titulo") end
 		if r.faltaMisiones then
 			local h, m = math.floor(r.faltaMisiones / 3600), math.floor((r.faltaMisiones % 3600) / 60)
-			E.texto(lMis, { Size = UDim2.new(1, 0, 0, 20), Text = string.format("🕛 Misiones nuevas en %dh %02dm (cambian a medianoche, cada día real)", h, m), TextColor3 = C.tinta2, LayoutOrder = 10, ZIndex = 23 }, "cuerpo")
+			E.texto(lMis, { Size = UDim2.new(1, 0, 0, 20), Text = string.format("🕕 Misiones nuevas en %dh %02dm (cambian todos los días a las 6 PM hora de México)", h, m), TextColor3 = C.tinta2, LayoutOrder = 10, ZIndex = 23 }, "cuerpo")
 		end
 	end
 	function api.misiones()

@@ -33,7 +33,9 @@ local EFECTOS = {
 local VOLUMEN = 0.32
 
 local grupo = Instance.new("SoundGroup"); grupo.Name = "Musica"; grupo.Volume = 1; grupo.Parent = SoundService
-local sonido = Instance.new("Sound"); sonido.Name = "Fondo"; sonido.Volume = VOLUMEN; sonido.SoundGroup = grupo; sonido.Parent = SoundService
+local sonido = Instance.new("Sound"); sonido.Name = "Fondo"; sonido.Volume = VOLUMEN; sonido.SoundGroup = grupo; sonido.Looped = true; sonido.Parent = SoundService
+local CAMBIO_SEG = 180 -- cada canción se repite en loop y a los ~3 minutos pasa a la siguiente
+local inicioPista = 0
 local contexto, navidad, silencio = "tienda", false, false
 local indice = {}
 
@@ -60,9 +62,23 @@ local function siguiente()
 	sonido.TimePosition = 0
 	sonido.Volume = 0
 	sonido:Play()
+	inicioPista = os.clock()
 	TweenService:Create(sonido, TweenInfo.new(1.5), { Volume = VOLUMEN }):Play()
 end
-sonido.Ended:Connect(siguiente)
+-- Vigilante: la música nunca se queda callada (si una pista no carga o algo la detiene, vuelve a sonar)
+task.spawn(function()
+	while true do
+		task.wait(2)
+		if not silencio and sonido.SoundId ~= "" then
+			local cargo = sonido.IsLoaded
+			if os.clock() - inicioPista > 12 and not cargo then siguiente() -- esa pista no cargó: la siguiente
+			elseif os.clock() - inicioPista > CAMBIO_SEG and cargo then
+				local t = TweenService:Create(sonido, TweenInfo.new(1.2), { Volume = 0 }); t:Play(); t.Completed:Wait()
+				if not silencio then siguiente() end
+			elseif not sonido.IsPlaying then sonido:Play() end
+		end
+	end
+end)
 
 function Musica.iniciar(esNavidad)
 	navidad = esNavidad == true
