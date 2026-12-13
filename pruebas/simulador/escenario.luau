@@ -38,6 +38,11 @@ end)
 -- El SpawnLocation del juego está en (0, 0.5, 0) (default.project.json)
 local sp = R.Instance.new("SpawnLocation"); sp.Size = R.Vector3.new(12, 1, 12); sp.Position = R.Vector3.new(0, 0.5, 0); sp.Parent = R.workspace
 paso("construir la ciudad completa", function() Ciudad.mundo() end)
+paso("ciudad: terminó sin errores y el diagnóstico responde", function()
+	local d = Ciudad.diagnostico()
+	assert(d.terminada and d.listo and d.lotes == 6, "ciudad incompleta: lotes " .. tostring(d.lotes))
+	assert(#d.errores == 0, "errores: " .. table.concat(d.errores, " | "))
+end)
 paso("ciudad ligera: presupuesto de piezas para celular", function()
 	local partes, medias, guis, sombras = 0, 0, 0, 0
 	for _, d in ipairs(R.workspace.Mundo:GetDescendants()) do

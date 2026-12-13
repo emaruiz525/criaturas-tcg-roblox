@@ -637,6 +637,27 @@ if p then
 			{ "dinero", "+$100 +XP", "Dinero y experiencia para probar", prueba(nil) },
 			{ "sobres", "God Pack", "El siguiente sobre que abras sale God Pack", prueba("god") },
 			{ "gradeo", "Gradeo ya", "Lo que está en gradeo regresa en su paquete", prueba("gradeo") },
+			{ "calle", "Diagnóstico", "Cómo cargó la ciudad (para mandar captura)", function()
+				local vD = E.ventana(gui, "Diagnóstico", nil, 520, 420, E.C.azul)
+				local lbl = E.texto(vD.cuerpo, { Size = UDim2.new(1, -30, 1, -60), Position = UDim2.new(0, 15, 0, 45), Text = "Preguntando al servidor…", TextScaled = false, TextSize = 18, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 25 }, "cuerpo")
+				vD.alCerrar = function() vD.velo:Destroy() end
+				vD.abrir()
+				local okD, d = pcall(function() return Remotos.Diagnostico:InvokeServer() end)
+				local mundoC = workspace:FindFirstChild("Mundo")
+				local lineas = {}
+				if okD and d then
+					table.insert(lineas, string.format("Servidor · ciudad activa: %s · streaming: %s · jugadores: %d · tu lote: %s", tostring(d.activa), tostring(d.streaming), d.jugadores or 0, tostring(d.lote)))
+					table.insert(lineas, string.format("Servidor · terminada: %s · tardó: %s s · lotes armados: %d · piezas: %d (ahora %d)", tostring(d.terminada), d.segundos and string.format("%.1f", d.segundos) or "?", d.lotes or 0, d.piezas or 0, d.ahora or 0))
+					table.insert(lineas, "Servidor · locales disponibles en lotes: " .. (#(d.vacios or {}) > 0 and table.concat(d.vacios, ", ") or "ninguno"))
+					table.insert(lineas, "Servidor · errores: " .. (#(d.errores or {}) > 0 and table.concat(d.errores, " | ") or "ninguno"))
+				else
+					table.insert(lineas, "No respondió el servidor: " .. tostring(d))
+				end
+				table.insert(lineas, string.format("Tu celular · ciudad: %s · piezas recibidas: %d · listo: %s", tostring(mundoC ~= nil), mundoC and #mundoC:GetDescendants() or 0, tostring(mundoC and mundoC:GetAttribute("Listo"))))
+				local Portada = require(script:WaitForChild("Portada"))
+				table.insert(lineas, "Tu celular · la portada tardó en dejarte jugar: " .. tostring(Portada.segundosCarga or "?") .. " s")
+				lbl.Text = table.concat(lineas, "\n\n")
+			end },
 		})
 		ui.icono("prueba", "Pruebas", nil, abrirPruebas, "der", true)
 	end

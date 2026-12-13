@@ -370,6 +370,7 @@ function Ciudad.ponerVacio(lote: number)
 	if not mundo or vacios[lote] or reservados[lote] then return end
 	local o = Ciudad.origen(lote)
 	local m = Instance.new("Model"); m.Name = "LocalDisponible" .. lote; m.Parent = mundo
+	vacios[lote] = m -- se registra ya: si mientras se arma entra alguien a este lote, quitarVacio lo encuentra
 	parte({ Name = "Piso", Size = Vector3.new(48, 1, 40), Position = o + Vector3.new(0, 0.5, -2), Color = rgb(200, 195, 185), Material = Enum.Material.Concrete }, m)
 	parte({ Name = "Cuerpo", Size = Vector3.new(48, 13, 39), Position = o + Vector3.new(0, 6.5, -2.5), Color = rgb(230, 225, 240) }, m)
 	parte({ Name = "Fachada", Size = Vector3.new(48, 13, 0.8), Position = o + Vector3.new(0, 6.5, 17.6), Color = rgb(150, 140, 175) }, m)
@@ -384,7 +385,7 @@ function Ciudad.ponerVacio(lote: number)
 	local t = Instance.new("TextLabel"); t.Size = UDim2.fromScale(1, 1); t.BackgroundColor3 = rgb(46, 30, 96); t.BackgroundTransparency = 0.15; t.TextColor3 = rgb(255, 255, 255)
 	t.Font = Enum.Font.FredokaOne; t.TextScaled = true; t.Text = "Aquí abre la tienda de tu amigo · ¡invítalo!"; t.Parent = b
 	local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 12); c.Parent = t
-	vacios[lote] = m
+	if reservados[lote] or vacios[lote] ~= m then m:Destroy(); if vacios[lote] == m then vacios[lote] = nil end end
 end
 function Ciudad.quitarVacio(lote: number)
 	reservados[lote] = true
@@ -407,18 +408,16 @@ local function libre(x: number, z: number, ancho: number, fondo: number): boolea
 	return true
 end
 
-function Ciudad.mundo()
-	if mundo then return end
-	local f = Instance.new("Folder"); f.Name = "Mundo"; f.Parent = workspace
-	mundo = f
-	armando = true
+local function armarMundo(f: Folder)
 	local rnd = Random.new(20261212)
 	-- Piso de toda la zona (para que no se vea el pasto plano de Roblox)
 	parte({ Name = "PisoCiudad", Size = Vector3.new(620, 1, 420), Position = Vector3.new(0, -0.45, -30), Color = rgb(170, 172, 180), Material = Enum.Material.Pavement }, f)
 	-- La calle con los 6 lotes
 	for lote = 1, Ciudad.LOTES do
-		Ciudad.construir(f, Ciudad.origen(lote), lote)
-		Ciudad.ponerVacio(lote)
+		local ok, err = pcall(Ciudad.construir, f, Ciudad.origen(lote), lote)
+		if not ok then table.insert(Ciudad.diag.errores, "lote " .. lote .. ": " .. tostring(err)) end
+		ok, err = pcall(Ciudad.ponerVacio, lote)
+		if not ok then table.insert(Ciudad.diag.errores, "local disponible " .. lote .. ": " .. tostring(err)) end
 	end
 	local zCalle = Ciudad.origen(1).Z + 39
 	local xFin = Ciudad.origen(Ciudad.LOTES).X + 35
@@ -475,10 +474,41 @@ function Ciudad.mundo()
 			z += fondo
 		end
 	end
+end
+
+-- Diagnóstico para el botón de Pruebas (qué tanto se armó, cuánto tardó y qué falló)
+Ciudad.diag = { errores = {}, inicio = nil, fin = nil }
+function Ciudad.mundo()
+	if mundo then return end
+	local f = Instance.new("Folder"); f.Name = "Mundo"; f.Parent = workspace
+	mundo = f
+	armando = true
+	Ciudad.diag.inicio = os.clock()
+	local ok, err = pcall(armarMundo, f)
+	if not ok then table.insert(Ciudad.diag.errores, "ciudad: " .. tostring(err)); warn("[Ciudad] " .. tostring(err)) end
 	armando = false
-	-- el celular espera a tener todas estas piezas antes de dejar entrar (portada)
+	-- un lote que ya tiene tienda nunca se queda con «local disponible» (pudo crearse mientras la tienda se armaba)
+	for lote, m in pairs(vacios) do if reservados[lote] then m:Destroy(); vacios[lote] = nil end end
+	Ciudad.diag.fin = os.clock()
+	-- el celular espera a tener todas estas piezas antes de dejar entrar (portada); se marca SIEMPRE, aunque algo falle
 	f:SetAttribute("Piezas", #f:GetDescendants())
 	f:SetAttribute("Listo", true)
+end
+function Ciudad.diagnostico()
+	local f = mundo
+	local lotes, vac = 0, {}
+	if f then
+		for _, h in ipairs(f:GetChildren()) do
+			if h.Name == "Ciudad" then lotes += 1 end
+			local n = string.match(h.Name, "^LocalDisponible(%d+)$"); if n then table.insert(vac, tonumber(n)) end
+		end
+	end
+	return {
+		streaming = workspace.StreamingEnabled, activa = Ciudad.MUNDO_ACTIVO, existe = f ~= nil,
+		listo = f and f:GetAttribute("Listo") or false, piezas = f and f:GetAttribute("Piezas") or 0, ahora = f and #f:GetDescendants() or 0,
+		segundos = Ciudad.diag.inicio and ((Ciudad.diag.fin or os.clock()) - Ciudad.diag.inicio) or nil, terminada = Ciudad.diag.fin ~= nil,
+		lotes = lotes, vacios = vac, errores = Ciudad.diag.errores,
+	}
 end
 
 return Ciudad

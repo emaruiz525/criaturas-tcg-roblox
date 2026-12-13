@@ -31,6 +31,7 @@ local eEstado = Instance.new("RemoteEvent"); eEstado.Name = "Estado"; eEstado.Pa
 local eAviso = Instance.new("RemoteEvent"); eAviso.Name = "Aviso"; eAviso.Parent = remotos
 local fEntrar = Instance.new("RemoteFunction"); fEntrar.Name = "Entrar"; fEntrar.Parent = remotos -- JUGAR en la portada: aparece el personaje en su tienda
 local fDeCero = Instance.new("RemoteFunction"); fDeCero.Name = "EmpezarDeCero"; fDeCero.Parent = remotos -- portada: borrar la partida (con respaldo)
+local fDiag = Instance.new("RemoteFunction"); fDiag.Name = "Diagnostico"; fDiag.Parent = remotos -- solo probadores: cómo va la ciudad en el servidor
 local eResumenDia = Instance.new("RemoteEvent"); eResumenDia.Name = "ResumenDia"; eResumenDia.Parent = remotos
 local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "IniciarCobro"; fIniciarCobro.Parent = remotos
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
@@ -160,9 +161,21 @@ local function prepararTienda(j, p)
 	end
 	local conChar = j.CharacterAdded:Connect(llevar)
 	t.alDestruir = function() t.destruido = true; conChar:Disconnect() end
+	-- coloca al personaje de pie en su tienda, a la altura de su estatura, sin velocidad (PivotTo no lo «sube»
+	-- encima de lo que tenga arriba, como hace el SpawnLocation)
+	local function colocar(char)
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local raiz = char and char:FindFirstChild("HumanoidRootPart")
+		if not (hum and raiz) then return end
+		local y = 1 + hum.HipHeight + raiz.Size.Y / 2 + 0.1
+		char:PivotTo(CFrame.new(Vector3.new(t.spawn.X, y, t.spawn.Z)))
+		raiz.AssemblyLinearVelocity = Vector3.zero; raiz.AssemblyAngularVelocity = Vector3.zero
+	end
 	t.entrar = function()
 		if j.Character then return end
 		j:LoadCharacter()
+		colocar(j.Character)
+		task.delay(0.3, function() if j.Character then colocar(j.Character) end end)
 		task.delay(1.5, function()
 			if not j.Parent then return end
 			if t.rachaPendiente then t.rachaPendiente = false; eMenu:FireClient(j, "racha") end
@@ -195,6 +208,15 @@ local function recibir(j)
 end
 Players.PlayerAdded:Connect(recibir)
 for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end
+
+fDiag.OnServerInvoke = function(j)
+	if not esProbador(j) then return nil end
+	local d = Ciudad.diagnostico()
+	local t = Tienda.de(j)
+	d.lote = t and t.lote or nil
+	d.jugadores = #Players:GetPlayers()
+	return d
+end
 
 fEntrar.OnServerInvoke = function(j)
 	local t = Tienda.de(j)

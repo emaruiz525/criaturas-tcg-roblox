@@ -71,7 +71,8 @@ function Portada.mostrar(p, Remotos, escalaDe)
 	E.texto(logo, { Size = UDim2.new(1, 0, 0, 54), Position = UDim2.new(0, 0, 0, 188), Text = "TCG", ZIndex = 6 }, "hud")
 
 	local bJugar = E.boton(gui, "Cargando…", E.C.gris, UDim2.new(0, 260, 0, 74), UDim2.new(0.38, -130, 0.08, 270), 10)
-	local estado = E.texto(gui, { Size = UDim2.new(0, 420, 0, 22), Position = UDim2.new(0.38, -210, 0.08, 352), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
+	local estado = E.texto(gui, { Size = UDim2.new(0, 420, 0, 28), Position = UDim2.new(0.38, -210, 0.08, 352), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
+	local t0 = os.clock()
 
 	-- ===== Novedades (tarjeta a la derecha) =====
 	local cont, cuerpo = E.tarjeta(gui, UDim2.new(0, 300, 0, 380), UDim2.new(1, -330, 0, 70), 10)
@@ -96,10 +97,11 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		end
 		-- y que ya haya llegado la ciudad grande (el servidor dice cuántas piezas tiene; se toleran los
 		-- «locales disponibles» que se quitan cuando entra alguien)
-		while os.clock() - inicio < 60 do
+		local inicioC = os.clock()
+		while os.clock() - inicioC < 25 do
 			local mundo = workspace:FindFirstChild("Mundo")
 			if not mundo then
-				if os.clock() - inicio > 8 then break end -- sin ciudad grande (apagada): no hay que esperar
+				if os.clock() - inicioC > 5 then break end -- sin ciudad grande (apagada): no hay que esperar
 			elseif mundo:GetAttribute("Listo") then
 				local n = #mundo:GetDescendants()
 				local total = mundo:GetAttribute("Piezas") or 0
@@ -110,7 +112,8 @@ function Portada.mostrar(p, Remotos, escalaDe)
 			end
 			task.wait(0.3)
 		end
-		task.wait(1) -- un respiro para que terminen de llegar estantes y calle
+		task.wait(0.5) -- un respiro para que terminen de llegar estantes y calle
+		Portada.segundosCarga = math.floor((os.clock() - t0) * 10) / 10
 		lista_ = true
 		E.pintarBoton(bJugar, E.C.verde, "JUGAR")
 		estado.Text = ""
