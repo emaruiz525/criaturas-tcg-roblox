@@ -527,4 +527,55 @@ paso("torneo personalizado · se inscriben poco a poco según qué tan atractivo
 	assert(diasPara(34, 200) > 2, "35 % debería tardar varios días: " .. diasPara(34, 200))
 	assert(diasPara(75, 400) == math.huge, "50 % de ganancia no debería llenarse nunca")
 end)
+-- ===== Ventanas del cliente (14 dic): se abren como las abriría un jugador y se pican sus botones =====
+local function buscarBoton(raiz, texto)
+	for _, d in ipairs(raiz:GetDescendants()) do
+		if d.ClassName == "TextLabel" and d.Name == "Texto" and type(d.Text) == "string" and string.find(d.Text, texto, 1, true) then
+			local b = d.Parent and d.Parent.Parent
+			if b and b.ClassName == "TextButton" then return b end
+		end
+	end
+	return nil
+end
+local function textos(raiz)
+	local l = {}
+	for _, d in ipairs(raiz:GetDescendants()) do if d.ClassName == "TextLabel" and type(d.Text) == "string" then table.insert(l, d.Text) end end
+	return table.concat(l, " | ")
+end
+paso("cliente · ventana del torneo personalizado: Crear → elegir carta → «Crear torneo» abre inscripciones", function()
+	local t = tC
+	local p = t.perfil
+	t.torneo = nil; p.tienda.inscripcion = nil; p.tienda.torneoDia = nil
+	p.vitrina = p.vitrina or {}
+	table.insert(p.vitrina, { id = 9101, clave = "5", nota = 10, valor = 200 })
+	local gui = R.Instance.new("ScreenGui")
+	local remotos = R.Instance.new("Folder")
+	local ev = R.Instance.new("RemoteEvent"); ev.Name = "TorneoTienda"; ev.Parent = remotos
+	local avisos = {}
+	local ui = { aviso = function(m) table.insert(avisos, m) end }
+	remotos.Progreso = { InvokeServer = function(_, accion, a)
+		local res = { ok = true }
+		if accion == "torneoPersonal" then res.ok, res.error = t:abrirInscripciones(a)
+		elseif accion == "cancelarTorneoPersonal" then res.ok, res.error = t:cancelarInscripciones() end
+		res.construir = t:vistaConstruir()
+		return res
+	end }
+	local Paneles = require("../client/Paneles")
+	local api = Paneles.iniciar(gui, remotos, ui, function() end, function() end)
+	api.torneo()
+	local bCrear = buscarBoton(gui, "Crear"); assert(bCrear, "no está el botón Crear del torneo personalizado")
+	bCrear.Activated:Fire()
+	local bMas = nil
+	-- el tercer «+» es el de la carta
+	local mas = {}
+	for _, d in ipairs(gui:GetDescendants()) do if d.ClassName == "TextLabel" and d.Name == "Texto" and d.Text == "+" then table.insert(mas, d.Parent.Parent) end end
+	assert(#mas >= 3, "faltan los selectores del formulario: " .. textos(gui))
+	mas[3].Activated:Fire()
+	local bOk = buscarBoton(gui, "Crear torneo"); assert(bOk, "no aparece el botón «Crear torneo»: " .. textos(gui))
+	bOk.Activated:Fire()
+	assert(p.tienda.inscripcion, "no se abrieron las inscripciones · avisos: " .. table.concat(avisos, " / "))
+	assert(p.tienda.inscripcion.carta, "no se guardó la carta del premio")
+	assert(string.find(textos(gui), "Inscritos", 1, true), "después de crear no se ven los inscritos")
+	assert(t:cancelarInscripciones())
+end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

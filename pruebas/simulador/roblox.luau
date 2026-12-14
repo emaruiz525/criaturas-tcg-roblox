@@ -146,7 +146,7 @@ Inst.__index = function(o, k)
 	-- un hijo con ese nombre (script.Parent.Algo)
 	for _, h in ipairs(o._hijos) do if h._p.Name == k then return h end end
 	-- eventos: cualquier nombre que termine como evento conocido
-	if k:match("Triggered$") or k:match("Ended$") or k:match("Activated$") or k:match("Changed$") or k:match("Added$") or k:match("Removing$") or k:match("Finished$") or k == "Touched" or k == "OnServerEvent" or k == "OnClientEvent" or k == "Event" or k == "Completed" or k == "Died" then
+	if k:match("Began$") or k:match("Leave$") or k:match("Enter$") or k:match("Triggered$") or k:match("Ended$") or k:match("Activated$") or k:match("Changed$") or k:match("Added$") or k:match("Removing$") or k:match("Finished$") or k == "Touched" or k == "OnServerEvent" or k == "OnClientEvent" or k == "Event" or k == "Completed" or k == "Died" then
 		o._eventos[k] = o._eventos[k] or evento()
 		return o._eventos[k]
 	end
@@ -167,6 +167,9 @@ Inst.__newindex = function(o, k, v)
 		assert(esV(v), o.ClassName .. "." .. k .. " necesita un Vector3")
 	end
 	if k == "Color" and (o.ClassName == "Part" or o.ClassName == "Seat" or o.ClassName == "WedgePart") then assert(getmetatable(v) == C3, o.ClassName .. ".Color necesita un Color3") end
+	-- en Roblox poner nil o un tipo equivocado en un color o tamaño de la interfaz truena la ventana a la mitad
+	-- (así se quedó sin botón la ventana del torneo personalizado el 14 dic)
+	if k:match("Color3$") then assert(getmetatable(v) == C3, o.ClassName .. "." .. k .. " necesita un Color3 (llegó " .. tostring(v) .. ")") end
 	o._p[k] = v
 end
 Inst.__tostring = function(o) return o.ClassName .. "(" .. tostring(o._p.Name) .. ")" end

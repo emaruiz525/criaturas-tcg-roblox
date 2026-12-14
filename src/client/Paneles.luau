@@ -301,7 +301,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 			local t, col = a.texto, C.tinta2
 			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 64), Position = UDim2.new(0, 0, 0, 40), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = col, ZIndex = 23,
 				Text = string.format("Inscripción $%s × 8 = $%s · premio $%s%s\nSi se llena ganas $%s · %s", fmt(a.insc), fmt(a.insc * 8), fmt(a.premio), a.carta and string.format(" + %s %d/10 ($%s)", a.carta.nombre, a.carta.nota, fmt(a.carta.valor)) or "", fmt(a.ganancia), t) }, "cuerpo")
-			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 112), Text = string.format("📋 Inscritos: %d / 8", #a.nombres), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 112), Text = string.format("✅ Torneo creado · 📋 Inscritos: %d / 8", #a.nombres), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			for k = 1, 8 do
 				local col_, fil = (k - 1) % 4, math.floor((k - 1) / 4)
 				local f = Instance.new("Frame"); f.Size = UDim2.new(0, 186, 0, 52); f.Position = UDim2.new(0, col_ * 196, 0, 150 + fil * 62); f.ZIndex = 23; f.Parent = cTor; E.redondo(f, 10)
@@ -346,12 +346,13 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 120); f.Position = UDim2.new(0, 0, 0, 210); f.BackgroundColor3 = C.fila; f.ZIndex = 22; f.Parent = cTor; E.redondo(f, 14)
 		E.texto(f, { Size = UDim2.new(1, -24, 0, 30), Position = UDim2.new(0, 12, 0, 8), Text = txt, TextColor3 = col, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 		E.texto(f, { Size = UDim2.new(1, -24, 0, 72), Position = UDim2.new(0, 12, 0, 42), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
-			Text = string.format("Cobras $%s × 8 = $%s · pagas $%s%s de premio → si se llena ganas $%s\nLo sano es ganar hasta 20 % sobre el premio: así se llena en un día. Sirve para mover cartas caras (pon una gradeada de premio).",
+			Text = string.format("Cobras $%s × 8 = $%s · pagas $%s%s de premio → si se llena ganas $%s\nLo sano es ganar hasta 20 %% sobre el premio: así se llena en un día. Sirve para mover cartas caras (pon una gradeada de premio).",
 				fmt(borrador.insc), fmt(borrador.insc * 8), fmt(borrador.premio), vc > 0 and (" + carta de $" .. fmt(vc)) or "", fmt(ganas)) }, "cuerpo")
 		if v.ok then
-			local b = E.boton(cTor, "📋 Abrir inscripciones", C.verde, UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 350), 23)
+			local b = E.boton(cTor, "✅ Crear torneo", C.verde, UDim2.new(0, 340, 0, 64), UDim2.new(0.5, -170, 0, 346), 23)
 			b.Activated:Connect(function()
 				local r = pedir("torneoPersonal", { insc = borrador.insc, premio = borrador.premio, carta = borrador.carta })
+				if r and r.ok then ui.aviso("✅ ¡Torneo creado! Ya están abiertas las inscripciones", "bien") end
 				if r and r.construir then ultimoPersonal = r.construir.personal; ultimaListaTorneos = r.construir.torneos; pintarTorneo() end
 			end)
 		else

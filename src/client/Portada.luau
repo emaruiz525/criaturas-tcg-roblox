@@ -63,37 +63,50 @@ function Portada.mostrar(p, Remotos, escalaDe)
 	-- ===== Bloque central: logo, JUGAR y estado (centrado en la pantalla; si Novedades no cabe, se recorre
 	-- a la izquierda lo justo para quedar pegado a ella, nunca encima) =====
 	local escala = gui:FindFirstChildOfClass("UIScale")
-	local bloque = Instance.new("Frame"); bloque.Name = "Centro"; bloque.AnchorPoint = Vector2.new(0.5, 0.5); bloque.Size = UDim2.new(0, 470, 0, 416)
+	local bloque = Instance.new("Frame"); bloque.Name = "Centro"; bloque.AnchorPoint = Vector2.new(0.5, 0.5); bloque.Size = UDim2.new(0, 640, 0, 470)
 	bloque.Position = UDim2.new(0.5, 0, 0.5, 0); bloque.BackgroundTransparency = 1; bloque.Parent = gui
-	local logo = Instance.new("Frame"); logo.Size = UDim2.new(1, 0, 0, 262); logo.BackgroundTransparency = 1; logo.Parent = bloque
-	-- resplandor detrás de los sobres
-	local brillo = Instance.new("Frame"); brillo.AnchorPoint = Vector2.new(0.5, 0.5); brillo.Size = UDim2.new(0, 330, 0, 200); brillo.Position = UDim2.new(0.5, 0, 0, 82)
-	brillo.BackgroundColor3 = Color3.fromRGB(255, 214, 90); brillo.BackgroundTransparency = 0.55; brillo.ZIndex = 1; brillo.Parent = logo
-	local cb = Instance.new("UICorner"); cb.CornerRadius = UDim.new(1, 0); cb.Parent = brillo
-	local gb = Instance.new("UIGradient"); gb.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.6, 0.75), NumberSequenceKeypoint.new(1, 1) }); gb.Parent = brillo
-	-- tres sobres en abanico que flotan
-	local sobresLogo = {}
-	for i2, nombre in ipairs({ "sobre_futbol", "sobre_origen", "sobre_anime" }) do
-		local ic = E.icono(logo, nombre, UDim2.new(0, i2 == 2 and 138 or 118, 0, i2 == 2 and 138 or 118), 2 + (i2 == 2 and 1 or 0))
-		ic.AnchorPoint = Vector2.new(0.5, 0.5); ic.Position = UDim2.new(0.5, (i2 - 2) * 92, 0, 78 + math.abs(i2 - 2) * 12); ic.Rotation = (i2 - 2) * 16
-		sobresLogo[i2] = ic
+	-- ===== Logo (14 dic): letras gordas tipo caricatura con relieve, como My Trading Card Shop o Pet Store Tycoon =====
+	-- Sin inclinación (inclinado se veía apachurrado) y con cada palabra en su propia caja del tamaño justo.
+	local logo = Instance.new("Frame"); logo.Name = "Logo"; logo.Size = UDim2.new(1, 0, 0, 320); logo.BackgroundTransparency = 1; logo.Parent = bloque
+	local TINTA = Color3.fromRGB(28, 18, 70)
+	-- palabra con relieve: copias oscuras hacia abajo (el «3D»), contorno grueso y degradado
+	local function palabra(texto, y, alto, ancho, arriba, abajo, relieve, z)
+		local caja = Instance.new("Frame"); caja.AnchorPoint = Vector2.new(0.5, 0); caja.Size = UDim2.new(0, ancho, 0, alto); caja.Position = UDim2.new(0.5, 0, 0, y); caja.BackgroundTransparency = 1; caja.Parent = logo
+		for k = 7, 1, -1 do
+			local c = Instance.new("TextLabel"); c.BackgroundTransparency = 1; c.Size = UDim2.fromScale(1, 1); c.Position = UDim2.new(0, 0, 0, k * 1.6)
+			c.Font = Enum.Font.LuckiestGuy; c.TextScaled = true; c.Text = texto; c.TextColor3 = relieve; c.ZIndex = z; c.Parent = caja
+			local st = Instance.new("UIStroke"); st.Color = TINTA; st.Thickness = 7; st.LineJoinMode = Enum.LineJoinMode.Round; st.Parent = c
+		end
+		local t = Instance.new("TextLabel"); t.BackgroundTransparency = 1; t.Size = UDim2.fromScale(1, 1); t.Font = Enum.Font.LuckiestGuy; t.TextScaled = true; t.Text = texto
+		t.TextColor3 = Color3.new(1, 1, 1); t.ZIndex = z + 1; t.Parent = caja
+		local g = Instance.new("UIGradient"); g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, arriba), ColorSequenceKeypoint.new(0.55, arriba:Lerp(abajo, 0.5)), ColorSequenceKeypoint.new(1, abajo) }); g.Rotation = 90; g.Parent = t
+		local st = Instance.new("UIStroke"); st.Color = TINTA; st.Thickness = 7; st.LineJoinMode = Enum.LineJoinMode.Round; st.Parent = t
+		-- brillo blanco arriba de las letras
+		local b = Instance.new("TextLabel"); b.BackgroundTransparency = 1; b.Size = UDim2.fromScale(1, 1); b.Position = UDim2.new(0, 0, 0, -3); b.Font = Enum.Font.LuckiestGuy; b.TextScaled = true; b.Text = texto
+		b.TextColor3 = Color3.new(1, 1, 1); b.TextTransparency = 0.55; b.ZIndex = z + 2; b.Parent = caja
+		local gb = Instance.new("UIGradient"); gb.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.35, 1), NumberSequenceKeypoint.new(1, 1) }); gb.Rotation = 90; gb.Parent = b
+		return caja
 	end
-	-- título: CRIATURAS en dorado con contorno grueso, y TCG en una pastilla morada
-	local titulo = Instance.new("TextLabel"); titulo.BackgroundTransparency = 1; titulo.Size = UDim2.new(1, 0, 0, 92); titulo.Position = UDim2.new(0, 0, 0, 128)
-	titulo.Font = Enum.Font.FredokaOne; titulo.TextScaled = true; titulo.Text = "CRIATURAS"; titulo.TextColor3 = Color3.new(1, 1, 1); titulo.Rotation = -3; titulo.ZIndex = 6; titulo.Parent = logo
-	local gt = Instance.new("UIGradient"); gt.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 140)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 196, 40)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 122, 61)) }); gt.Rotation = 90; gt.Parent = titulo
-	local st = Instance.new("UIStroke"); st.Color = Color3.fromRGB(46, 30, 96); st.Thickness = 5; st.Parent = titulo
-	local pild = Instance.new("Frame"); pild.AnchorPoint = Vector2.new(0.5, 0); pild.Size = UDim2.new(0, 150, 0, 48); pild.Position = UDim2.new(0.5, 0, 0, 214); pild.Rotation = -3
-	pild.BackgroundColor3 = Color3.fromRGB(124, 77, 255); pild.ZIndex = 6; pild.Parent = logo
-	local cp = Instance.new("UICorner"); cp.CornerRadius = UDim.new(1, 0); cp.Parent = pild
-	local sp = Instance.new("UIStroke"); sp.Color = Color3.fromRGB(46, 30, 96); sp.Thickness = 4; sp.Parent = pild
-	local ttcg = Instance.new("TextLabel"); ttcg.BackgroundTransparency = 1; ttcg.Size = UDim2.new(1, -20, 1, -8); ttcg.Position = UDim2.new(0, 10, 0, 4)
-	ttcg.Font = Enum.Font.FredokaOne; ttcg.TextScaled = true; ttcg.Text = "TCG"; ttcg.TextColor3 = Color3.new(1, 1, 1); ttcg.ZIndex = 7; ttcg.Parent = pild
+	-- cinco sobres en abanico detrás de las letras (como las cartas de My Trading Card Shop)
+	local sobresLogo = {}
+	local NOMBRES_SOBRE = { "sobre_basquet", "sobre_futbol", "sobre_origen", "sobre_anime", "sobre_navidad" }
+	for i2, nombre in ipairs(NOMBRES_SOBRE) do
+		local d = i2 - 3
+		local tam = d == 0 and 150 or 128
+		local ok, ic = pcall(E.icono, logo, nombre, UDim2.new(0, tam, 0, tam), 2 + (2 - math.abs(d)))
+		if ok and ic then
+			ic.AnchorPoint = Vector2.new(0.5, 0.5); ic.Rotation = d * 14
+			sobresLogo[i2] = { ic = ic, x = d * 96, y = 86 + math.abs(d) * 14 }
+			ic.Position = UDim2.new(0.5, sobresLogo[i2].x, 0, sobresLogo[i2].y)
+		end
+	end
+	palabra("CRIATURAS", 132, 112, 620, Color3.fromRGB(255, 236, 120), Color3.fromRGB(255, 140, 26), Color3.fromRGB(196, 78, 10), 6)
+	palabra("TCG", 230, 96, 250, Color3.fromRGB(140, 240, 255), Color3.fromRGB(40, 130, 255), Color3.fromRGB(26, 70, 190), 10)
 	-- destellos
 	local destellos = {}
-	for _, d in ipairs({ { 0.1, 30 }, { 0.9, 40 }, { 0.16, 150 }, { 0.86, 160 } }) do
-		local e = Instance.new("TextLabel"); e.BackgroundTransparency = 1; e.Size = UDim2.new(0, 30, 0, 30); e.AnchorPoint = Vector2.new(0.5, 0.5); e.Position = UDim2.new(d[1], 0, 0, d[2])
-		e.Text = "✨"; e.TextScaled = true; e.ZIndex = 8; e.Parent = logo
+	for _, d in ipairs({ { 0.06, 140 }, { 0.95, 150 }, { 0.22, 40 }, { 0.8, 34 }, { 0.68, 300 } }) do
+		local e = Instance.new("TextLabel"); e.BackgroundTransparency = 1; e.Size = UDim2.new(0, 34, 0, 34); e.AnchorPoint = Vector2.new(0.5, 0.5); e.Position = UDim2.new(d[1], 0, 0, d[2])
+		e.Text = "✨"; e.TextScaled = true; e.ZIndex = 14; e.Parent = logo
 		table.insert(destellos, e)
 	end
 	local animar = true
@@ -101,15 +114,14 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		local t0 = os.clock()
 		while animar and gui.Parent do
 			local t = os.clock() - t0
-			for i2, ic in ipairs(sobresLogo) do ic.Position = UDim2.new(0.5, (i2 - 2) * 92, 0, 78 + math.abs(i2 - 2) * 12 + math.sin(t * 2 + i2) * 4) end
-			for i2, e in ipairs(destellos) do e.TextTransparency = 0.5 + 0.5 * math.sin(t * 3 + i2 * 1.7) end
-			brillo.Rotation = math.sin(t * 0.8) * 4
+			for i2, s2 in pairs(sobresLogo) do s2.ic.Position = UDim2.new(0.5, s2.x, 0, s2.y + math.sin(t * 2 + i2) * 4) end
+			for i2, e in ipairs(destellos) do e.TextTransparency = 0.45 + 0.55 * math.sin(t * 3 + i2 * 1.7) end
 			task.wait(1 / 30)
 		end
 	end)
 
-	local bJugar = E.boton(bloque, "Cargando…", E.C.gris, UDim2.new(0, 270, 0, 76), UDim2.new(0.5, -135, 0, 296), 10)
-	local estado = E.texto(bloque, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 382), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
+	local bJugar = E.boton(bloque, "Cargando…", E.C.gris, UDim2.new(0, 300, 0, 80), UDim2.new(0.5, -150, 0, 346), 10)
+	local estado = E.texto(bloque, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 438), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
 	local t0 = os.clock()
 
 	-- ===== Novedades (tarjeta a la derecha) =====
@@ -118,7 +130,7 @@ function Portada.mostrar(p, Remotos, escalaDe)
 	local function acomodar()
 		local esc = escala and escala.Scale or 1
 		local W = gui.AbsoluteSize.X / esc -- ancho en unidades de la interfaz
-		local mitad = 235
+		local mitad = 320
 		local limite = W - 330 - 12 -- borde izquierdo de Novedades menos el espacio
 		local centro = math.min(W / 2, limite - mitad)
 		centro = math.max(centro, mitad + 8)

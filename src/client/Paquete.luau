@@ -128,7 +128,23 @@ function Paquete.iniciar(gui, E, Musica, irAGradeo)
 				local m = mica(fila, it, w, 62)
 				E.texto(m, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, 4), Text = "$" .. fmt(it.valor), TextColor3 = C.oro, ZIndex = 63 }, "titulo")
 			end
-			pista.Text = string.format("Valen $%s en total · decide en 🏅 Gradeo si van a la vitrina o se venden", fmt(total))
+			-- el total, grande y dorado al centro (14 dic: antes era una línea chiquita y no se notaba)
+			local lTotal = temp(E.texto(esc, { Name = "Total", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 560, 0, 78), Position = UDim2.new(0.5, 0, 1, -150), Text = "", TextColor3 = Color3.new(1, 1, 1), ZIndex = 64 }, "titulo"))
+			lTotal.Font = Enum.Font.FredokaOne
+			local gT = Instance.new("UIGradient"); gT.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 140)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 196, 40)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 140, 30)) }); gT.Rotation = 90; gT.Parent = lTotal
+			local sT = Instance.new("UIStroke"); sT.Color = Color3.fromRGB(46, 30, 96); sT.Thickness = 4; sT.Parent = lTotal
+			local pop = Instance.new("UIScale"); pop.Scale = 0.4; pop.Parent = lTotal
+			TweenService:Create(pop, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			task.spawn(function()
+				-- cuenta del 0 al total
+				for k = 1, 20 do
+					if not lTotal.Parent then return end
+					lTotal.Text = "💰 Valen $" .. fmt(total * k / 20)
+					task.wait(0.03)
+				end
+				lTotal.Text = "💰 Valen $" .. fmt(total)
+			end)
+			pista.Text = "Decide en 🏅 Gradeo si van a la vitrina o se venden"
 			local bVer = temp(E.boton(esc, "🏅 Ir a Gradeo", C.morado, UDim2.new(0, 220, 0, 56), UDim2.new(0.5, -230, 1, -66), 62))
 			local bOk = temp(E.boton(esc, "¡Listo!", C.verde, UDim2.new(0, 220, 0, 56), UDim2.new(0.5, 10, 1, -66), 62))
 			bVer.Activated:Connect(function() capa.Visible = false; limpiar(); if irAGradeo then irAGradeo() end end)

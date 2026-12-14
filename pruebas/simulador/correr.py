@@ -47,7 +47,7 @@ def preparar():
     if os.path.exists(SIM): shutil.rmtree(SIM)
     os.makedirs(SIM)
     shutil.copy(os.path.join(RAIZ, "pruebas/simulador/roblox.luau"), os.path.join(SIM, "roblox.luau"))
-    for carpeta in ["server", "shared"]:
+    for carpeta in ["server", "shared", "client"]:  # client desde el 14 dic: las ventanas también se prueban
         base = os.path.join(RAIZ, "src", carpeta)
         for d, _, archivos in os.walk(base):
             rel = os.path.relpath(d, base)
@@ -103,8 +103,23 @@ def enums_invalidos():
                         malas.append("%s línea %d: Enum.%s.%s no existe" % (a, i, g, v))
     return malas
 
+def porcentajes_sueltos():
+    """Un «%» suelto dentro de string.format (ej. «20 % sobre») truena la función a la mitad.
+    Así se quedó sin botón la ventana del torneo personalizado el 14 dic. Se escribe «20 %%»."""
+    malas = []
+    for d, _, archivos in os.walk(os.path.join(RAIZ, "src")):
+        for a in archivos:
+            if not a.endswith(".luau"): continue
+            ruta = os.path.join(d, a)
+            for n, l in enumerate(open(ruta, encoding="utf-8"), 1):
+                for m in re.finditer(r'string\.format\(\s*"((?:[^"\\]|\\.)*)"', l):
+                    f = m.group(1).replace("%%", "")
+                    if re.search(r'%(?![-+#0]*\d*(?:\.\d+)?[sdifxXqcgeEaA])', f):
+                        malas.append("%s:%d · «%%» suelto en string.format (escribe %%%%)" % (os.path.relpath(ruta, RAIZ), n))
+    return malas
+
 def main():
-    malas = globales_desconocidas() + enums_invalidos()
+    malas = globales_desconocidas() + enums_invalidos() + porcentajes_sueltos()
     if malas:
         print("❌ variables o valores que no existen:\n   " + "\n   ".join(malas))
     else:
