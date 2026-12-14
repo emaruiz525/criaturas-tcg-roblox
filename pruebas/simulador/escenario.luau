@@ -520,6 +520,11 @@ paso("torneo personalizado · se inscriben poco a poco según qué tan atractivo
 	for _ = 1, 240 do t:tickInscripciones(); if empezo then break end end
 	t.organizarTorneo = orgViejo
 	assert(empezo, "con buen premio no se llenó en un día")
-	assert(Progreso.ritmoInscripcion(0.6, 3) < Progreso.ritmoInscripcion(1, 3) / 4, "el ritmo no castiga lo poco atractivo")
+	-- regla del 20 %: hasta 20 % de ganancia se llena en ~1 día; 50 % o más, nunca
+	local function diasPara(insc, premio) local r = Progreso.ritmoInscripcion(premio / (insc * 8), 3); return r > 0 and (8 / r) / 240 or math.huge end
+	assert(diasPara(30, 200) <= 1.05, "20 % de ganancia debería llenarse en un día: " .. diasPara(30, 200))
+	assert(diasPara(25, 200) <= 0.55, "sin ganancia debería llenarse en medio día")
+	assert(diasPara(34, 200) > 2, "35 % debería tardar varios días: " .. diasPara(34, 200))
+	assert(diasPara(75, 400) == math.huge, "50 % de ganancia no debería llenarse nunca")
 end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

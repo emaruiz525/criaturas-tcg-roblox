@@ -123,19 +123,28 @@ P.TORNEO_PERSONAL = {
 	inscripciones = { 1, 2, 3, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100 },
 	premios = { 0, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000 },
 }
--- Cuántos jugadores se inscriben por segundo de tienda abierta. atractivo = premio total / (inscripción × 8).
--- 1.0 → se llena en un día de tienda; 1.3 o más → en medio día; 0.6 → en ~5 días; 0.4 o menos → casi nunca.
+-- Cuántos jugadores se inscriben por segundo de tienda abierta (14 dic, regla de Emmanuel):
+-- el torneo sirve para mover cartas caras con una ganancia razonable, máximo ~20 % sobre el premio.
+--   ganancia = (inscripción × 8 − premio total) ÷ premio total
+--   0 % o menos → se llena en medio día · hasta 20 % → en un día · 35 % → varios días · 50 % o más → nadie
+function P.margenTorneo(atractivo) return 1 / math.max(atractivo, 0.001) - 1 end
 function P.ritmoInscripcion(atractivo, cal)
-	local f = math.clamp((atractivo - 0.3) / 0.7, 0, 1.6)
-	local porCal = 1 + ((cal or 3) - 3) * 0.08
-	return (8 / 240) * f * f * porCal
+	local m = P.margenTorneo(atractivo)
+	local dia = 8 / 240
+	local r
+	if m <= 0 then r = dia * 2
+	elseif m <= 0.2 then r = dia * (2 - m / 0.2)
+	elseif m < 0.5 then local x = (0.5 - m) / 0.3; r = dia * x * x
+	else r = 0 end
+	return r * (1 + ((cal or 3) - 3) * 0.08)
 end
 function P.textoAtractivo(atractivo)
-	if atractivo >= 1.3 then return "🔥 Muy atractivo: se llena en medio día" end
-	if atractivo >= 1 then return "😀 Atractivo: se llena en un día de tienda" end
-	if atractivo >= 0.8 then return "🙂 Normal: tarda unos 2 días" end
-	if atractivo >= 0.6 then return "😐 Poco atractivo: tarda casi una semana" end
-	return "🥶 Casi nadie se va a inscribir: el premio es muy poco para lo que cobras"
+	local m = P.margenTorneo(atractivo)
+	if m <= 0 then return "🔥 Se llena en medio día (no ganas, pero mueves la carta rápido)" end
+	if m <= 0.2 then return string.format("😀 Ganancia sana (%d %%): se llena en un día", math.floor(m * 100 + 0.5)) end
+	if m <= 0.35 then return string.format("😐 Ganancia alta (%d %%): tarda varios días", math.floor(m * 100 + 0.5)) end
+	if m < 0.5 then return string.format("🥶 Ganancia muy alta (%d %%): casi nadie se inscribe", math.floor(m * 100 + 0.5)) end
+	return "🚫 Nadie se inscribe: quieres ganar más de la mitad del premio (lo sano es hasta 20 %)"
 end
 P.NOMBRES_TORNEO = { "Leo", "Vale", "Iker", "Ximena", "Toto", "Renata", "Mateo", "Sofía", "Emi", "Dani", "Santi", "Regina", "Bruno", "Camila", "Diego", "Ana Pau", "Chuy", "Fer", "Moni", "Rodri" }
 

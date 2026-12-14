@@ -282,11 +282,13 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 	-- qué tan rápido se llena (la misma regla que el servidor: premio total contra inscripción × 8)
 	local function atractivo(insc, premio, valorCarta) return (premio + (valorCarta or 0)) / math.max(1, insc * 8) end
 	local function textoAtractivo(a)
-		if a >= 1.3 then return "🔥 Muy atractivo: se llena en medio día", C.verde end
-		if a >= 1 then return "😀 Atractivo: se llena en un día de tienda", C.verde end
-		if a >= 0.8 then return "🙂 Normal: tarda unos 2 días", C.oro end
-		if a >= 0.6 then return "😐 Poco atractivo: tarda casi una semana", C.naranja end
-		return "🥶 Casi nadie se va a inscribir: el premio es muy poco para lo que cobras", C.rojo
+		local m = 1 / math.max(a, 0.001) - 1
+		local pct = math.floor(m * 100 + 0.5)
+		if m <= 0 then return "🔥 Se llena en medio día (no ganas, pero mueves la carta rápido)", C.verde end
+		if m <= 0.2 then return string.format("😀 Ganancia sana (%d %%): se llena en un día", pct), C.verde end
+		if m <= 0.35 then return string.format("😐 Ganancia alta (%d %%): tarda varios días", pct), C.naranja end
+		if m < 0.5 then return string.format("🥶 Ganancia muy alta (%d %%): casi nadie se inscribe", pct), C.rojo end
+		return "🚫 Nadie se inscribe: quieres ganar más de la mitad del premio", C.rojo
 	end
 	local function pintarPersonal()
 		local v = ultimoPersonal or {}
@@ -344,7 +346,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 120); f.Position = UDim2.new(0, 0, 0, 210); f.BackgroundColor3 = C.fila; f.ZIndex = 22; f.Parent = cTor; E.redondo(f, 14)
 		E.texto(f, { Size = UDim2.new(1, -24, 0, 30), Position = UDim2.new(0, 12, 0, 8), Text = txt, TextColor3 = col, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 		E.texto(f, { Size = UDim2.new(1, -24, 0, 72), Position = UDim2.new(0, 12, 0, 42), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
-			Text = string.format("Cobras $%s × 8 = $%s · pagas $%s%s de premio → si se llena ganas $%s\nMientras más le conviene al jugador (premio alto para lo que paga), más rápido se inscriben. Si quieres ganar mucho, casi nadie llega.",
+			Text = string.format("Cobras $%s × 8 = $%s · pagas $%s%s de premio → si se llena ganas $%s\nLo sano es ganar hasta 20 % sobre el premio: así se llena en un día. Sirve para mover cartas caras (pon una gradeada de premio).",
 				fmt(borrador.insc), fmt(borrador.insc * 8), fmt(borrador.premio), vc > 0 and (" + carta de $" .. fmt(vc)) or "", fmt(ganas)) }, "cuerpo")
 		if v.ok then
 			local b = E.boton(cTor, "📋 Abrir inscripciones", C.verde, UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 350), 23)
