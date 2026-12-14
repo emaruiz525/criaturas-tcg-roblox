@@ -47,7 +47,7 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	end
 
 	-- ===================== La calle: jugadores del servidor =====================
-	local vCalle = E.ventana(gui, "La calle", "calle", 640, 480, C.azul)
+	local vCalle = E.ventana(gui, "La calle", "calle", 760, 500, C.azul)
 	local cab = Instance.new("Frame"); cab.Size = UDim2.new(1, -28, 0, 96); cab.Position = UDim2.new(0, 14, 0, 40); cab.BackgroundColor3 = C.fila; cab.ZIndex = 22; cab.Parent = vCalle.cuerpo; E.redondo(cab, E.R.fila)
 	local lMazo = E.texto(cab, { Size = UDim2.new(0, 190, 0, 20), Position = UDim2.new(0, 12, 0, 8), Text = "Tu mazo de duelo", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 	local lRecord = E.texto(cab, { Size = UDim2.new(0, 190, 0, 16), Position = UDim2.new(0, 12, 0, 30), Text = "", TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
@@ -58,7 +58,8 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	local bArmar = E.boton(cab, "🃏 Armar mazo", C.naranja, UDim2.new(0, 130, 0, 40), UDim2.new(1, -140, 0, 50), 23)
 	local lista = scroll(vCalle.cuerpo, UDim2.new(1, -28, 1, -160), UDim2.new(0, 14, 0, 146))
 
-	local function pintarCalle(r)
+	local pintarCalle
+	pintarCalle = function(r)
 		vaciar(filaMazo); vaciar(lista)
 		for _, m in ipairs(r.mazo or {}) do
 			local f = Instance.new("Frame"); f.Size = UDim2.new(0, 46, 0, 84); f.BackgroundTransparency = 1; f.ZIndex = 23; f.Parent = filaMazo
@@ -71,23 +72,42 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		local solo = #r.jugadores <= 1
 		for i, j in ipairs(r.jugadores) do
 			local f = E.fila(lista, 70, 22, j.yo and C.filaVerde or nil); f.LayoutOrder = i
-			E.texto(f, { Size = UDim2.new(0, 230, 0, 26), Position = UDim2.new(0, 14, 0, 9), Text = (j.yo and "🏪 " or "👤 ") .. j.nombre .. (j.yo and " (tú)" or ""), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
-			E.texto(f, { Size = UDim2.new(0, 230, 0, 16), Position = UDim2.new(0, 14, 0, 40), Text = string.format("Nivel %d · duelos %d–%d%s", j.nivel, j.record.g or 0, j.record.p or 0, j.ocupado and " · ocupado" or ""), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			local etiquetaAyuda = j.meAyuda and " · 🤝 te ayuda" or (j.leAyudo and " · 🤝 le ayudas" or "")
+			E.texto(f, { Size = UDim2.new(0, 240, 0, 26), Position = UDim2.new(0, 14, 0, 6), Text = (j.yo and "🏪 " or "👤 ") .. j.nombre .. (j.yo and " (tú)" or "") .. etiquetaAyuda, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			E.texto(f, { Size = UDim2.new(0, 240, 0, 16), Position = UDim2.new(0, 14, 0, 32), Text = string.format("Nivel %d · duelos %d–%d%s", j.nivel, j.record.g or 0, j.record.p or 0, j.ocupado and " · ocupado" or ""), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			if j.caraCara then
+				local cc = j.caraCara
+				E.texto(f, { Size = UDim2.new(0, 240, 0, 16), Position = UDim2.new(0, 14, 0, 50), Text = string.format("⚔️ Cara a cara: tú %d – %d %s%s", cc.yo, cc.el, j.nombre, (cc.empates or 0) > 0 and string.format(" (%d empates)", cc.empates) or ""), TextColor3 = cc.yo >= cc.el and C.verdeSombra or C.rojoSombra, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			end
 			if j.yo then
 				local b = E.boton(f, "Ir a mi tienda", C.verde, UDim2.new(0, 160, 0, 50), UDim2.new(1, -170, 0.5, -26), 23)
 				b.Activated:Connect(function() if pedir("ir", j.id) then vCalle.cerrar() end end)
 			else
-				local bV = E.boton(f, "Visitar", C.azul, UDim2.new(0, 100, 0, 50), UDim2.new(1, -330, 0.5, -26), 23)
-				local bI = E.boton(f, "Cambiar", C.naranja, UDim2.new(0, 100, 0, 50), UDim2.new(1, -220, 0.5, -26), 23)
-				local bD = E.boton(f, "Duelo", C.morado, UDim2.new(0, 100, 0, 50), UDim2.new(1, -110, 0.5, -26), 23)
+				local function btn(texto, color, k) return E.boton(f, texto, color, UDim2.new(0, 84, 0, 50), UDim2.new(1, -8 - 88 * k, 0.5, -26), 23) end
+				local bV = btn("Visitar", C.azul, 5)
+				local bA
+				if j.meAyuda then bA = btn("Quitar 🤝", C.rojo, 4)
+				elseif j.leAyudo then bA = btn("Dejar 🤝", C.rojo, 4)
+				else bA = btn("Ayudante", C.verde, 4) end
+				local bI = btn("Cambiar", C.naranja, 3)
+				local bS = btn("Vender", C.oro, 2)
+				local bD = btn("Duelo", C.morado, 1)
 				bV.Activated:Connect(function() if pedir("ir", j.id) then vCalle.cerrar() end end)
+				bA.Activated:Connect(function()
+					local r
+					if j.meAyuda then r = pedir("quitarAyudante")
+					elseif j.leAyudo then r = pedir("dejarAyudar")
+					else r = pedir("invitar", j.id, "ayudante") end
+					if r and r.ok then local nr = pedir("lista"); if nr then pintarCalle(nr) end end
+				end)
 				bI.Activated:Connect(function() pedir("invitar", j.id, "intercambio") end)
+				bS.Activated:Connect(function() pedir("invitar", j.id, "venta") end)
 				bD.Activated:Connect(function() pedir("invitar", j.id, "duelo") end)
 			end
 		end
 		if solo then
 			local f = E.fila(lista, 70, 22); f.LayoutOrder = 99
-			E.texto(f, { Size = UDim2.new(1, -28, 1, -16), Position = UDim2.new(0, 14, 0, 8), Text = "Estás solo en este servidor. Invita a un amigo: su tienda aparece en tu misma calle y aquí podrán visitarse, intercambiar cartas y retarse a duelo.", TextColor3 = C.tinta2, TextWrapped = true, ZIndex = 23 }, "cuerpo")
+			E.texto(f, { Size = UDim2.new(1, -28, 1, -16), Position = UDim2.new(0, 14, 0, 8), Text = "Estás solo en este servidor. Invita a un amigo: su tienda aparece en tu misma calle y aquí podrán visitarse, ayudarse en la tienda, intercambiar o venderse cartas y retarse a duelo.", TextColor3 = C.tinta2, TextWrapped = true, ZIndex = 23 }, "cuerpo")
 		end
 	end
 	function api.calle()
@@ -125,11 +145,23 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	local bAceptar = E.boton(vTrato.cuerpo, "Aceptar", C.verde, UDim2.new(0, 160, 0, 60), UDim2.new(1, -174, 1, -150), 23)
 	local bCancelarT = E.boton(vTrato.cuerpo, "Cancelar", C.rojo, UDim2.new(0, 160, 0, 50), UDim2.new(1, -174, 1, -80), 23)
 	E.texto(vTrato.cuerpo, { Size = UDim2.new(0, 160, 0, 60), Position = UDim2.new(1, -174, 0, 264), Text = "Cuando los dos acepten, se cambian las cartas. Si alguien cambia algo, hay que volver a aceptar.", TextColor3 = C.tinta2, TextWrapped = true, ZIndex = 23 }, "cuerpo")
+	-- Venta directa (7.13): el que vende pone cartas y precio; el que compra solo acepta y paga
+	local filaPrecio = Instance.new("Frame"); filaPrecio.Size = UDim2.new(0, 160, 0, 120); filaPrecio.Position = UDim2.new(1, -174, 0, 330); filaPrecio.BackgroundTransparency = 1; filaPrecio.ZIndex = 23; filaPrecio.Visible = false; filaPrecio.Parent = vTrato.cuerpo
+	local lPrecio = E.texto(filaPrecio, { Size = UDim2.new(1, 0, 0, 22), Text = "Precio: $0", ZIndex = 24 }, "titulo")
+	local cajaPrecio = Instance.new("TextBox"); cajaPrecio.Size = UDim2.new(1, 0, 0, 36); cajaPrecio.Position = UDim2.new(0, 0, 0, 26); cajaPrecio.PlaceholderText = "Precio en $"; cajaPrecio.Text = ""
+	cajaPrecio.Font = Enum.Font.FredokaOne; cajaPrecio.TextSize = 20; cajaPrecio.BackgroundColor3 = Color3.new(1, 1, 1); cajaPrecio.TextColor3 = C.tinta; cajaPrecio.ZIndex = 24; cajaPrecio.ClearTextOnFocus = false; cajaPrecio.Parent = filaPrecio; E.redondo(cajaPrecio, 8)
+	local bPrecio = E.boton(filaPrecio, "Poner precio", C.oro, UDim2.new(1, 0, 0, 44), UDim2.new(0, 0, 0, 68), 24)
+	bPrecio.Activated:Connect(function() local v = tonumber((string.gsub(cajaPrecio.Text, "[^%d%.]", ""))); if v then pedir("precio", v) else ui.aviso("⚠️ Escribe un número", "error") end end)
 	local tratoAbierto = false
 	local function pintarTrato(st, coleccion)
 		tratoAbierto = true
-		vTrato.titulo.Text = "Intercambio con " .. st.otro
-		ladoEl.t.Text = st.otro .. " te da"
+		vTrato.titulo.Text = (st.venta and (st.soyVendedor and "Le vendes a " or "Le compras a ") or "Intercambio con ") .. st.otro
+		ladoEl.t.Text = st.otro .. (st.venta and (st.soyVendedor and " te paga" or " te vende") or " te da")
+		ladoYo.t.Text = st.venta and (st.soyVendedor and "Tú vendes" or "Tú pagas") or "Tú das"
+		filaPrecio.Visible = st.venta == true
+		bPrecio.Visible = st.soyVendedor == true; cajaPrecio.Visible = st.soyVendedor == true
+		lPrecio.Text = st.venta and ("Precio: $" .. fmt(st.precio or 0)) or ""
+		picker.Visible = not (st.venta and not st.soyVendedor)
 		for _, par in ipairs({ { ladoYo, st.yo, true }, { ladoEl, st.el, false } }) do
 			local L, datos, mio = par[1], par[2], par[3]
 			vaciar(L.fila)
@@ -139,7 +171,8 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 				E.texto(b, { Size = UDim2.new(1, 0, 0, 14), Position = UDim2.new(0, 0, 0, 86), Text = "$" .. fmt(c.valor), TextColor3 = C.verdeSombra, ZIndex = 25 }, "titulo")
 				if mio then b.Activated:Connect(function() pedir("quitar", i) end) end
 			end
-			L.est.Text = string.format("Valor: $%s%s", fmt(datos.valor), datos.acepto and "  ·  ✓ ACEPTÓ" or "")
+			local pago = st.venta and ((mio ~= st.soyVendedor) and string.format("  ·  paga $%s", fmt(st.precio or 0)) or "") or ""
+			L.est.Text = string.format("Valor: $%s%s%s", fmt(datos.valor), pago, datos.acepto and "  ·  ✓ ACEPTÓ" or "")
 			L.est.TextColor3 = datos.acepto and C.verdeSombra or C.tinta2
 		end
 		E.pintarBoton(bAceptar, st.yo.acepto and C.gris or C.verde, st.yo.acepto and "Esperando…" or "Aceptar")
@@ -314,6 +347,7 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 			local f = st.fin
 			task.delay(st.ultima and 1.3 or 0, function()
 				lMsg.Text = (f.gano and "🏆 ¡Ganaste el duelo!" or f.empate and "🤝 Empate" or "Perdiste el duelo") .. (f.motivo and (" · " .. f.motivo) or "") .. (f.xp > 0 and (" · +" .. f.xp .. " XP") or "")
+					.. (f.caraCara and string.format("  ·  Cara a cara: tú %d – %d %s", f.caraCara.yo, f.caraCara.el, f.caraCara.nombre or "") or "")
 				lMsg.TextColor3 = f.gano and C.verdeSombra or C.rojoSombra
 			end)
 			bRendirse.Visible = false; bSeguir.Visible = true
@@ -415,7 +449,8 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	Remotos.CalleEv.OnClientEvent:Connect(function(que, a, b)
 		if que == "invitacion" then
 			invActual = a
-			lInv.Text = string.format("%s te invita a %s", a.nombre, a.tipo == "duelo" and "un ⚔️ duelo" or "🔁 intercambiar cartas")
+			local QUE = { duelo = "un ⚔️ duelo", intercambio = "🔁 intercambiar cartas", venta = "💰 comprarle cartas (él pone el precio)", ayudante = "🤝 ser su ayudante en su tienda (cargar cajas, acomodar y cobrar)" }
+			lInv.Text = string.format("%s te invita a %s", a.nombre, QUE[a.tipo] or "jugar")
 			contInv.Visible = true
 			local esta = a
 			task.delay(a.seg or 30, function() if invActual == esta then cerrarInv() end end)
@@ -424,7 +459,7 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		elseif que == "tratoFin" then
 			tratoAbierto = false
 			vTrato.cerrar()
-			if a then ui.aviso(a, string.find(a, "hecho") and "bien" or "error") end
+			if a then ui.aviso(a, (string.find(a, "hecho") or string.find(a, "Vendiste") or string.find(a, "Compraste")) and "bien" or "error") end
 			if b then pintarPerfil(b) end
 		elseif que == "duelo" then
 			pintarDuelo(a)

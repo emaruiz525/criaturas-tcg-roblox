@@ -25,7 +25,7 @@ P.DESBLOQUEOS = { -- web: UNLOCKS (adaptado a lo que ya existe en Roblox)
 -- ===== Misiones (web: retencion.js) =====
 -- Misiones diarias: duran un día real (cambian a las 00:00 UTC), así que piden ~20-30 minutos de juego
 -- (unos 5 días de tienda de 4 minutos). Un día de tienda da más o menos 10 + 2×nivel clientes atendidos.
-P.MISIONES_VERSION = 2
+P.MISIONES_VERSION = 3 -- 3: misión extra con amigos (7.13)
 P.MISIONES = {
 	{ id = "packs", txt = "Vende {n} sobres", key = "packs", meta = function(l) return 60 + 12 * l end },
 	{ id = "served", txt = "Atiende a {n} clientes", key = "served", meta = function(l) return 45 + 9 * l end },
@@ -37,7 +37,13 @@ P.MISIONES = {
 	{ id = "duelos", txt = "Gana {n} duelos (práctica, torneo o contra otros)", key = "duelosGanados", meta = function() return 3 end, min = 2 },
 	{ id = "reciclar", txt = "Recicla {n} cajas vacías", key = "cajasTiradas", meta = function(l) return 6 + math.floor(l / 2) end },
 }
-local MISION = {}; for _, m in ipairs(P.MISIONES) do MISION[m.id] = m end -- se borró por error en 85ebdc4 y rompía «ver»
+-- Misión extra con amigos (7.13): una al día desde el nivel 2; no cuenta para el sobre de regalo de las 3
+P.MISIONES_AMIGO = {
+	{ id = "jugarAmigo", txt = "👫 Extra: juega un duelo contra un amigo", key = "duelosAmigo", meta = function() return 1 end },
+	{ id = "ganarAmigo", txt = "👫 Extra: gana un duelo contra un amigo", key = "duelosAmigoGanados", meta = function() return 1 end },
+}
+local MISION = {}; for _, m in ipairs(P.MISIONES) do MISION[m.id] = m end
+for _, m in ipairs(P.MISIONES_AMIGO) do MISION[m.id] = m end -- se borró por error en 85ebdc4 y rompía «ver»
 function P.premioMision(l) return { dinero = 40 + 12 * l, xp = 25 + 8 * l } end -- más premio porque piden más juego
 
 -- ===== Recompensas diarias (web: RACHA; se repite cada 7 días) =====
@@ -272,6 +278,10 @@ function P.nuevasMisiones(p, dia)
 		local m = table.remove(pool, math.random(1, #pool))
 		table.insert(lista, { id = m.id, meta = m.meta(p.nivel), hecha = false, cobrada = false })
 	end
+	if p.nivel >= 2 then
+		local m = P.MISIONES_AMIGO[math.random(1, #P.MISIONES_AMIGO)]
+		table.insert(lista, { id = m.id, meta = m.meta(p.nivel), hecha = false, cobrada = false, extra = true })
+	end
 	p.misiones = { dia = dia, lista = lista, bono = false, cont = {}, v = P.MISIONES_VERSION }
 end
 function P.textoMision(m)
@@ -304,8 +314,8 @@ function P.cobrarMision(p, i, alSubir, avisar)
 	p.dinero = r2(p.dinero + pr.dinero)
 	P.darXP(p, pr.xp, alSubir)
 	local todas = true
-	for _, x in ipairs(ms.lista) do if not x.cobrada then todas = false end end
-	if todas and not ms.bono then
+	for _, x in ipairs(ms.lista) do if not x.cobrada and not x.extra then todas = false end end
+	if todas and not ms.bono and not m.extra then
 		ms.bono = true
 		local t = p.nivel >= 3 and "premium" or "origen"
 		p.sobresRegalo[t] = (p.sobresRegalo[t] or 0) + 1

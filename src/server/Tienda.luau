@@ -367,12 +367,14 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	t:pintarLocal() -- ampliación, estantes 5 y 6 y mesas de juego (si ya los compró)
 	t:pintarColores() -- colores que eligió en 🛠️ Construir → Pintar
 	t:pintarMercancia() -- botanas, refrescos, micas… en el mostrador (7.12)
-	pDejar.Triggered:Connect(function(quien) if quien == jugador then t:dejarCaja() end end)
-	pTirar.Triggered:Connect(function(quien) if quien == jugador then t:tirarCaja() end end)
+	pDejar.Triggered:Connect(function(quien) if t:puede(quien) then t:dejarCaja(quien) end end)
+	pTirar.Triggered:Connect(function(quien) if t:puede(quien) then t:tirarCaja(quien) end end)
 	pCobrar.Triggered:Connect(function(quien)
-		if quien ~= jugador then return end
+		if not t:puede(quien) then return end
 		local tk, n = t:iniciarCobro()
-		if tk and t.abrirCobro then t.abrirCobro(tk, n) end
+		-- el ayudante cobra con su propia pantalla de caja; el dinero es del dueño (7.13)
+		local destino = quien == jugador and t or Tienda.de(quien)
+		if tk and destino and destino.abrirCobro then destino.abrirCobro(tk, n) end
 	end)
 	jugador.CharacterAdded:Connect(function() task.wait(0.5); t:pintarMano() end)
 
@@ -387,15 +389,15 @@ function Tienda:conectarEstante(i)
 	local e, jugador = self.estantes[i], self.jugador
 	local soltado = true
 	e.prompt.Triggered:Connect(function(quien)
-		if quien ~= jugador then return end
+		if not self:puede(quien) then return end
 		soltado = false
-		if not self:acomodar(i, true) then return end
+		if not self:acomodar(i, true, quien) then return end
 		task.spawn(function()
 			task.wait(0.35)
-			while not soltado and self:acomodar(i, false) do task.wait(0.2) end
+			while not soltado and self:acomodar(i, false, quien) do task.wait(0.2) end
 		end)
 	end)
-	e.prompt.TriggerEnded:Connect(function(quien) if quien == jugador then soltado = true end end)
+	e.prompt.TriggerEnded:Connect(function(quien) if self:puede(quien) then soltado = true end end)
 	e.pTomar.Triggered:Connect(function(quien) if quien == jugador then self:tomarUno(i) end end)
 end
 
@@ -608,7 +610,7 @@ function Tienda:migrar()
 	-- lo que venía en camino cuando te saliste ya llegó
 	for _, tipo in ipairs(ti.pendientes or {}) do table.insert(ti.cajas, { tipo = tipo, n = CAJA_SOBRES }) end
 	ti.pendientes = {}
-	for _, c in ipairs(ti.cajas) do c.mano = nil; c.lleva = nil end
+	for _, c in ipairs(ti.cajas) do c.mano = nil; c.manoA = nil; c.lleva = nil end
 	-- precios y mercado (web: S.prices y S.market, empiezan en el precio de mercado)
 	p.precios = p.precios or {}
 	p.mercado = p.mercado or {}
@@ -619,9 +621,18 @@ function Tienda:migrar()
 	end
 end
 
-function Tienda:mano()
-	for _, c in ipairs(self.perfil.tienda.cajas) do if c.mano then return c end end
+function Tienda:mano(quien)
+	local campo = (quien and quien ~= self.jugador) and "manoA" or "mano"
+	for _, c in ipairs(self.perfil.tienda.cajas) do if c[campo] then return c end end
 	return nil
+end
+-- cualquiera de las dos manos (para pintar los lugares verdes y los botones compartidos)
+function Tienda:manoAlguna() return self:mano() or (self.ayudante and self:mano(self.ayudante)) end
+function Tienda:puede(quien) return quien == self.jugador or (self.ayudante ~= nil and quien == self.ayudante) end
+function Tienda:avisarA(quien, msg)
+	if not quien or quien == self.jugador then self.avisar(msg); return end
+	local t = Tienda.de(quien)
+	if t and t.avisar then t.avisar(msg) end
 end
 
 function Tienda:tiposInfo()
@@ -650,7 +661,7 @@ function Tienda:estado()
 	for i, e in ipairs(ti.estantes) do est[i] = { tipo = e.tipo, n = e.n, nombre = e.tipo and defSobre(e.tipo).corto or nil } end
 	local m = self:mano()
 	local piso = 0
-	for _, c in ipairs(ti.cajas) do if not c.mano then piso += 1 end end
+	for _, c in ipairs(ti.cajas) do if not c.mano and not c.manoA then piso += 1 end end
 	return { caja = self.caja, duracion = DURACION_DIA, capacidad = CAP_ESTANTE, estantes = est, cajasPiso = piso, enCamino = self.enCamino, espacio = self:espacioCajas(), maxCajas = MAX_CAJAS,
 		mano = m and { tipo = m.tipo, n = m.n, nombre = defSobre(m.tipo).corto } or nil, tipos = self:tiposInfo(),
 		dia = ti.dia, calificacion = (Progreso.calificacion(self.perfil)), merc = self.perfil.mercancia, nivel = self.perfil.nivel, abierta = self.abierta, puertasCerradas = self.puertasCerradas, clientes = self.clientes, restante = math.max(0, math.floor(self.restante)), hoy = self.hoy, fila = #self.fila }
@@ -687,7 +698,7 @@ function Tienda:pintarEstantes()
 			sobre3D(e.sobres, st.tipo, e.cf * CFrame.new(-4.03 + col * 1.15, y + 0.8, -0.3) * CFrame.Angles(math.rad(8), 0, 0))
 		end
 		-- Con una caja en los brazos: lugares en verde donde caben sus sobres
-		local m = self:mano()
+		local m = self:manoAlguna()
 		if m and m.n > 0 and (not st.tipo or st.n == 0 or st.tipo == m.tipo) then
 			for k = st.n + 1, math.min(CAP_ESTANTE, st.n + m.n) do
 				local fila, col = math.floor((k - 1) / 8), (k - 1) % 8
@@ -701,11 +712,12 @@ function Tienda:pintarEstantes()
 end
 
 function Tienda:pintarPrompts()
-	local m = self:mano()
+	local m = self:manoAlguna()
+	local mia = self:mano()
 	for i, e in ipairs(self.estantes) do
 		e.prompt.ActionText = (m and m.n > 0) and string.format("Acomodar %s (%d)", defSobre(m.tipo).corto, m.n) or "Ver estante"
 	end
-	for i, e in ipairs(self.estantes) do e.pTomar.Enabled = m == nil and self.perfil.tienda.estantes[i].n > 0 end
+	for i, e in ipairs(self.estantes) do e.pTomar.Enabled = mia == nil and self.perfil.tienda.estantes[i].n > 0 end
 	self.pDejar.Enabled = m ~= nil and m.n > 0
 	self.pTirar.Enabled = m ~= nil
 	self.pTirar.ActionText = (m and m.n > 0) and "Tirar caja" or "Tirar caja vacía"
@@ -716,7 +728,7 @@ function Tienda:pintarCajas()
 	self.cajasPiso:ClearAllChildren()
 	local k = 0
 	for _, c in ipairs(self.perfil.tienda.cajas) do
-		if not c.mano and not c.lleva then
+		if not c.mano and not c.manoA and not c.lleva then
 			k += 1
 			local col, fil = (k - 1) % 3, math.floor((k - 1) / 3)
 			local caja = parte({ Name = "Caja", Size = Vector3.new(2.3, 1.8, 2.1), Position = self.zona + Vector3.new(-2.8 + col * 2.8, 1.66, -1.2 + fil * 2.4), Color = Color3.fromRGB(196, 150, 95), Material = Enum.Material.Cardboard }, self.cajasPiso)
@@ -724,17 +736,21 @@ function Tienda:pintarCajas()
 			cartel(caja, string.format("%s\n%d", defSobre(c.tipo).corto, c.n), Enum.NormalId.Top)
 			local pr = Instance.new("ProximityPrompt"); pr.Style = Enum.ProximityPromptStyle.Custom; pr.ActionText = "Cargar caja"; pr.ObjectText = string.format("%d sobres %s", c.n, defSobre(c.tipo).corto)
 			pr.HoldDuration = 0; pr.MaxActivationDistance = 8; pr.RequiresLineOfSight = false; pr.Parent = caja
-			pr.Triggered:Connect(function(quien) if quien == self.jugador then self:cargarCaja(c) end end)
+			pr.Triggered:Connect(function(quien) if self:puede(quien) then self:cargarCaja(c, quien) end end)
 		end
 	end
 end
 
 -- La caja que llevas en los brazos (soldada al personaje)
 function Tienda:pintarMano()
-	local char = self.jugador.Character
+	self:pintarManoDe(self.jugador)
+	if self.ayudante then self:pintarManoDe(self.ayudante) end
+end
+function Tienda:pintarManoDe(quien)
+	local char = quien.Character
 	if not char then return end
 	local vieja = char:FindFirstChild("CajaEnMano"); if vieja then vieja:Destroy() end
-	local m = self:mano()
+	local m = self:mano(quien)
 	if not m then return end
 	local raiz = char:FindFirstChild("HumanoidRootPart")
 	if not raiz then return end
@@ -972,7 +988,7 @@ function Tienda:cicloSurtidor(e)
 		-- buscar una caja con sobres que quepan en algún estante
 		local caja, est
 		for _, c in ipairs(p.tienda.cajas) do
-			if not c.mano and not c.lleva and c.n > 0 then
+			if not c.mano and not c.manoA and not c.lleva and c.n > 0 then
 				for i, st in ipairs(p.tienda.estantes) do
 					if st.n < CAP_ESTANTE and (not st.tipo or st.n == 0 or st.tipo == c.tipo) then caja, est = c, i; break end
 				end
@@ -1135,50 +1151,52 @@ function Tienda:llegaRepartidor(tipo, cantidad, porCaja)
 	end)
 end
 
-function Tienda:cargarCaja(c)
-	if self:mano() then self.avisar("Ya llevas una caja: acomódala o déjala en la plataforma de entregas"); return end
-	if not table.find(self.perfil.tienda.cajas, c) then return end
-	c.mano = true
-	self.avisar(string.format("📦 Llevas %d sobres %s: ve a un estante y mantén presionado para acomodar", c.n, defSobre(c.tipo).corto))
+function Tienda:cargarCaja(c, quien)
+	quien = quien or self.jugador
+	if self:mano(quien) then self:avisarA(quien, "Ya llevas una caja: acomódala o déjala en la plataforma de entregas"); return end
+	if not table.find(self.perfil.tienda.cajas, c) or c.mano or c.manoA or c.lleva then return end
+	if quien == self.jugador then c.mano = true else c.manoA = true end
+	self:avisarA(quien, string.format("📦 Llevas %d sobres %s: ve a un estante y mantén presionado para acomodar", c.n, defSobre(c.tipo).corto))
 	self:cambioCajas()
 end
 
-function Tienda:dejarCaja()
-	local m = self:mano()
+function Tienda:dejarCaja(quien)
+	local m = self:mano(quien)
 	if not m then return end
-	m.mano = nil
+	m.mano = nil; m.manoA = nil
 	self:cambioCajas()
 end
 
-function Tienda:tirarCaja()
-	local m = self:mano()
+function Tienda:tirarCaja(quien)
+	local m = self:mano(quien)
 	if not m then return end
-	if m.n > 0 then self.avisar(string.format("Aún tiene %d sobres: acomódalos o déjala en la plataforma de entregas", m.n)); return end
+	if m.n > 0 then self:avisarA(quien, string.format("Aún tiene %d sobres: acomódalos o déjala en la plataforma de entregas", m.n)); return end
 	table.remove(self.perfil.tienda.cajas, table.find(self.perfil.tienda.cajas, m))
-	self.avisar("♻️ Caja reciclada")
+	self:avisarA(quien, "♻️ Caja reciclada")
+	if quien and quien ~= self.jugador then self:premioAyudante(quien, 5) end
 	self:sumar("cajasTiradas", 1)
 	self:cambioCajas()
 end
 
 -- Acomodar un sobre en el estante i (web: restock). Devuelve si se puede seguir.
-function Tienda:acomodar(i, primero)
+function Tienda:acomodar(i, primero, quien)
 	local p = self.perfil
 	local st = p.tienda.estantes[i]
-	local m = self:mano()
+	local m = self:mano(quien)
 	if not m or m.n <= 0 then
 		if primero then
-			if st.tipo and st.n > 0 then self.avisar(string.format("Estante %d: %d sobres %s a $%s", i, st.n, defSobre(st.tipo).corto, Coleccion.fmt(p.precios[st.tipo])))
-			else self.avisar("Estante vacío: carga una caja de la plataforma de ENTREGA, afuera 📦") end
+			if st.tipo and st.n > 0 then self:avisarA(quien, string.format("Estante %d: %d sobres %s a $%s", i, st.n, defSobre(st.tipo).corto, Coleccion.fmt(p.precios[st.tipo])))
+			else self:avisarA(quien, "Estante vacío: carga una caja de la plataforma de ENTREGA, afuera 📦") end
 		end
 		return false
 	end
-	if st.tipo and st.tipo ~= m.tipo and st.n > 0 then if primero then self.avisar("Ese estante tiene otro producto") end return false end
-	if st.n >= CAP_ESTANTE then if primero then self.avisar("Estante lleno") end return false end
+	if st.tipo and st.tipo ~= m.tipo and st.n > 0 then if primero then self:avisarA(quien, "Ese estante tiene otro producto") end return false end
+	if st.n >= CAP_ESTANTE then if primero then self:avisarA(quien, "Estante lleno") end return false end
 	st.tipo = m.tipo; st.n += 1; m.n -= 1
 	self:pintarEstantes()
 	if m.n <= 0 then
 		m.n = 0
-		self.avisar("📦 Caja vacía: tírala en el contenedor verde ♻️")
+		self:avisarA(quien, "📦 Caja vacía: tírala en el contenedor verde ♻️")
 		self:pintarMano(); self:emitir()
 		return false
 	end
@@ -1657,4 +1675,5 @@ Tienda._h = { parte = parte, cartel = cartel, globo = globo, frase = frase, r2 =
 	POS_ESTANTES_SALA = POS_ESTANTES_SALA, temporadaHoy = temporadaHoy, disponible = disponible }
 require(script.Parent:WaitForChild("TiendaExtra"))(Tienda)
 require(script.Parent:WaitForChild("TiendaNegocio"))(Tienda)
+require(script.Parent:WaitForChild("TiendaAmigos"))(Tienda)
 return Tienda

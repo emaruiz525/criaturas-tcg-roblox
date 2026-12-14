@@ -44,7 +44,8 @@ function Calle.iniciar(deps)
 			for _, k in ipairs(tr.oferta[j]) do local c = cartaInfo(k); v += c.valor; table.insert(l, c) end
 			return { cartas = l, valor = math.floor(v * 100 + 0.5) / 100, acepto = tr.acepto[j] == true }
 		end
-		return { otro = nombre(otro), yo = lado(para), el = lado(otro) }
+		return { otro = nombre(otro), yo = lado(para), el = lado(otro), venta = tr.venta, soyVendedor = tr.venta and tr.vendedor == para, precio = tr.precio or 0,
+			dinero = Perfiles.cargados[para] and Perfiles.cargados[para].dinero }
 	end
 	local function pintarTrato(tr)
 		for _, j in ipairs({ tr.a, tr.b }) do
@@ -79,6 +80,24 @@ function Calle.iniciar(deps)
 				a.coleccion[k] = (a.coleccion[k] or 0) + 1
 			end
 		end
+		if tr.venta then
+			-- venta directa: las cartas del vendedor por dinero del comprador
+			local comprador = tr.vendedor == tr.a and tr.b or tr.a
+			local pc, pv = Perfiles.cargados[comprador], Perfiles.cargados[tr.vendedor]
+			local precio = tr.precio or 0
+			if pc.dinero < precio then return cerrarTrato(tr, "💸 A " .. nombre(comprador) .. " ya no le alcanzaba: se canceló la venta") end
+			pc.dinero = Coleccion.r2(pc.dinero - precio); pv.dinero = Coleccion.r2(pv.dinero + precio)
+			mover(pv, pc, tr.oferta[tr.vendedor])
+			local n = #tr.oferta[tr.vendedor]
+			for _, par in ipairs({ { tr.a, pa }, { tr.b, pb } }) do Progreso.darXP(par[2], 5, Tienda.de(par[1]) and Tienda.de(par[1]).alSubir); guardar(par[1]) end
+			for _, j in ipairs({ tr.a, tr.b }) do tratos[j] = nil end
+			for _, j in ipairs({ tr.a, tr.b }) do
+				local msg = j == tr.vendedor and string.format("💰 ¡Vendiste %d carta%s a %s por $%s! +5 XP", n, n == 1 and "" or "s", nombre(comprador), Coleccion.fmt(precio))
+					or string.format("🛒 ¡Compraste %d carta%s a %s por $%s! +5 XP", n, n == 1 and "" or "s", nombre(tr.vendedor), Coleccion.fmt(precio))
+				if j.Parent then eCalle:FireClient(j, "tratoFin", msg, resumen(Perfiles.cargados[j], j)) end
+			end
+			return
+		end
 		mover(pa, pb, tr.oferta[tr.a]); mover(pb, pa, tr.oferta[tr.b])
 		for _, par in ipairs({ { tr.a, pa }, { tr.b, pb } }) do
 			Progreso.sumar(par[2], "intercambios", 1)
@@ -89,6 +108,22 @@ function Calle.iniciar(deps)
 		for _, j in ipairs({ tr.a, tr.b }) do
 			if j.Parent then eCalle:FireClient(j, "tratoFin", "🔁 ¡Intercambio hecho! +5 XP", resumen(Perfiles.cargados[j], j)) end
 		end
+	end
+
+	-- ===== Marcador cara a cara (7.13): cuántas veces le has ganado a cada amigo =====
+	local function marcador(p, otro, resultado)
+		p.caraCara = p.caraCara or {}
+		local k = tostring(otro.UserId)
+		local m = p.caraCara[k] or { g = 0, p = 0, e = 0 }
+		m.nombre = nombre(otro)
+		if resultado then m[resultado] = (m[resultado] or 0) + 1 end
+		p.caraCara[k] = m
+		return { yo = m.g, el = m.p, empates = m.e, nombre = m.nombre }
+	end
+	local function verMarcador(p, otro)
+		local m = p.caraCara and p.caraCara[tostring(otro.UserId)]
+		if not m then return nil end
+		return { yo = m.g or 0, el = m.p or 0, empates = m.e or 0 }
 	end
 
 	-- ===== Duelos =====
@@ -151,10 +186,19 @@ function Calle.iniciar(deps)
 				elseif d.practica then xp = gano and 5 or 0
 				else xp = gano and 15 or (empate and 8 or 5) end
 				if gano then p.duelos.g += 1; Progreso.sumar(p, "duelosGanados", 1, Tienda.de(j) and Tienda.de(j).avisar) elseif not empate then p.duelos.p += 1 end
+				-- contra un amigo: misión extra y marcador cara a cara (se guarda en el perfil de cada uno)
+				local cc
+				if not d.practica then
+					local otro = d.a == j and d.b or d.a
+					local av = Tienda.de(j) and Tienda.de(j).avisar
+					Progreso.sumar(p, "duelosAmigo", 1, av)
+					if gano then Progreso.sumar(p, "duelosAmigoGanados", 1, av) end
+					cc = marcador(p, otro, gano and "g" or (empate and "e" or "p"))
+				end
 				if xp > 0 then Progreso.darXP(p, xp, Tienda.de(j) and Tienda.de(j).alSubir) end
 				local extra
 				if d.alTerminar then extra = d.alTerminar(gano, motivo ~= nil and string.find(motivo, "rindió") ~= nil) end
-				d.fin[j] = { gano = gano, empate = empate, xp = xp, motivo = extra or motivo, record = p.duelos, perfil = resumen(p, j) }
+				d.fin[j] = { gano = gano, empate = empate, xp = xp, motivo = extra or motivo, record = p.duelos, perfil = resumen(p, j), caraCara = cc }
 			end
 		end
 		pintarDuelo(d)
@@ -246,13 +290,15 @@ function Calle.iniciar(deps)
 				local po = Perfiles.cargados[o]
 				if po then
 					table.insert(l, { id = o.UserId, nombre = nombre(o), nivel = po.nivel, yo = o == j, ocupado = ocupado(o),
-						record = po.duelos or { g = 0, p = 0 }, mazo = #Duelo.miMazo(po) })
+						record = po.duelos or { g = 0, p = 0 }, mazo = #Duelo.miMazo(po), caraCara = o ~= j and verMarcador(p, o) or nil,
+						meAyuda = Tienda.de(j) ~= nil and Tienda.de(j).ayudante == o, leAyudo = Tienda.de(o) ~= nil and Tienda.de(o).ayudante == j })
 				end
 			end
 			table.sort(l, function(x, y) if x.yo ~= y.yo then return x.yo end return x.nombre < y.nombre end)
 			local mio = {}
 			for _, k in ipairs(Duelo.miMazo(p)) do table.insert(mio, { clave = k, nombre = Sobres.info(k).nombre, poder = Duelo.poder(k).total, el = Sobres.info(k).carta.elemento }) end
-			return { ok = true, jugadores = l, mazo = mio, elegido = p.mazo ~= nil and #p.mazo > 0, record = p.duelos or { g = 0, p = 0 } }
+			local tMia = Tienda.de(j)
+			return { ok = true, jugadores = l, mazo = mio, ayudante = tMia and tMia.ayudante and nombre(tMia.ayudante) or nil, elegido = p.mazo ~= nil and #p.mazo > 0, record = p.duelos or { g = 0, p = 0 } }
 		elseif accion == "misCartas" then
 			-- criaturas que puedes usar en duelos (una por criatura: la normal y la brillante son la misma)
 			local vistos, l = {}, {}
@@ -289,7 +335,14 @@ function Calle.iniciar(deps)
 			if Calle.enShow and (Calle.enShow(j) or (porId(a) and Calle.enShow(porId(a)))) then return { ok = false, error = "Alguno de los dos está en un Card Show" } end
 			local o = porId(a)
 			if not o or o == j then return { ok = false, error = "Ese jugador ya no está" } end
-			if b ~= "intercambio" and b ~= "duelo" then return { ok = false, error = "Invitación inválida" } end
+			if b ~= "intercambio" and b ~= "duelo" and b ~= "venta" and b ~= "ayudante" then return { ok = false, error = "Invitación inválida" } end
+			if b == "ayudante" then
+				local tMia = Tienda.de(j)
+				if not tMia then return { ok = false, error = "Tu tienda aún no carga" } end
+				if tMia.ayudante then return { ok = false, error = nombre(tMia.ayudante) .. " ya te está ayudando: quítalo primero" } end
+				if Tienda.ayudando[o] then return { ok = false, error = nombre(o) .. " ya está ayudando en otra tienda" } end
+				if Tienda.ayudando[j] then return { ok = false, error = "Primero deja de ayudar en la otra tienda" } end
+			end
 			if ocupado(j) then return { ok = false, error = "Termina primero lo que estás haciendo" } end
 			if ocupado(o) then return { ok = false, error = nombre(o) .. " está ocupado en otro intercambio o duelo" } end
 			if b == "duelo" and #Duelo.miMazo(p) < 5 then return { ok = false, error = "Necesitas 5 criaturas en tu álbum para jugar" } end
@@ -302,8 +355,16 @@ function Calle.iniciar(deps)
 			if not inv or inv.de.UserId ~= a or ahora - inv.t > INVITACION_SEG + 2 or not inv.de.Parent then return { ok = false, error = "La invitación ya venció" } end
 			if b ~= true then avisar(inv.de, "🙅 " .. nombre(j) .. " no aceptó tu invitación"); return { ok = true } end
 			if ocupado(j) or ocupado(inv.de) then return { ok = false, error = "Alguno de los dos ya está ocupado" } end
-			if inv.tipo == "intercambio" then
-				local tr = { a = inv.de, b = j, oferta = { [inv.de] = {}, [j] = {} }, acepto = {} }
+			if inv.tipo == "ayudante" then
+				local tDueno = Tienda.de(inv.de)
+				if not tDueno then return { ok = false, error = "Esa tienda ya no está" } end
+				local ok, err = tDueno:ponerAyudante(j)
+				if not ok then return { ok = false, error = err } end
+				irA(j, tDueno)
+				return { ok = true, msg = "🤝 Ahora ayudas en la tienda de " .. nombre(inv.de) .. ": carga cajas, acomoda y cobra" }
+			end
+			if inv.tipo == "intercambio" or inv.tipo == "venta" then
+				local tr = { a = inv.de, b = j, oferta = { [inv.de] = {}, [j] = {} }, acepto = {}, venta = inv.tipo == "venta", vendedor = inv.de, precio = 0 }
 				tratos[inv.de] = tr; tratos[j] = tr
 				pintarTrato(tr)
 				return { ok = true }
@@ -317,6 +378,7 @@ function Calle.iniciar(deps)
 			if not tr then return { ok = false, error = "No hay intercambio abierto" } end
 			if accion == "poner" then
 				if typeof(a) ~= "string" or not pcall(Sobres.info, a) then return { ok = false, error = "Carta inválida" } end
+				if tr.venta and tr.vendedor ~= j then return { ok = false, error = "En una venta solo el que vende pone cartas" } end
 				if #tr.oferta[j] >= MAX_OFERTA then return { ok = false, error = "Máximo " .. MAX_OFERTA .. " cartas por lado" } end
 				if (p.coleccion[a] or 0) <= ofrecidas(tr, j, a) then return { ok = false, error = "No tienes más copias de esa carta" } end
 				table.insert(tr.oferta[j], a)
@@ -327,11 +389,29 @@ function Calle.iniciar(deps)
 				tr.acepto = {}
 			else
 				if #tr.oferta[tr.a] + #tr.oferta[tr.b] == 0 then return { ok = false, error = "Pongan al menos una carta" } end
+				if tr.venta and tr.vendedor ~= j and p.dinero < (tr.precio or 0) then return { ok = false, error = "No te alcanza: cuesta $" .. Coleccion.fmt(tr.precio or 0) } end
 				tr.acepto[j] = true
 				if tr.acepto[tr.a] and tr.acepto[tr.b] then ejecutarTrato(tr); return { ok = true } end
 			end
 			pintarTrato(tr)
 			return { ok = true }
+		elseif accion == "precio" then
+			local tr = tratos[j]
+			if not tr or not tr.venta or tr.vendedor ~= j then return { ok = false, error = "Solo el que vende pone el precio" } end
+			local v = tonumber(a)
+			if not v or v ~= v or v < 0 or v > 100000 then return { ok = false, error = "Precio inválido" } end
+			tr.precio = Coleccion.r2(math.floor(v * 2 + 0.5) / 2) -- de 50 en 50 centavos
+			tr.acepto = {}
+			pintarTrato(tr)
+			return { ok = true }
+		elseif accion == "quitarAyudante" then
+			local tMia = Tienda.de(j)
+			if tMia and tMia.ayudante then tMia:quitarAyudante(nombre(j) .. " te quitó de ayudante") end
+			return { ok = true, msg = "Listo: ya nadie te ayuda" }
+		elseif accion == "dejarAyudar" then
+			local tOtra = Tienda.ayudando[j]
+			if tOtra then tOtra:quitarAyudante(nombre(j) .. " dejó de ayudarte") end
+			return { ok = true, msg = "Ya no ayudas en esa tienda" }
 		elseif accion == "cancelarTrato" then
 			local tr = tratos[j]
 			if tr then cerrarTrato(tr, "❌ " .. nombre(j) .. " canceló el intercambio") end
@@ -425,6 +505,10 @@ function Calle.iniciar(deps)
 		for para, inv in pairs(invitaciones) do if inv.de == j then invitaciones[para] = nil end end
 		local tr = tratos[j]
 		if tr then cerrarTrato(tr, "❌ " .. nombre(j) .. " salió del juego: se canceló el intercambio") end
+		local tOtra = Tienda.ayudando[j]
+		if tOtra then tOtra:quitarAyudante(nombre(j) .. " salió del juego") end
+		local tMia = Tienda.de(j)
+		if tMia and tMia.ayudante then tMia:quitarAyudante("Tu amigo se fue: ya no ayudas en su tienda") end
 		local d = duelos[j]
 		if d and not d.fin then
 			if d.practica then duelos[j] = nil

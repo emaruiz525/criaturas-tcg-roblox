@@ -290,21 +290,23 @@ local function cercaDeCaja(j, t)
 	local raiz = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
 	return raiz and (raiz.Position - t.caja).Magnitude < 20
 end
+-- El ayudante (7.13) cobra en la caja de la tienda donde ayuda; el dinero es del dueño y él gana experiencia
 fIniciarCobro.OnServerInvoke = function(j)
-	local t = Tienda.de(j)
+	local t = Tienda.cajaDe(j)
 	if not t or not cercaDeCaja(j, t) then return nil end
 	return t:iniciarCobro()
 end
 fTerminarCobro.OnServerInvoke = function(j, id, valor)
-	local t = Tienda.de(j)
+	local t, ayudando = Tienda.cajaDe(j)
 	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
 	local ok, err = t:terminarCobro(id, valor)
+	if ok and ayudando then t:premioAyudante(j, 3) end
 	local siguiente, n = nil, 0
 	if ok and t.fila[1] then siguiente, n = t:iniciarCobro() end
 	return { ok = ok, error = err, siguiente = siguiente, quedan = n }
 end
 eCancelarCobro.OnServerEvent:Connect(function(j)
-	local t = Tienda.de(j)
+	local t = Tienda.cajaDe(j)
 	if t then t:cancelarCobro() end
 end)
 

@@ -361,4 +361,103 @@ paso("mejoras · la Zona de coleccionistas es más grande y las torres no la tap
 	assert(z, "no hay piso de la zona")
 	assert(z.Size.Z >= 20, "la zona no creció: " .. z.Size.Z)
 end)
+-- ===== 7.13: jugar con amigos =====
+local tAmigo, jAmigo
+paso("7.13 · ayudante: carga cajas, acomoda y cobra en la tienda del amigo; no puede tomar sobres", function()
+	jAmigo = jugador(10, "Amigo"); jAmigo.Parent = R.servicio("Players")
+	tAmigo = Tienda.construir(jAmigo, { dinero = 50, xp = 0, nivel = 3, coleccion = {}, sobresAbiertos = 0, creado = os.time() }, function() end)
+	tAmigo.emitir = function() end
+	tC.jugador.Parent = R.servicio("Players")
+	local ok, err = tC:ponerAyudante(jAmigo); assert(ok, err)
+	assert(not tC:ponerAyudante(jAmigo), "dejó poner dos veces al ayudante")
+	assert(tC:puede(jAmigo) and tC:puede(tC.jugador), "permisos del ayudante mal")
+	local ti = tC.perfil.tienda
+	table.insert(ti.cajas, { tipo = "origen", n = 3 })
+	local caja = ti.cajas[#ti.cajas]
+	tC:cargarCaja(caja, jAmigo)
+	assert(caja.manoA and not caja.mano, "la caja no quedó en manos del ayudante")
+	assert(tC:mano(jAmigo) == caja and tC:mano() ~= caja, "las manos se mezclaron")
+	-- acomodar en un estante vacío o del mismo tipo
+	local est
+	for i, st in ipairs(ti.estantes) do if (not st.tipo or st.n == 0 or st.tipo == "origen") and st.n < 32 then est = i; break end end
+	assert(est, "no hay estante libre")
+	local antes = ti.estantes[est].n
+	tC:acomodar(est, true, jAmigo)
+	assert(ti.estantes[est].n == antes + 1 and caja.n == 2, "el ayudante no acomodó")
+	-- tomar sobres es solo del dueño: el botón de «Tomar uno» del estante revisa quien == dueño
+	local xp0 = tAmigo.perfil.xp
+	tC:premioAyudante(jAmigo, 3)
+	assert(tAmigo.perfil.xp > xp0 or tAmigo.perfil.nivel > 3, "el ayudante no ganó experiencia")
+	-- caja del cobro: si está lejos cobra en la suya
+	local t2 = Tienda.cajaDe(jAmigo)
+	assert(t2 == tAmigo, "sin personaje debería cobrar en su propia tienda")
+	tC:quitarAyudante("prueba")
+	assert(not tC.ayudante and not Tienda.ayudando[jAmigo] and not caja.manoA, "no se quitó bien el ayudante")
+end)
+paso("7.13 · venta directa, marcador cara a cara y misiones con amigos", function()
+	local Calle = require("./Calle")
+	local remotos = R.Instance.new("Folder")
+	local cargados = { [tC.jugador] = tC.perfil, [jAmigo] = tAmigo.perfil }
+	local Perf = { cargados = cargados, guardar = function() end }
+	local Players = R.servicio("Players")
+	Players.GetPlayers = function() return { tC.jugador, jAmigo } end
+	Calle.iniciar({ Perfiles = Perf, Tienda = Tienda, Progreso = Progreso, Coleccion = require("./Coleccion"), resumen = function() return {} end, remotos = remotos })
+	local f = remotos:FindFirstChild("Calle").OnServerInvoke
+	local vendedor, comprador = tC.jugador, jAmigo
+	local pv, pc = tC.perfil, tAmigo.perfil
+	pv.coleccion["5"] = 3; pc.dinero = 50
+	local dv, dc = pv.dinero, pc.dinero
+	R.reloj = (R.reloj or 0) + 1
+	assert(f(vendedor, "invitar", comprador.UserId, "venta").ok, "no invitó a venta")
+	R.reloj += 1
+	assert(f(comprador, "responder", vendedor.UserId, true).ok, "no aceptó la venta")
+	R.reloj += 1
+	assert(not f(comprador, "poner", "5").ok, "el comprador pudo poner cartas en una venta")
+	R.reloj += 1
+	assert(f(vendedor, "poner", "5").ok, "el vendedor no pudo poner la carta")
+	R.reloj += 1
+	assert(f(vendedor, "precio", 12).ok, "no puso precio")
+	R.reloj += 1
+	f(vendedor, "aceptar"); R.reloj += 1
+	f(comprador, "aceptar"); R.reloj += 1
+	assert(pv.coleccion["5"] == 2 and pc.coleccion["5"] == 1, "no se movió la carta")
+	assert(math.abs(pc.dinero - (dc - 12)) < 0.01 and math.abs(pv.dinero - (dv + 12)) < 0.01, "no se pagó bien")
+	-- venta que no alcanza
+	R.reloj += 1; f(vendedor, "invitar", comprador.UserId, "venta"); R.reloj += 1; f(comprador, "responder", vendedor.UserId, true)
+	R.reloj += 1; f(vendedor, "poner", "5"); R.reloj += 1; f(vendedor, "precio", 9999); R.reloj += 1
+	assert(not f(comprador, "aceptar").ok, "aceptó sin dinero")
+	R.reloj += 1; f(vendedor, "cancelarTrato")
+	-- ayudante desde La calle
+	R.reloj += 1
+	assert(f(vendedor, "invitar", comprador.UserId, "ayudante").ok, "no invitó a ayudante")
+	R.reloj += 1
+	local r = f(comprador, "responder", vendedor.UserId, true)
+	assert(r.ok and tC.ayudante == jAmigo, "no quedó de ayudante: " .. tostring(r.error))
+	R.reloj += 1
+	local l = f(vendedor, "lista")
+	local fila; for _, x in ipairs(l.jugadores) do if x.id == jAmigo.UserId then fila = x end end
+	assert(fila and fila.meAyuda, "La calle no muestra al ayudante")
+	R.reloj += 1; f(comprador, "dejarAyudar")
+	assert(not tC.ayudante, "no dejó de ayudar")
+	-- misiones extra con amigos y marcador
+	Progreso.nuevasMisiones(pc, "hoy")
+	local extra; for _, m in ipairs(pc.misiones.lista) do if m.extra then extra = m end end
+	assert(extra, "no hay misión extra con amigos")
+	Progreso.sumar(pc, "duelosAmigo", 1); Progreso.sumar(pc, "duelosAmigoGanados", 1)
+	assert(extra.hecha, "la misión con amigos no se cumplió")
+	assert(string.find(Progreso.textoMision(extra), "amigo"), "texto de misión raro")
+	for i, m in ipairs(pc.misiones.lista) do if m.extra then Progreso.cobrarMision(pc, i) end end
+	assert(not pc.misiones.bono, "la misión extra dio el bono de las 3")
+	-- duelo entre amigos: marcador cara a cara y misión
+	for n = 1, 40 do pv.coleccion[tostring(n)] = 1; pc.coleccion[tostring(n)] = 1 end
+	R.reloj += 1; assert(f(vendedor, "invitar", comprador.UserId, "duelo").ok, "no invitó a duelo")
+	R.reloj += 1; assert(f(comprador, "responder", vendedor.UserId, true).ok, "no aceptó el duelo")
+	R.reloj += 1; f(comprador, "rendirse")
+	assert(pv.caraCara and pv.caraCara[tostring(comprador.UserId)].g == 1, "no contó la victoria cara a cara")
+	assert(pc.caraCara[tostring(vendedor.UserId)].p == 1, "no contó la derrota cara a cara")
+	R.reloj += 1
+	local l2 = f(vendedor, "lista")
+	for _, x in ipairs(l2.jugadores) do if x.id == comprador.UserId then assert(x.caraCara and x.caraCara.yo == 1 and x.caraCara.el == 0, "La calle no muestra el marcador") end end
+	assert((pc.acum.duelosAmigo or 0) >= 2, "no contó el duelo con amigo")
+end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

@@ -13,12 +13,12 @@ local Portada = {}
 
 -- Lo nuevo del juego (se cambia en cada entrega)
 local NOVEDADES = {
-	{ "🏪", "Portada nueva: la tienda carga completa antes de que aparezcas" },
-	{ "🎲", "Sala de juego: mesas donde tus clientes pagan por jugar" },
-	{ "⭐", "Reseñas con consejos para subir tu calificación" },
-	{ "🎄", "Temporada de Navidad: sobre con cartas que solo salen ahora" },
-	{ "✨", "God Packs: puras especiales y sin repetidas" },
-	{ "🏆", "Gradeo con paquete sorpresa y festejo de 10/10" },
+	{ "🤝", "Jugar con amigos: tu amigo puede ser ayudante en tu tienda" },
+	{ "💰", "Venta directa: véndele cartas a un amigo con tu precio" },
+	{ "⚔️", "Marcador cara a cara y misión extra de duelo con amigos" },
+	{ "👩", "Renata repone tu mesa de sueltas y Gabo cobra rapidísimo" },
+	{ "🍿", "Mercancía en la caja, habilidades y clientes regulares ⭐" },
+	{ "🏆", "Torneos en tu Sala de juego y Zona de coleccionistas" },
 }
 
 local function miTienda()
