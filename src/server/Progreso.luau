@@ -202,11 +202,16 @@ P.SUELDO = 40 -- sueldo de Toño, por día (web)
 -- Empleados (como en My Trading Card Shop): cada uno es mejor para algo. Se pueden contratar varios.
 P.EMPLEADOS = {
 	{ id = "tono", nombre = "Toño", genero = "hombre", nivel = 5, sueldo = 40, rol = "surtidor", velocidad = 1, txt = "Surtidor: va por las cajas de la plataforma y acomoda los sobres en los estantes" },
-	{ id = "lupita", nombre = "Lupita", genero = "mujer", nivel = 6, sueldo = 55, rol = "cajera", txt = "Cajera: cobra en la caja con el cambio exacto, así nadie espera" },
+	{ id = "lupita", nombre = "Lupita", genero = "mujer", nivel = 6, sueldo = 55, rol = "cajera", velocidad = 1, txt = "Cajera: cobra en la caja con el cambio exacto (unos 2 segundos por cliente)" },
 	{ id = "beto", nombre = "Beto", genero = "hombre", nivel = 7, sueldo = 60, rol = "surtidor", velocidad = 2, txt = "Surtidor veloz: acomoda el doble de rápido que Toño" },
 	{ id = "sofi", nombre = "Sofi", genero = "mujer", nivel = 8, sueldo = 70, rol = "promotora", txt = "Promotora: invita gente desde la banqueta; llegan más clientes y aguantan más en la fila" },
+	{ id = "renata", nombre = "Renata", genero = "mujer", nivel = 9, sueldo = 65, rol = "sueltas", txt = "Repone la mesa de sueltas con tus cartas repetidas, con las reglas que tú le pongas (de qué valor, cuántas copias dejar y a qué precio)" },
+	{ id = "gabo", nombre = "Gabo", genero = "hombre", nivel = 9, sueldo = 90, rol = "cajera", velocidad = 3, txt = "Cajero exprés: cobra tres veces más rápido que Lupita. Si tienes a los dos, se turnan la fila" },
 }
 P.EMPLEADO = {}
+-- Reglas de Renata para la mesa de sueltas (las cambias en 👥 Personal)
+P.REGLAS_SUELTAS = { min = 1, max = 10, copias = 1, mult = 1 }
+P.LIMITES_SUELTAS = { valores = { 0.5, 1, 2, 5, 10, 20, 50, 100 }, copias = { 1, 2, 3, 5 }, mult = { 0.8, 1, 1.3 } }
 for _, e in ipairs(P.EMPLEADOS) do P.EMPLEADO[e.id] = e end
 
 function P.asegurar(p)

@@ -12,7 +12,7 @@ return function(Tienda)
 	local MORADO = Color3.fromRGB(46, 30, 96)
 	local MADERA = Color3.fromRGB(160, 110, 70)
 	local SALA_Z1 = H.SALA_Z1                -- fondo de la Sala de juego (-48)
-	local ZONA_Z1 = -60                      -- fondo de la Zona de coleccionistas (las torres de atrás empiezan en -62)
+	local ZONA_Z1 = -68                      -- fondo de la Zona de coleccionistas (las torres de atrás empiezan en -72; antes -60, se agrandó 2 cuadros)
 	local PX = H.PUERTA_SALA_X               -- las puertas van en x = 18
 
 	local function prompt(padre, accion, objeto, visitas)

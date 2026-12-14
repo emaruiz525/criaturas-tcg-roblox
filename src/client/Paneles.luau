@@ -100,7 +100,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		local nivel = (r.perfil and r.perfil.nivel) or 1
 		E.texto(lPer, { Size = UDim2.new(1, 0, 0, 22), Text = "👥 Cada empleado es mejor para algo · se pueden tener varios", TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = 1, ZIndex = 23 }, "titulo")
 		for k, e in ipairs(r.empleados or {}) do
-			local f = E.fila(lPer, 84, 22, e.tiene and C.filaVerde or nil); f.LayoutOrder = 1 + k
+			local f = E.fila(lPer, 84, 22, e.tiene and C.filaVerde or nil); f.LayoutOrder = 10 * k
 			local ic = E.icono(f, "empleado", UDim2.new(0, 56, 0, 56), 23); ic.Position = UDim2.new(0, 8, 0.5, -28)
 			E.texto(f, { Size = UDim2.new(1, -220, 0, 24), Position = UDim2.new(0, 72, 0, 8), Text = (e.genero == "mujer" and "👩 " or "👨 ") .. e.nombre .. string.format("  ·  $%d al día", e.sueldo), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			E.texto(f, { Size = UDim2.new(1, -220, 0, 40), Position = UDim2.new(0, 72, 0, 34), Text = e.txt, TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23 }, "cuerpo")
@@ -109,6 +109,33 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 			else
 				local b = E.boton(f, e.tiene and "Despedir" or "Contratar", e.tiene and C.rojo or C.verde, UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
 				b.Activated:Connect(function() local nr = pedir("empleado", { id = e.id, si = not e.tiene }); if nr then pintarPersonal(nr) end end)
+			end
+			-- Reglas de Renata (como en el juego de Xbox): rango de valor, copias que siempre te deja y precio
+			if e.rol == "sueltas" and nivel >= e.nivel and r.reglasSueltas then
+				local R, L = r.reglasSueltas, r.limitesSueltas
+				local g = E.fila(lPer, 176, 22, C.fila); g.LayoutOrder = 10 * k + 1; g.Name = "ReglasRenata"
+				E.texto(g, { Size = UDim2.new(1, -24, 0, 22), Position = UDim2.new(0, 12, 0, 6), Text = "📋 Reglas de Renata para la mesa de sueltas", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+				local function siguiente(lista, actual, paso)
+					local i = table.find(lista, actual) or 1
+					return lista[math.clamp(i + paso, 1, #lista)]
+				end
+				local function guardar(cambio)
+					local nuevo = { min = R.min, max = R.max, copias = R.copias, mult = R.mult }
+					for kk, vv in pairs(cambio) do nuevo[kk] = vv end
+					local nr = pedir("reglasSueltas", nuevo); if nr then pintarPersonal(nr) end
+				end
+				local function selector(y, etiqueta, texto, alMenos, alMas)
+					E.texto(g, { Size = UDim2.new(0, 190, 0, 30), Position = UDim2.new(0, 12, 0, y), Text = etiqueta, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+					local bm = E.boton(g, "–", C.gris, UDim2.new(0, 40, 0, 32), UDim2.new(0, 206, 0, y - 1), 23)
+					E.texto(g, { Size = UDim2.new(0, 110, 0, 30), Position = UDim2.new(0, 250, 0, y), Text = texto, ZIndex = 23 }, "titulo")
+					local bM = E.boton(g, "+", C.verde, UDim2.new(0, 40, 0, 32), UDim2.new(0, 364, 0, y - 1), 23)
+					bm.Activated:Connect(alMenos); bM.Activated:Connect(alMas)
+				end
+				selector(34, "Cartas desde", "$" .. fmt(R.min), function() guardar({ min = siguiente(L.valores, R.min, -1) }) end, function() local v = siguiente(L.valores, R.min, 1); if v <= R.max then guardar({ min = v }) end end)
+				selector(68, "hasta", "$" .. fmt(R.max), function() local v = siguiente(L.valores, R.max, -1); if v >= R.min then guardar({ max = v }) end end, function() guardar({ max = siguiente(L.valores, R.max, 1) }) end)
+				selector(102, "Siempre dejarme", R.copias .. (R.copias == 1 and " copia" or " copias"), function() guardar({ copias = siguiente(L.copias, R.copias, -1) }) end, function() guardar({ copias = siguiente(L.copias, R.copias, 1) }) end)
+				local nomPrecio = { [0.8] = "Barato −20%", [1] = "Su valor", [1.3] = "Caro +30%" }
+				selector(136, "Precio", nomPrecio[R.mult] or "Su valor", function() guardar({ mult = siguiente(L.mult, R.mult, -1) }) end, function() guardar({ mult = siguiente(L.mult, R.mult, 1) }) end)
 			end
 		end
 	end
@@ -488,6 +515,31 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 			TweenService:Create(c, TweenInfo.new(1.6 + math.random() * 1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Position = UDim2.new(c.Position.X.Scale + (math.random() - 0.5) * 0.3, 0, 1.1, 0), Rotation = c.Rotation + math.random(180, 720) }):Play()
 			task.delay(3.2, function() c:Destroy() end)
 		end
+	end
+
+	-- «Doodle» que explica algo nuevo la primera vez que aparece (clientes regulares, mercancía, empleados…)
+	local vExp = E.ventana(gui, "¡Algo nuevo!", "nivel", 500, 360, C.naranja)
+	local colaExp, mostrandoExp = {}, false
+	local function siguienteExp()
+		local d = table.remove(colaExp, 1)
+		if not d then mostrandoExp = false; return end
+		mostrandoExp = true
+		vaciar(vExp.cuerpo)
+		vExp.titulo.Text = d.titulo
+		-- nota "dibujada": papel amarillo ladeado con contorno grueso y un dibujito grande
+		local nota = Instance.new("Frame"); nota.Size = UDim2.new(1, -40, 0, 210); nota.Position = UDim2.new(0, 20, 0, 40); nota.Rotation = -1.5
+		nota.BackgroundColor3 = Color3.fromRGB(255, 246, 200); nota.ZIndex = 22; nota.Parent = vExp.cuerpo; E.redondo(nota, 14); E.borde(nota, C.tinta, 3)
+		local cara = E.texto(nota, { Size = UDim2.new(0, 96, 0, 96), Position = UDim2.new(0, 14, 0, 14), Text = d.emoji, Rotation = 6, ZIndex = 24 }, "titulo")
+		E.texto(nota, { Size = UDim2.new(1, -134, 1, -28), Position = UDim2.new(0, 120, 0, 14), Text = d.texto, TextWrapped = true, TextScaled = false, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 24 }, "cuerpo")
+		TweenService:Create(cara, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = -6 }):Play()
+		local b = E.boton(vExp.cuerpo, "¡Entendido!", C.verde, UDim2.new(0, 220, 0, 58), UDim2.new(0.5, -110, 1, -74), 24)
+		b.Activated:Connect(vExp.cerrar)
+		vExp.abrir()
+	end
+	vExp.alCerrar = function() task.delay(0.3, siguienteExp) end
+	function api.explicar(emoji, titulo, texto)
+		table.insert(colaExp, { emoji = emoji, titulo = titulo, texto = texto })
+		if not mostrandoExp then siguienteExp() end
 	end
 
 	return api

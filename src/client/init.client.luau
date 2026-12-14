@@ -623,6 +623,7 @@ if p then
 		if cual == "racha" then paneles.racha() elseif cual == "cardshow" then cs.abrir() elseif cual == "resenas" then paneles.resenas() else abrirAlbumFn(cual) end
 	end)
 	Remotos.SubioNivel.OnClientEvent:Connect(paneles.subioNivel)
+	Remotos.Explicar.OnClientEvent:Connect(paneles.explicar)
 	pintarPerfil(p)
 	if p.temporadaNombre then -- etiqueta fija arriba a la derecha mientras dura la temporada
 		local chip = Instance.new("TextLabel"); chip.AnchorPoint = Vector2.new(1, 0); chip.Size = UDim2.new(0, 230, 0, 30); chip.Position = UDim2.new(1, -12, 0, 34)

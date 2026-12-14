@@ -60,22 +60,72 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		cam.CFrame = CFrame.lookAt(ojo, centro + Vector3.new(0, 4, 0))
 	end)
 
-	-- ===== Logo: tres sobres en abanico y el nombre =====
-	local logo = Instance.new("Frame"); logo.AnchorPoint = Vector2.new(0.5, 0); logo.Size = UDim2.new(0, 460, 0, 250); logo.Position = UDim2.new(0.38, 0, 0.08, 0)
-	logo.BackgroundTransparency = 1; logo.Parent = gui
-	for i, nombre in ipairs({ "sobre_futbol", "sobre_origen", "sobre_anime" }) do
-		local ic = E.icono(logo, nombre, UDim2.new(0, 120, 0, 120), 2 + (i == 2 and 1 or 0))
-		ic.AnchorPoint = Vector2.new(0.5, 0.5); ic.Position = UDim2.new(0.5, (i - 2) * 82, 0, 70 + math.abs(i - 2) * 10); ic.Rotation = (i - 2) * 16
+	-- ===== Bloque central: logo, JUGAR y estado (centrado en la pantalla; si Novedades no cabe, se recorre
+	-- a la izquierda lo justo para quedar pegado a ella, nunca encima) =====
+	local escala = gui:FindFirstChildOfClass("UIScale")
+	local bloque = Instance.new("Frame"); bloque.Name = "Centro"; bloque.AnchorPoint = Vector2.new(0.5, 0); bloque.Size = UDim2.new(0, 470, 0, 400)
+	bloque.Position = UDim2.new(0.5, 0, 0, 40); bloque.BackgroundTransparency = 1; bloque.Parent = gui
+	local logo = Instance.new("Frame"); logo.Size = UDim2.new(1, 0, 0, 262); logo.BackgroundTransparency = 1; logo.Parent = bloque
+	-- resplandor detrás de los sobres
+	local brillo = Instance.new("Frame"); brillo.AnchorPoint = Vector2.new(0.5, 0.5); brillo.Size = UDim2.new(0, 330, 0, 200); brillo.Position = UDim2.new(0.5, 0, 0, 82)
+	brillo.BackgroundColor3 = Color3.fromRGB(255, 214, 90); brillo.BackgroundTransparency = 0.55; brillo.ZIndex = 1; brillo.Parent = logo
+	local cb = Instance.new("UICorner"); cb.CornerRadius = UDim.new(1, 0); cb.Parent = brillo
+	local gb = Instance.new("UIGradient"); gb.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.6, 0.75), NumberSequenceKeypoint.new(1, 1) }); gb.Parent = brillo
+	-- tres sobres en abanico que flotan
+	local sobresLogo = {}
+	for i2, nombre in ipairs({ "sobre_futbol", "sobre_origen", "sobre_anime" }) do
+		local ic = E.icono(logo, nombre, UDim2.new(0, i2 == 2 and 138 or 118, 0, i2 == 2 and 138 or 118), 2 + (i2 == 2 and 1 or 0))
+		ic.AnchorPoint = Vector2.new(0.5, 0.5); ic.Position = UDim2.new(0.5, (i2 - 2) * 92, 0, 78 + math.abs(i2 - 2) * 12); ic.Rotation = (i2 - 2) * 16
+		sobresLogo[i2] = ic
 	end
-	E.texto(logo, { Size = UDim2.new(1, 0, 0, 76), Position = UDim2.new(0, 0, 0, 118), Text = "CRIATURAS", TextColor3 = E.C.oro, ZIndex = 6 }, "hud")
-	E.texto(logo, { Size = UDim2.new(1, 0, 0, 54), Position = UDim2.new(0, 0, 0, 188), Text = "TCG", ZIndex = 6 }, "hud")
+	-- título: CRIATURAS en dorado con contorno grueso, y TCG en una pastilla morada
+	local titulo = Instance.new("TextLabel"); titulo.BackgroundTransparency = 1; titulo.Size = UDim2.new(1, 0, 0, 92); titulo.Position = UDim2.new(0, 0, 0, 128)
+	titulo.Font = Enum.Font.FredokaOne; titulo.TextScaled = true; titulo.Text = "CRIATURAS"; titulo.TextColor3 = Color3.new(1, 1, 1); titulo.Rotation = -3; titulo.ZIndex = 6; titulo.Parent = logo
+	local gt = Instance.new("UIGradient"); gt.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 140)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 196, 40)), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 122, 61)) }); gt.Rotation = 90; gt.Parent = titulo
+	local st = Instance.new("UIStroke"); st.Color = Color3.fromRGB(46, 30, 96); st.Thickness = 5; st.Parent = titulo
+	local pild = Instance.new("Frame"); pild.AnchorPoint = Vector2.new(0.5, 0); pild.Size = UDim2.new(0, 150, 0, 48); pild.Position = UDim2.new(0.5, 0, 0, 214); pild.Rotation = -3
+	pild.BackgroundColor3 = Color3.fromRGB(124, 77, 255); pild.ZIndex = 6; pild.Parent = logo
+	local cp = Instance.new("UICorner"); cp.CornerRadius = UDim.new(1, 0); cp.Parent = pild
+	local sp = Instance.new("UIStroke"); sp.Color = Color3.fromRGB(46, 30, 96); sp.Thickness = 4; sp.Parent = pild
+	local ttcg = Instance.new("TextLabel"); ttcg.BackgroundTransparency = 1; ttcg.Size = UDim2.new(1, -20, 1, -8); ttcg.Position = UDim2.new(0, 10, 0, 4)
+	ttcg.Font = Enum.Font.FredokaOne; ttcg.TextScaled = true; ttcg.Text = "TCG"; ttcg.TextColor3 = Color3.new(1, 1, 1); ttcg.ZIndex = 7; ttcg.Parent = pild
+	-- destellos
+	local destellos = {}
+	for _, d in ipairs({ { 0.1, 30 }, { 0.9, 40 }, { 0.16, 150 }, { 0.86, 160 } }) do
+		local e = Instance.new("TextLabel"); e.BackgroundTransparency = 1; e.Size = UDim2.new(0, 30, 0, 30); e.AnchorPoint = Vector2.new(0.5, 0.5); e.Position = UDim2.new(d[1], 0, 0, d[2])
+		e.Text = "✨"; e.TextScaled = true; e.ZIndex = 8; e.Parent = logo
+		table.insert(destellos, e)
+	end
+	local animar = true
+	task.spawn(function()
+		local t0 = os.clock()
+		while animar and gui.Parent do
+			local t = os.clock() - t0
+			for i2, ic in ipairs(sobresLogo) do ic.Position = UDim2.new(0.5, (i2 - 2) * 92, 0, 78 + math.abs(i2 - 2) * 12 + math.sin(t * 2 + i2) * 4) end
+			for i2, e in ipairs(destellos) do e.TextTransparency = 0.5 + 0.5 * math.sin(t * 3 + i2 * 1.7) end
+			brillo.Rotation = math.sin(t * 0.8) * 4
+			task.wait(1 / 30)
+		end
+	end)
 
-	local bJugar = E.boton(gui, "Cargando…", E.C.gris, UDim2.new(0, 260, 0, 74), UDim2.new(0.38, -130, 0.08, 270), 10)
-	local estado = E.texto(gui, { Size = UDim2.new(0, 420, 0, 28), Position = UDim2.new(0.38, -210, 0.08, 352), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
+	local bJugar = E.boton(bloque, "Cargando…", E.C.gris, UDim2.new(0, 270, 0, 76), UDim2.new(0.5, -135, 0, 278), 10)
+	local estado = E.texto(bloque, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 362), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
 	local t0 = os.clock()
 
 	-- ===== Novedades (tarjeta a la derecha) =====
 	local cont, cuerpo = E.tarjeta(gui, UDim2.new(0, 300, 0, 380), UDim2.new(1, -330, 0, 70), 10)
+	-- acomodo: el bloque al centro; si choca con Novedades, se recorre a la izquierda para quedar pegado (12 px)
+	local function acomodar()
+		local esc = escala and escala.Scale or 1
+		local W = gui.AbsoluteSize.X / esc -- ancho en unidades de la interfaz
+		local mitad = 235
+		local limite = W - 330 - 12 -- borde izquierdo de Novedades menos el espacio
+		local centro = math.min(W / 2, limite - mitad)
+		centro = math.max(centro, mitad + 8)
+		bloque.Position = UDim2.new(0, centro, 0, 40)
+	end
+	acomodar()
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)
 	E.liston(cont, "Novedades", E.C.rojo, nil, 20)
 	local lista = Instance.new("ScrollingFrame"); lista.Size = UDim2.new(1, -24, 1, -50); lista.Position = UDim2.new(0, 12, 0, 40)
 	lista.BackgroundTransparency = 1; lista.ScrollBarThickness = 4; lista.AutomaticCanvasSize = Enum.AutomaticSize.Y; lista.CanvasSize = UDim2.new(); lista.ZIndex = 12; lista.Parent = cuerpo
@@ -183,6 +233,7 @@ function Portada.mostrar(p, Remotos, escalaDe)
 	giro:Disconnect()
 	cam.CameraType = Enum.CameraType.Custom
 	local hum = char:FindFirstChildOfClass("Humanoid"); if hum then cam.CameraSubject = hum end
+	animar = false
 	blur:Destroy()
 	gui:Destroy()
 	return p

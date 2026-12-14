@@ -911,7 +911,7 @@ function Tienda:pintarEmpleados()
 		if p.empleados[def.id] and not self.emp[def.id] then
 			local e = { def = def }
 			self.emp[def.id] = e
-			local inicio = def.rol == "cajera" and Vector3.new(16.6, 3, 8) or (def.rol == "promotora" and Vector3.new(-4, 3, 27) or Vector3.new(4, 3, -12))
+			local inicio = def.rol == "cajera" and (self:puestoCaja(def)) or (def.rol == "promotora" and Vector3.new(-4, 3, 27) or (def.rol == "sueltas" and Vector3.new(10, 3, -14) or Vector3.new(4, 3, -12)))
 			local npc, hum = Personas.empleado(self.o + inicio, def.genero, def.id)
 			if npc then
 				npc.Name = def.nombre; npc.Parent = self.modelo; e.npc = npc; e.hum = hum
@@ -924,6 +924,7 @@ function Tienda:pintarEmpleados()
 				if def.rol == "surtidor" then task.spawn(function() self:cicloSurtidor(e) end) end
 				if def.rol == "cajera" then task.spawn(function() self:cicloCajera(e) end) end
 				if def.rol == "promotora" then task.spawn(function() self:cicloPromotora(e) end) end
+				if def.rol == "sueltas" and self.cicloSueltas then task.spawn(function() self:cicloSueltas(e) end) end
 			end
 		end
 	end
@@ -1009,17 +1010,26 @@ function Tienda:cicloSurtidor(e)
 	end
 end
 
+-- Lugar de cada cajero detrás del mostrador (si hay dos, uno junto al otro)
+function Tienda:puestoCaja(def)
+	return def and def.id == "gabo" and Vector3.new(16.6, 3, 11) or Vector3.new(16.6, 3, 8)
+end
+
+-- Cajeros: Lupita tarda ~2 s por cliente, Gabo (velocidad 3) ~0.7 s. Si están los dos se turnan:
+-- el que toma al cliente lo aparta (c.cajero) para que el otro no lo cobre doble.
 function Tienda:cicloCajera(e)
+	local vel = e.def.velocidad or 1
+	local puesto = self:puestoCaja(e.def)
 	while self.modelo.Parent and self.emp and self.emp[e.def.id] == e and e.npc and e.npc.Parent do
-		task.wait(1)
+		task.wait(0.6 / vel)
 		local raiz = e.npc:FindFirstChild("HumanoidRootPart")
-		if raiz and (raiz.Position - (self.o + Vector3.new(16.6, 3, 8))).Magnitude > 2 then e.hum:MoveTo(self.o + Vector3.new(16.6, 3, 8)) end
+		if raiz and (raiz.Position - (self.o + puesto)).Magnitude > 2 then e.hum:MoveTo(self.o + puesto) end
 		local c = self.fila[1]
-		-- cobra si el cliente ya llegó a la caja y tú no lo estás cobrando
-		if c and not c.enCobro and c.hum and c.hum.Parent and c.npc.PrimaryPart and ((c.npc.PrimaryPart.Position - self.filaPos[1]) * Vector3.new(1, 0, 1)).Magnitude < 3 then
-			task.wait(2)
-			c = self.fila[1]
-			if c and not c.enCobro then
+		-- cobra si el cliente ya llegó a la caja, nadie lo está cobrando y ningún otro cajero lo apartó
+		if c and not c.enCobro and not c.cajero and c.hum and c.hum.Parent and c.npc.PrimaryPart and ((c.npc.PrimaryPart.Position - self.filaPos[1]) * Vector3.new(1, 0, 1)).Magnitude < 3 then
+			c.cajero = e.def.id
+			task.wait(1.4 / vel)
+			if self.fila[1] == c and not c.enCobro then
 				local tk = self:iniciarCobro()
 				c.enCobro = false
 				if tk then
@@ -1027,6 +1037,7 @@ function Tienda:cicloCajera(e)
 					self:terminarCobro(tk.id, tk.metodo == "tarjeta" and tk.total or tk.cambio)
 				end
 			end
+			if c.cajero == e.def.id then c.cajero = nil end
 		end
 	end
 end

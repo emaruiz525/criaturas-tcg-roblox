@@ -465,7 +465,7 @@ local function armarMundo(f: Folder)
 			x += ancho
 		end
 	end
-	local zAtras = Ciudad.origen(1).Z - 78
+	local zAtras = Ciudad.origen(1).Z - 88 -- se recorrió 10 para la Zona de coleccionistas más grande
 	fila(zAtras, xIni - 120, xFin + 120, 18, 26, 30, 70)          -- atrás de las tiendas (deja lugar a la sala de juego)
 	fila(zCalle + 46, xIni - 120, xFin + 120, 18, 26, 35, 85)      -- atrás de los locales de enfrente
 	for _, x in ipairs({ xIni - 108, xFin + 108 }) do              -- orillas

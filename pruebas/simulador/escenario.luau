@@ -54,7 +54,7 @@ paso("locales disponibles: letreros mirando a la calle y letrero flotante delant
 	end
 	assert(n == 3, "faltan letreros: " .. n)
 end)
-paso("ningún edificio de la ciudad invade el espacio de las ampliaciones (hasta 62 pasos al fondo)", function()
+paso("ningún edificio de la ciudad invade el espacio de las ampliaciones (hasta 70 pasos al fondo)", function()
 	for lote = 1, 6 do
 		local o = Ciudad.origen(lote)
 		for _, d in ipairs(R.workspace.Mundo:GetDescendants()) do
@@ -62,7 +62,7 @@ paso("ningún edificio de la ciudad invade el espacio de las ampliaciones (hasta
 				local p, s = d.Position, d.Size
 				local dentroX = math.abs(p.X - o.X) < 24 + s.X / 2
 				local zMin, zMax = p.Z - s.Z / 2, p.Z + s.Z / 2
-				local dentroZ = zMax > o.Z - 62 and zMin < o.Z - 22
+				local dentroZ = zMax > o.Z - 70 and zMin < o.Z - 22
 				assert(not (dentroX and dentroZ), string.format("%s (%s) invade el fondo del lote %d", d.Name, tostring(d.Parent and d.Parent.Name), lote))
 			end
 		end
@@ -295,5 +295,70 @@ paso("7.12 · clientes regulares: llegan con nombre, ganan o pierden lealtad", f
 	assert(p.regulares[r.nombre].lealtad == 1, "no bajó la lealtad al irse molesto")
 	local v = tC:vistaNegocio()
 	assert(#v.regulares >= 1 and #v.grupos == 5 and #v.mercancia == 6, "vista de negocio incompleta")
+end)
+-- ===== Mejoras después de probar 7.11b y 7.12 =====
+local function TODAS_LAS_CLAVES()
+	local S = require("../shared/Sobres")
+	local l = {}
+	for n = 1, 600 do
+		for _, k in ipairs({ tostring(n), n .. "*" }) do
+			local ok, i = pcall(S.info, k)
+			if ok and i and i.rareza ~= "trofeo" then table.insert(l, k) end
+		end
+	end
+	return l
+end
+paso("mejoras · exhibidor con producto identificable, cantidad y aviso cuando se acaba", function()
+	local p = tC.perfil
+	local ex = tC.modelo:FindFirstChild("Exhibidor"); assert(ex, "sin exhibidor")
+	local b = ex:FindFirstChild("Merc_botanas"); assert(b, "no está la bolsa de botanas")
+	local cant = b:FindFirstChild("Cantidad"); assert(cant, "la bolsa no dice cuántas quedan")
+	local avisos = {}
+	local antes = tC.avisar; tC.avisar = function(m) table.insert(avisos, m) end
+	p.mercancia.botanas = 3; tC:pintarMercancia(); tC:revisarAcabandose()
+	tC.avisar = antes
+	local lbl = tC.modelo.Exhibidor.Merc_botanas.Cantidad:FindFirstChildWhichIsA("TextLabel")
+	assert(lbl and string.find(lbl.Text, "3"), "no muestra 3")
+	local hay = false; for _, m in ipairs(avisos) do if string.find(m, "acabando") then hay = true end end
+	assert(hay, "no avisó que se acaban las botanas")
+	p.mercancia.botanas = 40; tC:pintarMercancia(); tC:revisarAcabandose()
+end)
+paso("mejoras · doodle que explica a los clientes regulares solo la primera vez", function()
+	local veces = 0
+	tC.alExplicar = function() veces += 1 end
+	tC.perfil.vistos = {}
+	tC:explicar("regulares", "⭐", "a", "b"); tC:explicar("regulares", "⭐", "a", "b")
+	assert(veces == 1, "se explicó " .. veces .. " veces")
+end)
+paso("mejoras · Renata repone sueltas según las reglas (rango de valor y copias que te deja)", function()
+	local p = tC.perfil
+	local ok, err = tC:cambiarReglasSueltas({ min = 0.5, max = 10, copias = 2, mult = 1 }); assert(ok, err)
+	assert(not tC:cambiarReglasSueltas({ min = 20, max = 5, copias = 1, mult = 1 }), "dejó mínimo mayor que máximo")
+	assert(not tC:cambiarReglasSueltas({ min = 1, max = 10, copias = 7, mult = 1 }), "dejó copias inválidas")
+	p.mesa = {}
+	p.coleccion = {}
+	-- una carta barata con 5 copias y otra cara con 5 copias
+	local barata, cara
+	local Col = require("./Coleccion")
+	for _, k in ipairs(TODAS_LAS_CLAVES()) do
+		local v = Col.valorSuelta(k)
+		if not barata and v >= 0.5 and v <= 10 then barata = k end
+		if not cara and v > 10 then cara = k end
+	end
+	assert(barata and cara, "no encontré cartas de prueba")
+	p.coleccion[barata] = 5; p.coleccion[cara] = 5
+	local puestas = 0
+	while tC:reponerSuelta() do puestas += 1; if puestas > 20 then break end end
+	assert(puestas == 3, "puso " .. puestas .. " (debía poner 3 y dejar 2)")
+	assert(p.coleccion[barata] == 2 and p.coleccion[cara] == 5, "tocó la cara o no dejó 2 copias")
+end)
+paso("mejoras · Gabo cobra mucho más rápido que Lupita y no cobran doble", function()
+	assert(Progreso.EMPLEADO.gabo.velocidad == 3 and Progreso.EMPLEADO.gabo.rol == "cajera", "Gabo mal definido")
+	assert(tC:puestoCaja(Progreso.EMPLEADO.gabo) ~= tC:puestoCaja(Progreso.EMPLEADO.lupita), "los dos cajeros en el mismo lugar")
+end)
+paso("mejoras · la Zona de coleccionistas es más grande y las torres no la tapan", function()
+	local z = tC.modelo:FindFirstChild("PisoZona", true)
+	assert(z, "no hay piso de la zona")
+	assert(z.Size.Z >= 20, "la zona no creció: " .. z.Size.Z)
 end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

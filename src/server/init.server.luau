@@ -38,6 +38,7 @@ local fIniciarCobro = Instance.new("RemoteFunction"); fIniciarCobro.Name = "Inic
 local fTerminarCobro = Instance.new("RemoteFunction"); fTerminarCobro.Name = "TerminarCobro"; fTerminarCobro.Parent = remotos
 local eCancelarCobro = Instance.new("RemoteEvent"); eCancelarCobro.Name = "CancelarCobro"; eCancelarCobro.Parent = remotos
 local eAbrirCobro = Instance.new("RemoteEvent"); eAbrirCobro.Name = "AbrirCobro"; eAbrirCobro.Parent = remotos
+local eExplicar = Instance.new("RemoteEvent"); eExplicar.Name = "Explicar"; eExplicar.Parent = remotos
 local eEscenario = Instance.new("RemoteEvent"); eEscenario.Name = "Escenario"; eEscenario.Parent = remotos
 local eShow = Instance.new("RemoteEvent"); eShow.Name = "Show"; eShow.Parent = remotos
 local eTomado = Instance.new("RemoteEvent"); eTomado.Name = "SobreTomado"; eTomado.Parent = remotos
@@ -126,6 +127,7 @@ local function prepararTienda(j, p)
 		eTomado:FireClient(j, tipo, cartas, nuevas, resumen(p, j), god)
 	end
 	t.abrirCobro = function(tk, n) eAbrirCobro:FireClient(j, tk, n) end
+	t.alExplicar = function(emoji, titulo, texto) eExplicar:FireClient(j, emoji, titulo, texto) end
 	-- El personaje aparece hasta que el jugador toca JUGAR (la tienda y la calle ya están armadas y su celular
 	-- ya las ve). Aparece en el SpawnLocation de su propia tienda (Roblox calcula la altura correcta), sin poder
 	-- caerse ni voltearse. Lección de las versiones 38-40 (personajes hundidos o volteados al entrar).
@@ -458,6 +460,8 @@ manejarProgreso = function(j, accion, a)
 	elseif accion == "empleado" then
 		if type(a) == "table" then res.ok, res.error = t:contratar(tostring(a.id), a.si == true)
 		else res.ok, res.error = t:contratar("tono", a == true) end
+	elseif accion == "reglasSueltas" then
+		res.ok, res.error = t:cambiarReglasSueltas(a)
 	elseif accion == "exclusivo" then
 		res.ok, res.error = t:comprarExclusivo()
 	elseif accion == "venderMueble" then
@@ -513,7 +517,9 @@ manejarProgreso = function(j, accion, a)
 	res.construir = t:vistaConstruir() -- pintar, 2ª ampliación y torneos (7.11b)
 	res.negocio = t:vistaNegocio() -- mercancía, habilidades y clientes regulares (7.12)
 	res.empleados = {}
-	for _, e in ipairs(Progreso.EMPLEADOS) do table.insert(res.empleados, { id = e.id, nombre = e.nombre, genero = e.genero, nivel = e.nivel, sueldo = e.sueldo, txt = e.txt, tiene = p.empleados[e.id] == true }) end
+	for _, e in ipairs(Progreso.EMPLEADOS) do table.insert(res.empleados, { id = e.id, nombre = e.nombre, genero = e.genero, nivel = e.nivel, sueldo = e.sueldo, txt = e.txt, rol = e.rol, tiene = p.empleados[e.id] == true }) end
+	res.reglasSueltas = t:reglasSueltas()
+	res.limitesSueltas = Progreso.LIMITES_SUELTAS
 	res.exclusivo = Progreso.exclusivoHoy(p)
 	res.perfil = resumen(p, j)
 	if res.ok == false and not res.error then res.error = "No se pudo" end
