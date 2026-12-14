@@ -63,8 +63,8 @@ function Portada.mostrar(p, Remotos, escalaDe)
 	-- ===== Bloque central: logo, JUGAR y estado (centrado en la pantalla; si Novedades no cabe, se recorre
 	-- a la izquierda lo justo para quedar pegado a ella, nunca encima) =====
 	local escala = gui:FindFirstChildOfClass("UIScale")
-	local bloque = Instance.new("Frame"); bloque.Name = "Centro"; bloque.AnchorPoint = Vector2.new(0.5, 0); bloque.Size = UDim2.new(0, 470, 0, 400)
-	bloque.Position = UDim2.new(0.5, 0, 0, 40); bloque.BackgroundTransparency = 1; bloque.Parent = gui
+	local bloque = Instance.new("Frame"); bloque.Name = "Centro"; bloque.AnchorPoint = Vector2.new(0.5, 0.5); bloque.Size = UDim2.new(0, 470, 0, 416)
+	bloque.Position = UDim2.new(0.5, 0, 0.5, 0); bloque.BackgroundTransparency = 1; bloque.Parent = gui
 	local logo = Instance.new("Frame"); logo.Size = UDim2.new(1, 0, 0, 262); logo.BackgroundTransparency = 1; logo.Parent = bloque
 	-- resplandor detrás de los sobres
 	local brillo = Instance.new("Frame"); brillo.AnchorPoint = Vector2.new(0.5, 0.5); brillo.Size = UDim2.new(0, 330, 0, 200); brillo.Position = UDim2.new(0.5, 0, 0, 82)
@@ -108,8 +108,8 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		end
 	end)
 
-	local bJugar = E.boton(bloque, "Cargando…", E.C.gris, UDim2.new(0, 270, 0, 76), UDim2.new(0.5, -135, 0, 278), 10)
-	local estado = E.texto(bloque, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 362), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
+	local bJugar = E.boton(bloque, "Cargando…", E.C.gris, UDim2.new(0, 270, 0, 76), UDim2.new(0.5, -135, 0, 296), 10)
+	local estado = E.texto(bloque, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 0, 382), Text = "Armando tu tienda…", ZIndex = 10 }, "hud")
 	local t0 = os.clock()
 
 	-- ===== Novedades (tarjeta a la derecha) =====
@@ -122,7 +122,8 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		local limite = W - 330 - 12 -- borde izquierdo de Novedades menos el espacio
 		local centro = math.min(W / 2, limite - mitad)
 		centro = math.max(centro, mitad + 8)
-		bloque.Position = UDim2.new(0, centro, 0, 40)
+		-- a lo alto: centrado en la pantalla (logo, JUGAR y el texto de carga juntos)
+		bloque.Position = UDim2.new(0, centro, 0.5, 0)
 	end
 	acomodar()
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(acomodar)

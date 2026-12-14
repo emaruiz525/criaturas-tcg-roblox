@@ -1541,6 +1541,7 @@ function Tienda:abrir(confirmado)
 				if Progreso.tiene(self.perfil, "promotora") then amb *= 0.75 end -- la promotora trae más gente
 				siguiente = math.max(3.5, 9 - (self.perfil.nivel or 1)) * (0.6 + math.random() * 0.8) * amb + 2
 			end
+			if self.tickInscripciones then pcall(self.tickInscripciones, self) end
 			self:emitir()
 			if self.restante == 30 then self.avisar("⏰ ¡Quedan 30 segundos del día!") end
 			if self.restante <= 0 then self:cerrar() end

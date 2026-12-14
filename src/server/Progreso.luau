@@ -115,6 +115,28 @@ P.TORNEOS = {
 	{ id = "gran", nombre = "Gran torneo", insc = 30, premio = 150, nivel = 8, mesas = 3, cal = 4, xp = 60, desc = "Solo para tiendas con buena fama (4 ★ o más)" },
 }
 P.TORNEO = {}; for _, t in ipairs(P.TORNEOS) do P.TORNEO[t.id] = t end
+-- Torneo personalizado: tú pones inscripción y premio (dinero y, si quieres, una gradeada de tu vitrina).
+-- No se llena de inmediato: los jugadores se van inscribiendo mientras tu tienda está abierta, y qué tan
+-- rápido depende de qué tan buen negocio es para ellos (premio total contra lo que pagan entre los 8).
+P.TORNEO_PERSONAL = {
+	nivel = 4, mesas = 1,
+	inscripciones = { 1, 2, 3, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100 },
+	premios = { 0, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000 },
+}
+-- Cuántos jugadores se inscriben por segundo de tienda abierta. atractivo = premio total / (inscripción × 8).
+-- 1.0 → se llena en un día de tienda; 1.3 o más → en medio día; 0.6 → en ~5 días; 0.4 o menos → casi nunca.
+function P.ritmoInscripcion(atractivo, cal)
+	local f = math.clamp((atractivo - 0.3) / 0.7, 0, 1.6)
+	local porCal = 1 + ((cal or 3) - 3) * 0.08
+	return (8 / 240) * f * f * porCal
+end
+function P.textoAtractivo(atractivo)
+	if atractivo >= 1.3 then return "🔥 Muy atractivo: se llena en medio día" end
+	if atractivo >= 1 then return "😀 Atractivo: se llena en un día de tienda" end
+	if atractivo >= 0.8 then return "🙂 Normal: tarda unos 2 días" end
+	if atractivo >= 0.6 then return "😐 Poco atractivo: tarda casi una semana" end
+	return "🥶 Casi nadie se va a inscribir: el premio es muy poco para lo que cobras"
+end
 P.NOMBRES_TORNEO = { "Leo", "Vale", "Iker", "Ximena", "Toto", "Renata", "Mateo", "Sofía", "Emi", "Dani", "Santi", "Regina", "Bruno", "Camila", "Diego", "Ana Pau", "Chuy", "Fer", "Moni", "Rodri" }
 
 -- ===== Mercancía para la caja (7.12): los clientes la agregan a su compra al pagar =====

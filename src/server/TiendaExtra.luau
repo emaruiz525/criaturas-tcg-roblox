@@ -4,6 +4,7 @@
 local Progreso = require(script.Parent:WaitForChild("Progreso"))
 local Coleccion = require(script.Parent:WaitForChild("Coleccion"))
 local Personas = require(script.Parent:WaitForChild("Personas"))
+local Sobres = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Sobres"))
 
 return function(Tienda)
 	local H = Tienda._h
@@ -309,22 +310,23 @@ return function(Tienda)
 	function Tienda:vistaTorneo()
 		local tr = self.torneo or self.ultimoTorneo
 		if not tr then return nil end
-		return { nombre = tr.def.nombre, insc = tr.def.insc, premio = tr.def.premio, jug = tr.nombres, rondas = tr.rondas, estado = tr.estado, msg = tr.msg, cobrado = tr.cobrado, ganancia = tr.ganancia, campeon = tr.campeon }
+		return { nombre = tr.def.nombre, insc = tr.def.insc, premio = tr.def.premio, jug = tr.nombres, rondas = tr.rondas, estado = tr.estado, msg = tr.msg, cobrado = tr.cobrado, ganancia = tr.ganancia, campeon = tr.campeon,
+			carta = tr.def.carta and { nombre = Sobres.info(tr.def.carta.clave).nombre, nota = tr.def.carta.nota, valor = tr.def.carta.valor } or nil }
 	end
 	function Tienda:avisarTorneo()
 		if Tienda.alTorneo then Tienda.alTorneo(self, self:vistaTorneo()) end
 	end
-	function Tienda:organizarTorneo(id)
-		local def = Progreso.TORNEO[id]
+	function Tienda:organizarTorneo(id, defPropio, nombresPropios)
+		local def = defPropio or Progreso.TORNEO[id]
 		if not def then return false, "Ese torneo no existe" end
 		local ok, err = self:puedeTorneo(def)
 		if not ok then return false, err end
 		local p = self.perfil
 		p.tienda.torneoDia = p.tienda.dia
-		-- 8 nombres sin repetir
+		-- 8 nombres sin repetir (en el personalizado son los que se inscribieron)
 		local bolsa = table.clone(Progreso.NOMBRES_TORNEO)
 		local nombres = {}
-		for k = 1, 8 do nombres[k] = table.remove(bolsa, math.random(1, #bolsa)) end
+		for k = 1, 8 do nombres[k] = (nombresPropios and nombresPropios[k]) or table.remove(bolsa, math.random(1, #bolsa)) end
 		local tr = { def = def, nombres = nombres, rondas = { { 1, 2, 3, 4, 5, 6, 7, 8 } }, estado = "llegando", msg = "Llegan los jugadores…", cobrado = 0, npcs = {} }
 		self.torneo = tr
 		self.avisar(string.format("🏆 ¡Organizaste el %s! Llegan 8 jugadores a tu Sala de juego", def.nombre))
@@ -417,7 +419,7 @@ return function(Tienda)
 		tr.campeon = tr.nombres[campeon]
 		p.dinero = r2(p.dinero - def.premio)
 		self.hoy.gastos = r2((self.hoy.gastos or 0) + def.premio)
-		tr.ganancia = tr.cobrado - def.premio
+		tr.ganancia = tr.cobrado - def.premio - (def.carta and def.carta.valor or 0)
 		self.hoy.torneo = tr.ganancia
 		tr.estado = "terminado"
 		tr.msg = "🏆 Campeón: " .. tr.campeon
@@ -430,7 +432,8 @@ return function(Tienda)
 		self:xp(def.xp)
 		self:resena("bien"); self:resena("bien")
 		Progreso.sumar(p, "torneosTienda", 1, self.avisar)
-		self.avisar(string.format("🏆 Terminó el %s · campeón: %s · cobraste $%d de inscripciones, pagaste $%d de premio: ganancia $%d · +%d XP", def.nombre, tr.campeon, tr.cobrado, def.premio, tr.ganancia, def.xp))
+		local extraCarta = def.carta and string.format(" y la carta %s %d/10 ($%s)", Sobres.info(def.carta.clave).nombre, def.carta.nota, Coleccion.fmt(def.carta.valor)) or ""
+		self.avisar(string.format("🏆 Terminó el %s · campeón: %s · cobraste $%s de inscripciones, pagaste $%s%s de premio: ganancia $%s · +%d XP", def.nombre, tr.campeon, Coleccion.fmt(tr.cobrado), Coleccion.fmt(def.premio), extraCarta, Coleccion.fmt(tr.ganancia), def.xp))
 		self:emitir(); self:avisarTorneo()
 		task.wait(5)
 		-- se van todos
@@ -489,6 +492,107 @@ return function(Tienda)
 		return idG
 	end
 
+	-- ===================== Torneo personalizado =====================
+	-- Abres inscripciones con tu inscripción y tu premio; mientras la tienda está abierta se van inscribiendo
+	-- jugadores (más rápido si el premio es bueno para ellos). Con 8 inscritos empieza solo. La inscripción
+	-- se guarda en tu partida (también la carta del premio, que sale de tu vitrina mientras tanto).
+	local TP = Progreso.TORNEO_PERSONAL
+	local function valorCarta(c) return c and (c.valor or 0) or 0 end
+	function Tienda:atractivoTorneo(insc, premio, carta)
+		return (premio + valorCarta(carta)) / math.max(1, insc * 8)
+	end
+	function Tienda:puedePersonalizado()
+		local p = self.perfil
+		local nMesas = 0
+		for _ in pairs(self.mesas or {}) do nMesas += 1 end
+		if (p.nivel or 1) < TP.nivel then return false, "Se desbloquea en el nivel " .. TP.nivel end
+		if not p.ampliado then return false, "Necesitas la Sala de juego" end
+		if nMesas < TP.mesas then return false, "Necesitas una mesa de juego" end
+		return true
+	end
+	function Tienda:abrirInscripciones(a)
+		local p = self.perfil
+		if type(a) ~= "table" then return false, "Datos inválidos" end
+		local ok, err = self:puedePersonalizado(); if not ok then return false, err end
+		if p.tienda.inscripcion then return false, "Ya tienes un torneo con inscripciones abiertas" end
+		if self.torneo then return false, "Espera a que termine el torneo en curso" end
+		local insc, premio = tonumber(a.insc), tonumber(a.premio)
+		if not (insc and table.find(TP.inscripciones, insc)) then return false, "Inscripción inválida" end
+		if not (premio and table.find(TP.premios, premio)) then return false, "Premio inválido" end
+		local carta
+		if a.carta ~= nil then
+			for i, g in ipairs(p.vitrina or {}) do if g.id == tonumber(a.carta) then carta = table.remove(p.vitrina, i); break end end
+			if not carta then return false, "Esa carta ya no está en tu vitrina" end
+		end
+		if premio == 0 and not carta then if carta then table.insert(p.vitrina, carta) end return false, "Pon un premio: dinero, una carta o los dos" end
+		if p.dinero < premio then if carta then table.insert(p.vitrina, carta) end return false, string.format("Necesitas tener los $%d del premio", premio) end
+		p.tienda.inscripcion = { insc = insc, premio = premio, carta = carta, nombres = {}, acum = 0 }
+		if carta then self:pintarExhibicion() end
+		self.avisar(string.format("📋 ¡Inscripciones abiertas! Inscripción $%d · premio $%d%s. Se van inscribiendo mientras tu tienda está abierta", insc, premio, carta and " + carta" or ""))
+		self:avisarTorneo()
+		return true
+	end
+	function Tienda:cancelarInscripciones(motivo)
+		local p = self.perfil
+		local ins = p.tienda.inscripcion
+		if not ins then return false, "No hay inscripciones abiertas" end
+		if ins.carta then table.insert(p.vitrina, ins.carta); self:pintarExhibicion() end
+		p.tienda.inscripcion = nil
+		self.avisar(motivo or "📋 Cancelaste el torneo: la carta del premio regresó a tu vitrina y nadie pagó nada")
+		self:avisarTorneo()
+		return true
+	end
+	-- se llama cada segundo de tienda abierta
+	function Tienda:tickInscripciones()
+		local p = self.perfil
+		local ins = p.tienda.inscripcion
+		if not ins or self.torneo or self.puertasCerradas then return end
+		if #ins.nombres < 8 then
+			local at = self:atractivoTorneo(ins.insc, ins.premio, ins.carta)
+			ins.acum = (ins.acum or 0) + Progreso.ritmoInscripcion(at, Progreso.calificacion(p))
+			if ins.acum >= 1 then
+				ins.acum -= 1
+				local usados = {}
+				for _, n in ipairs(ins.nombres) do usados[n] = true end
+				local libres = {}
+				for _, n in ipairs(Progreso.NOMBRES_TORNEO) do if not usados[n] then table.insert(libres, n) end end
+				local nombre = libres[math.random(1, #libres)]
+				table.insert(ins.nombres, nombre)
+				self.avisar(string.format("📋 %s se inscribió a tu torneo (%d / 8)", nombre, #ins.nombres))
+				self:avisarTorneo()
+			end
+		end
+		if #ins.nombres >= 8 then
+			local def = { id = "personal", nombre = "Tu torneo", insc = ins.insc, premio = ins.premio, nivel = TP.nivel, mesas = TP.mesas, carta = ins.carta,
+				xp = 20 + math.floor(math.min(ins.insc * 8, 400) / 10) }
+			-- se usa la regla de siempre (uno por día, con tiempo suficiente y el premio en la bolsa)
+			local ok = self:puedeTorneo(def)
+			if ok then
+				p.tienda.inscripcion = nil
+				local okT, err = self:organizarTorneo(nil, def, ins.nombres)
+				if not okT then p.tienda.inscripcion = ins; warn("[Torneo personal] " .. tostring(err)) end
+			elseif not self.avisoLleno or self.avisoLleno ~= p.tienda.dia then
+				self.avisoLleno = p.tienda.dia
+				local _, motivo = self:puedeTorneo(def)
+				self.avisar("📋 ¡Tu torneo ya está lleno! Empieza en cuanto se pueda: " .. tostring(motivo))
+			end
+		end
+	end
+	function Tienda:vistaPersonalizado()
+		local p = self.perfil
+		local ok, motivo = self:puedePersonalizado()
+		local v = { ok = ok, motivo = motivo, inscripciones = TP.inscripciones, premios = TP.premios, cal = Progreso.calificacion(p) or 3, vitrina = {}, dinero = p.dinero }
+		for _, g in ipairs(p.vitrina or {}) do table.insert(v.vitrina, { id = g.id, nombre = Sobres.info(g.clave).nombre, nota = g.nota, valor = g.valor }) end
+		local ins = p.tienda.inscripcion
+		if ins then
+			local at = self:atractivoTorneo(ins.insc, ins.premio, ins.carta)
+			v.abierta = { insc = ins.insc, premio = ins.premio, nombres = ins.nombres, texto = Progreso.textoAtractivo(at),
+				carta = ins.carta and { nombre = Sobres.info(ins.carta.clave).nombre, nota = ins.carta.nota, valor = ins.carta.valor } or nil,
+				ganancia = ins.insc * 8 - ins.premio - valorCarta(ins.carta) }
+		end
+		return v
+	end
+
 	-- Lo que necesita 🛠️ Construir y 🏆 Torneo (para la acción «ver»)
 	function Tienda:vistaConstruir()
 		local p = self.perfil
@@ -503,6 +607,7 @@ return function(Tienda)
 		end
 		v.torneo = self:vistaTorneo()
 		v.torneoActivo = self.torneo ~= nil
+		v.personal = self:vistaPersonalizado()
 		return v
 	end
 end

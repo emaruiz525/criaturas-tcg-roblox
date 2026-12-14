@@ -113,7 +113,7 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 		texto(zEsc, { Size = UDim2.new(0, 440, 0, 26), Position = UDim2.new(0, x, 0, 194), Text = string.format("Tienes ×%d%s · Valor $%s", normal, brill > 0 and ("  (✦ brillante ×" .. brill .. ")") or "", fmt(math.max(0.1, math.floor(Sobres.info(clave).valor * 10 + 0.5) / 10))), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 56 })
 		local r = info.rareza
 		local puedeGradear = r ~= "comun" and r ~= "trofeo" and normal + brill > 0
-		texto(zEsc, { Size = UDim2.new(0, 440, 0, 24), Position = UDim2.new(0, x, 0, 232), Text = puedeGradear and "🏅 Mandar a gradear:" or (r == "trofeo" and "Los trofeos no se gradean ni se venden" or "Las comunes no se gradean"), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 56 })
+		texto(zEsc, { Size = UDim2.new(0, 440, 0, 24), Position = UDim2.new(0, x, 0, 232), Text = puedeGradear and "🏅 Gradeo:" or (r == "trofeo" and "Los trofeos no se gradean ni se venden" or "Las comunes no se gradean"), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 56 })
 		if puedeGradear and estado.probNota then
 			-- 📊 qué calificación puede sacar y cuánto valdría con cada una
 			local bP = boton(zEsc, { Size = UDim2.new(0, 210, 0, 30), Position = UDim2.new(0, x + 240, 0, 228), ZIndex = 57, Text = "📊 ¿Qué calificación saldrá?", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
@@ -134,17 +134,18 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 			bP.Activated:Connect(function() panelP.Visible = not panelP.Visible end)
 		end
 		if puedeGradear then
-			for i, sv in ipairs(estado.servicios) do
-				local bloqueado = sv.nivel and (estado.nivel or 1) < sv.nivel
-				local b = boton(zEsc, { Size = UDim2.new(0, 140, 0, 56), Position = UDim2.new(0, x + (i - 1) * 150, 0, 260), ZIndex = 56,
-					Text = string.format("%s %s $%d\n%s", sv.icono, sv.nombre, sv.costo, bloqueado and ("🔒 Nivel " .. sv.nivel) or ("regresa en " .. sv.dias .. " día" .. (sv.dias > 1 and "s" or ""))),
-					BackgroundColor3 = bloqueado and Color3.fromRGB(90, 85, 110) or ORO })
-				b.Activated:Connect(function()
-					if bloqueado then return end
-					local res = accion("gradear", clave, sv.id)
-					if res and res.ok then zoom.Visible = false; avisar("✉️ Enviada · regresa el Día " .. res.nueva.dia); vista = "gradeo"; pintar() end
-				end)
-			end
+			local enSobre = #(estado.sobreGradeo or {})
+			local lleno = enSobre >= (estado.maxPorSobre or 8)
+			local b = boton(zEsc, { Size = UDim2.new(0, 290, 0, 56), Position = UDim2.new(0, x, 0, 260), ZIndex = 56,
+				Text = lleno and "✉️ Sobre lleno (8/8)" or string.format("✉️ Agregar al sobre de gradeo (%d/%d)", enSobre, estado.maxPorSobre or 8),
+				BackgroundColor3 = lleno and Color3.fromRGB(90, 85, 110) or ORO })
+			b.Activated:Connect(function()
+				if lleno then return end
+				local res = accion("alSobre", clave)
+				if res and res.ok then zoom.Visible = false; avisar(string.format("✉️ Al sobre (%d/%d) · mándalo en 🏅 Gradeo", res.nueva.n, estado.maxPorSobre or 8)) end
+			end)
+			local bIr = boton(zEsc, { Size = UDim2.new(0, 150, 0, 56), Position = UDim2.new(0, x + 300, 0, 260), ZIndex = 56, Text = "Ver el sobre", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+			bIr.Activated:Connect(function() zoom.Visible = false; vista = "gradeo"; pintar() end)
 			if Sobres.info(clave).valor < 3 then
 				texto(zEsc, { Size = UDim2.new(0, 450, 0, 20), Position = UDim2.new(0, x, 0, 320), Text = "⚠️ Vale poco: gradearla casi nunca conviene (mejor de Despertar para arriba)", TextColor3 = ROJO, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 56 })
 			end
@@ -322,16 +323,50 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 			end
 			nota("«Vender ya» paga el 55 %. En la vitrina, un coleccionista te paga el valor completo.")
 		end
+		-- ✉️ El sobre que estás armando: hasta 8 cartas; el servicio que elijas aplica a todo el sobre
+		local sobre = estado.sobreGradeo or {}
+		local maxS = estado.maxPorSobre or 8
+		seccion(string.format("✉️ Tu sobre de gradeo (%d / %d cartas) · sobres en camino: %d / %d", #sobre, maxS, estado.sobresEnCamino or 0, estado.maxGradeo))
+		if #sobre == 0 then nota("Vacío. Agrega cartas con «➕ Al sobre» (abajo) o desde el álbum. Como en la vida real: hasta 8 por sobre.") end
+		local cuentaEnSobre = {}
+		for i, c in ipairs(sobre) do
+			cuentaEnSobre[c] = (cuentaEnSobre[c] or 0) + 1
+			local inf = Sobres.info(c)
+			local f = fila(c, inf.nombre .. (c:find("%*") and " ✦" or ""), string.format("%s · vale $%s · con 10/10 valdría $%s", inf.rarezaNombre, fmt(inf.valor), fmt(inf.valor * (estado.mult[10] or 5))), GRIS)
+			local b = boton(f, { Size = UDim2.new(0, 130, 0, 50), Position = UDim2.new(1, -140, 0, 13), Text = "Quitar", BackgroundColor3 = Color3.fromRGB(60, 48, 110), TextColor3 = Color3.new(1, 1, 1) })
+			b.Activated:Connect(function() local r = accion("quitarSobre", i); if r and r.ok then pintar() end end)
+		end
+		if #sobre > 0 then
+			orden += 1
+			local filaS = Instance.new("Frame"); filaS.Size = UDim2.new(1, -12, 0, 70); filaS.BackgroundTransparency = 1; filaS.LayoutOrder = orden; filaS.ZIndex = 51; filaS.Parent = scroll
+			for i, sv in ipairs(estado.servicios) do
+				local bloqueado = sv.nivel and (estado.nivel or 1) < sv.nivel
+				local b = boton(filaS, { Size = UDim2.new(0, 250, 0, 64), Position = UDim2.new(0, (i - 1) * 260, 0, 0), ZIndex = 52,
+					Text = string.format("%s Mandar %s · $%s\n%s", sv.icono, sv.nombre, fmt(sv.costo * #sobre), bloqueado and ("🔒 Nivel " .. sv.nivel) or (string.format("$%s c/u · regresa en %d día%s", fmt(sv.costo), sv.dias, sv.dias > 1 and "s" or ""))),
+					BackgroundColor3 = bloqueado and Color3.fromRGB(90, 85, 110) or ORO })
+				b.Activated:Connect(function()
+					if bloqueado then return end
+					local res = accion("enviarSobre", nil, sv.id)
+					if res and res.ok then avisar(string.format("✉️ Sobre enviado (%d carta%s, $%s) · regresa el Día %d", res.nueva.n, res.nueva.n == 1 and "" or "s", fmt(res.nueva.costo), res.nueva.dia)); pintar() end
+				end)
+			end
+			nota("El servicio aplica a todo el sobre: si es Exprés, todas van Exprés y se cobra Exprés por cada carta.")
+		end
 		-- Las que más conviene gradear: de la más cara a la más barata
 		local cand = paraGradear()
-		seccion(string.format("💡 Para gradear · de la más cara a la más barata (%d / %d en gradeo)", #estado.gradeando, estado.maxGradeo))
+		seccion("💡 Para gradear · de la más cara a la más barata")
 		if #cand == 0 then nota("Aún no tienes cartas que se puedan gradear (las comunes no se gradean).") end
 		for i, c in ipairs(cand) do
 			if i > 10 then break end
 			local inf = Sobres.info(c.clave)
 			local f = fila(c.clave, inf.nombre .. (c.clave:find("%*") and " ✦" or ""), string.format("%s · vale $%s · con 10/10 valdría $%s · tienes %d", inf.rarezaNombre, fmt(c.valor), fmt(c.valor * (estado.mult[10] or 5)), c.copias), c.valor >= 3 and VERDE or GRIS)
-			local b = boton(f, { Size = UDim2.new(0, 150, 0, 50), Position = UDim2.new(1, -160, 0, 13), Text = "🏅 Gradear" })
-			b.Activated:Connect(function() abrirZoom(c.n) end)
+			local quedan = c.copias - (cuentaEnSobre[c.clave] or 0)
+			local lleno = #sobre >= maxS
+			local b = boton(f, { Size = UDim2.new(0, 150, 0, 50), Position = UDim2.new(1, -160, 0, 13), Text = (quedan <= 0 and "Ya en el sobre") or (lleno and "Sobre lleno") or "➕ Al sobre", BackgroundColor3 = (quedan <= 0 or lleno) and Color3.fromRGB(90, 85, 110) or ORO })
+			b.Activated:Connect(function()
+				if quedan <= 0 or lleno then return end
+				local r = accion("alSobre", c.clave); if r and r.ok then pintar() end
+			end)
 		end
 		if #cand > 10 then
 			orden += 1
@@ -346,11 +381,22 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 			table.insert(t, string.format("6 o menos → %s%%", tostring(math.floor(resto * 1000 + 0.5) / 10)))
 			nota("📊 Calificación que puede salir: " .. table.concat(t, " · "))
 		end
-		seccion(string.format("✉️ En gradeo (%d / %d)", #estado.gradeando, estado.maxGradeo))
-		if #estado.gradeando == 0 then nota("Nada por ahora. Abre una carta rara o mejor en el álbum y elige un servicio.") end
-		for _, g in ipairs(estado.gradeando) do
-			local faltan = g.listoDia - estado.dia
-			fila(g.clave, Sobres.info(g.clave).nombre, faltan <= 0 and "Regresa al abrir el próximo día" or ("Regresa el Día " .. g.listoDia .. " (faltan " .. faltan .. " día" .. (faltan > 1 and "s" or "") .. ")"))
+		seccion(string.format("📮 Sobres en camino (%d / %d)", estado.sobresEnCamino or 0, estado.maxGradeo))
+		if #estado.gradeando == 0 then nota("Nada por ahora. Arma un sobre arriba y mándalo.") end
+		local envios, ordenEnv = {}, {}
+		for k, g in ipairs(estado.gradeando) do
+			local id = g.envio or ("suelta" .. k)
+			if not envios[id] then envios[id] = { cartas = {}, listoDia = g.listoDia, tier = g.tier }; table.insert(ordenEnv, id) end
+			table.insert(envios[id].cartas, g.clave)
+		end
+		local NOMBRE_SV = {}; for _, sv in ipairs(estado.servicios) do NOMBRE_SV[sv.id] = sv.icono .. " " .. sv.nombre end
+		for n, id in ipairs(ordenEnv) do
+			local e = envios[id]
+			local faltan = e.listoDia - estado.dia
+			local nombres = {}
+			for _, c in ipairs(e.cartas) do table.insert(nombres, Sobres.info(c).nombre) end
+			local f = fila(e.cartas[1], string.format("Sobre %d · %d carta%s · %s", n, #e.cartas, #e.cartas == 1 and "" or "s", NOMBRE_SV[e.tier] or ""),
+				(faltan <= 0 and "Regresa al abrir el próximo día" or ("Regresa el Día " .. e.listoDia .. " (faltan " .. faltan .. " día" .. (faltan > 1 and "s" or "") .. ")")) .. " · " .. table.concat(nombres, ", "))
 		end
 		seccion(string.format("🖼️ En la vitrina (%d / %d) · los coleccionistas pagan el valor completo", #estado.vitrina, estado.maxVitrina))
 		if #estado.vitrina == 0 then nota("Vacía. Cuando regrese una carta del gradeo, mándala aquí.") end

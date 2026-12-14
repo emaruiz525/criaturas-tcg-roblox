@@ -460,4 +460,66 @@ paso("7.13 · venta directa, marcador cara a cara y misiones con amigos", functi
 	for _, x in ipairs(l2.jugadores) do if x.id == comprador.UserId then assert(x.caraCara and x.caraCara.yo == 1 and x.caraCara.el == 0, "La calle no muestra el marcador") end end
 	assert((pc.acum.duelosAmigo or 0) >= 2, "no contó el duelo con amigo")
 end)
+-- ===== 14 dic: gradeo por sobres y torneo personalizado =====
+paso("gradeo · sobres de hasta 8 cartas, servicio para todo el sobre y máximo 5 en camino", function()
+	local Col = require("./Coleccion")
+	local p = { dinero = 1000, nivel = 9, coleccion = {}, tienda = { dia = 3 } }
+	local raras = {}
+	for _, k in ipairs(TODAS_LAS_CLAVES()) do
+		local i = require("../shared/Sobres").info(k)
+		if i.rareza ~= "comun" and not k:find("%*") then table.insert(raras, k) end
+		if #raras >= 12 then break end
+	end
+	for _, k in ipairs(raras) do p.coleccion[k] = 6 end
+	for i = 1, 8 do assert(Col.agregarAlSobre(p, raras[i]), "no agregó la " .. i) end
+	assert(not Col.agregarAlSobre(p, raras[9]), "dejó meter 9 cartas")
+	assert(Col.quitarDelSobre(p, 8) and #p.sobreGradeo == 7, "no quitó")
+	local ok, r = Col.enviarSobre(p, "exp"); assert(ok, r)
+	assert(math.abs(p.dinero - (1000 - 7 * 10)) < 0.01, "no cobró 7 × Exprés: " .. p.dinero)
+	assert(#p.gradeando == 7 and Col.sobresEnCamino(p) == 1, "no cuenta como 1 sobre")
+	for _ = 1, 4 do Col.agregarAlSobre(p, raras[10]); assert(Col.enviarSobre(p, "eco")) end
+	Col.agregarAlSobre(p, raras[11])
+	assert(not Col.enviarSobre(p, "eco"), "dejó mandar un 6º sobre")
+	-- con copias limitadas no deja meter más de las que tienes
+	p.sobreGradeo = {}; p.coleccion[raras[12]] = 1
+	assert(Col.agregarAlSobre(p, raras[12]) and not Col.agregarAlSobre(p, raras[12]), "dejó meter más copias de las que tiene")
+	-- el 10/10 sale más seguido y el modo de prueba lo fuerza
+	p.forzar10 = true; p.tienda.dia = 99
+	Col.revisar(p)
+	for _, g in ipairs(p.gradeListas) do assert(g.nota == 10, "el modo 10/10 no forzó la nota") end
+	p.forzar10 = nil
+	local diez = 0
+	for _ = 1, 4000 do p.gradeando = { { clave = raras[1], listoDia = 0 } }; p.gradeListas = {}; Col.revisar(p); if p.gradeListas[1].nota == 10 then diez += 1 end end
+	assert(diez > 380 and diez < 600, "10/10 debería salir ~12 %: salió " .. diez .. " de 4000")
+end)
+paso("torneo personalizado · se inscriben poco a poco según qué tan atractivo es, y empieza con 8", function()
+	local t = tC
+	local p = t.perfil
+	t.torneo = nil; t.ultimoTorneo = nil
+	p.tienda.inscripcion = nil; p.tienda.torneoDia = nil
+	assert(t:puedePersonalizado())
+	-- muy poco atractivo: casi nadie
+	local ok, err = t:abrirInscripciones({ insc = 100, premio = 50 }); assert(ok, err)
+	for _ = 1, 240 do t:tickInscripciones() end
+	assert(#p.tienda.inscripcion.nombres == 0, "con premio tan bajo no debería inscribirse nadie")
+	assert(t:cancelarInscripciones())
+	-- con carta de la vitrina: la carta sale de la vitrina mientras está abierto y regresa al cancelar
+	p.vitrina = p.vitrina or {}
+	table.insert(p.vitrina, { id = 9001, clave = "5", nota = 10, valor = 200 })
+	local nVit = #p.vitrina
+	assert(t:abrirInscripciones({ insc = 30, premio = 100, carta = 9001 }))
+	assert(#p.vitrina == nVit - 1, "la carta del premio no salió de la vitrina")
+	local v = t:vistaPersonalizado(); assert(v.abierta and v.abierta.ganancia == 30 * 8 - 100 - 200, "ganancia mal")
+	assert(t:cancelarInscripciones() and #p.vitrina == nVit, "la carta no regresó a la vitrina")
+	-- atractivo 1.25 → se llena en menos de un día de tienda
+	assert(t:abrirInscripciones({ insc = 10, premio = 100 }))
+	local empezo = false
+	t.abierta = true; t.puertasCerradas = false; t.restante = 240
+	local orgViejo = t.organizarTorneo
+	t.organizarTorneo = function(self, id, def, nombres) empezo = def and #nombres == 8 and def.insc == 10; self.perfil.tienda.inscripcion = nil; return true end
+	for _ = 1, 240 do t:tickInscripciones(); if empezo then break end end
+	t.organizarTorneo = orgViejo
+	assert(empezo, "con buen premio no se llenó en un día")
+	assert(Progreso.ritmoInscripcion(0.6, 3) < Progreso.ritmoInscripcion(1, 3) / 4, "el ritmo no castiga lo poco atractivo")
+end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

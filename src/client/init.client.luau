@@ -599,6 +599,7 @@ if p then
 	hud.abrirTorneo = paneles.torneo
 	ui.icono("tienda", "Tienda", nil, hud.abrirPedidos)
 	ui.icono("album", "Álbum", nil, function() abrirAlbumFn("album") end)
+	ui.icono("gradeo", "Gradeo", nil, function() abrirAlbumFn("gradeo") end)
 	ui.icono("construir", "Construir", nil, paneles.construir)
 	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end, "der")
 	local globProg = ui.icono("misiones", "Progreso", nil, abrirProgreso, "der")
@@ -642,6 +643,7 @@ if p then
 			{ "dinero", "+$100 +XP", "Dinero y experiencia para probar", prueba(nil) },
 			{ "sobres", "God Pack", "El siguiente sobre que abras sale God Pack", prueba("god") },
 			{ "gradeo", "Gradeo ya", "Lo que está en gradeo regresa en su paquete", prueba("gradeo") },
+			{ "gradeo", "Gradeo 10/10", "Prende o apaga: lo que regrese sale 10/10 (para ver el festejo)", prueba("gradeo10") },
 			{ "calle", "Diagnóstico", "Cómo cargó la ciudad (para mandar captura)", function()
 				local vD = E.ventana(gui, "Diagnóstico", nil, 520, 420, E.C.azul)
 				local lbl = E.texto(vD.cuerpo, { Size = UDim2.new(1, -30, 1, -60), Position = UDim2.new(0, 15, 0, 45), Text = "Preguntando al servidor…", TextScaled = false, TextSize = 18, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 25 }, "cuerpo")

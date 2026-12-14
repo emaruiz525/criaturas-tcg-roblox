@@ -273,10 +273,89 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 	end
 
 	-- ===== Torneo en tu tienda (se abre desde 🏪 Tienda → 🏆 Torneo) =====
-	local vTor = E.ventana(gui, "🏆 Torneo en tu tienda", "duelo", 820, 520, C.morado)
+	local vTor = E.ventana(gui, "🏆 Torneo en tu tienda", "duelo", 820, 590, C.morado)
 	local cTor = Instance.new("Frame"); cTor.Size = UDim2.new(1, -28, 1, -56); cTor.Position = UDim2.new(0, 14, 0, 44); cTor.BackgroundTransparency = 1; cTor.ZIndex = 22; cTor.Parent = vTor.cuerpo
 	local ultimaVistaTorneo, ultimaListaTorneos = nil, nil
+	local ultimoPersonal, modoPersonal = nil, false
+	local borrador = { insc = 10, premio = 50, carta = nil }
 	local pintarTorneo
+	-- qué tan rápido se llena (la misma regla que el servidor: premio total contra inscripción × 8)
+	local function atractivo(insc, premio, valorCarta) return (premio + (valorCarta or 0)) / math.max(1, insc * 8) end
+	local function textoAtractivo(a)
+		if a >= 1.3 then return "🔥 Muy atractivo: se llena en medio día", C.verde end
+		if a >= 1 then return "😀 Atractivo: se llena en un día de tienda", C.verde end
+		if a >= 0.8 then return "🙂 Normal: tarda unos 2 días", C.oro end
+		if a >= 0.6 then return "😐 Poco atractivo: tarda casi una semana", C.naranja end
+		return "🥶 Casi nadie se va a inscribir: el premio es muy poco para lo que cobras", C.rojo
+	end
+	local function pintarPersonal()
+		local v = ultimoPersonal or {}
+		E.texto(cTor, { Size = UDim2.new(1, -180, 0, 30), Position = UDim2.new(0, 0, 0, 0), Text = "🛠️ Torneo personalizado", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+		local bAtras = E.boton(cTor, "⬅ Torneos", C.gris, UDim2.new(0, 160, 0, 40), UDim2.new(1, -160, 0, -4), 23)
+		bAtras.Activated:Connect(function() modoPersonal = false; pintarTorneo() end)
+		if v.abierta then
+			-- inscripciones abiertas: ver quién se va inscribiendo
+			local a = v.abierta
+			local t, col = a.texto, C.tinta2
+			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 64), Position = UDim2.new(0, 0, 0, 40), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = col, ZIndex = 23,
+				Text = string.format("Inscripción $%s × 8 = $%s · premio $%s%s\nSi se llena ganas $%s · %s", fmt(a.insc), fmt(a.insc * 8), fmt(a.premio), a.carta and string.format(" + %s %d/10 ($%s)", a.carta.nombre, a.carta.nota, fmt(a.carta.valor)) or "", fmt(a.ganancia), t) }, "cuerpo")
+			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 30), Position = UDim2.new(0, 0, 0, 112), Text = string.format("📋 Inscritos: %d / 8", #a.nombres), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+			for k = 1, 8 do
+				local col_, fil = (k - 1) % 4, math.floor((k - 1) / 4)
+				local f = Instance.new("Frame"); f.Size = UDim2.new(0, 186, 0, 52); f.Position = UDim2.new(0, col_ * 196, 0, 150 + fil * 62); f.ZIndex = 23; f.Parent = cTor; E.redondo(f, 10)
+				f.BackgroundColor3 = a.nombres[k] and C.filaVerde or C.fila
+				E.texto(f, { Size = UDim2.new(1, -12, 1, -8), Position = UDim2.new(0, 6, 0, 4), Text = a.nombres[k] and ("🎴 " .. a.nombres[k]) or "…lugar libre", TextColor3 = a.nombres[k] and C.tinta or C.tinta2, ZIndex = 24 }, "cuerpo")
+			end
+			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 46), Position = UDim2.new(0, 0, 0, 282), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.tinta2, ZIndex = 23,
+				Text = "Se inscriben mientras tu tienda está abierta. Con 8 inscritos el torneo empieza solo (si ese día aún no hiciste otro). Cada uno te paga la inscripción al llegar; tú pagas el premio al campeón." }, "cuerpo")
+			local bC = E.boton(cTor, "Cancelar torneo", C.rojo, UDim2.new(0, 240, 0, 54), UDim2.new(0, 0, 0, 340), 23)
+			bC.Activated:Connect(function()
+				local r = pedir("cancelarTorneoPersonal")
+				if r and r.construir then ultimoPersonal = r.construir.personal; ultimaListaTorneos = r.construir.torneos; pintarTorneo() end
+			end)
+			return
+		end
+		-- formulario
+		local function selector(y, etiqueta, valor, alMenos, alMas)
+			E.texto(cTor, { Size = UDim2.new(0, 260, 0, 44), Position = UDim2.new(0, 0, 0, y), Text = etiqueta, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
+			local bm = E.boton(cTor, "–", C.gris, UDim2.new(0, 54, 0, 44), UDim2.new(0, 270, 0, y), 23)
+			E.texto(cTor, { Size = UDim2.new(0, 300, 0, 44), Position = UDim2.new(0, 330, 0, y), Text = valor, ZIndex = 23 }, "titulo")
+			local bM = E.boton(cTor, "+", C.verde, UDim2.new(0, 54, 0, 44), UDim2.new(0, 636, 0, y), 23)
+			bm.Activated:Connect(function() alMenos(); pintarTorneo() end); bM.Activated:Connect(function() alMas(); pintarTorneo() end)
+		end
+		local function mover(lista, actual, paso) local i = table.find(lista, actual) or 1; return lista[math.clamp(i + paso, 1, #lista)] end
+		local L1, L2 = v.inscripciones or { 10 }, v.premios or { 50 }
+		local cartaSel
+		for _, g in ipairs(v.vitrina or {}) do if g.id == borrador.carta then cartaSel = g end end
+		if not cartaSel then borrador.carta = nil end
+		selector(44, "Inscripción por jugador", "$" .. fmt(borrador.insc), function() borrador.insc = mover(L1, borrador.insc, -1) end, function() borrador.insc = mover(L1, borrador.insc, 1) end)
+		selector(98, "Premio en efectivo", "$" .. fmt(borrador.premio), function() borrador.premio = mover(L2, borrador.premio, -1) end, function() borrador.premio = mover(L2, borrador.premio, 1) end)
+		-- carta de premio: una gradeada de tu vitrina (o ninguna)
+		local opciones = { false }
+		for _, g in ipairs(v.vitrina or {}) do table.insert(opciones, g.id) end
+		local actual = borrador.carta or false
+		selector(152, "Carta de premio (de tu vitrina)", cartaSel and string.format("%s %d/10 · $%s", cartaSel.nombre, cartaSel.nota, fmt(cartaSel.valor)) or (#opciones > 1 and "Ninguna" or "Ninguna (vitrina vacía)"),
+			function() local x = mover(opciones, actual, -1); borrador.carta = x or nil end,
+			function() local x = mover(opciones, actual, 1); borrador.carta = x or nil end)
+		local vc = cartaSel and cartaSel.valor or 0
+		local a = atractivo(borrador.insc, borrador.premio, vc)
+		local txt, col = textoAtractivo(a)
+		local ganas = borrador.insc * 8 - borrador.premio - vc
+		local f = Instance.new("Frame"); f.Size = UDim2.new(1, 0, 0, 120); f.Position = UDim2.new(0, 0, 0, 210); f.BackgroundColor3 = C.fila; f.ZIndex = 22; f.Parent = cTor; E.redondo(f, 14)
+		E.texto(f, { Size = UDim2.new(1, -24, 0, 30), Position = UDim2.new(0, 12, 0, 8), Text = txt, TextColor3 = col, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+		E.texto(f, { Size = UDim2.new(1, -24, 0, 72), Position = UDim2.new(0, 12, 0, 42), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
+			Text = string.format("Cobras $%s × 8 = $%s · pagas $%s%s de premio → si se llena ganas $%s\nMientras más le conviene al jugador (premio alto para lo que paga), más rápido se inscriben. Si quieres ganar mucho, casi nadie llega.",
+				fmt(borrador.insc), fmt(borrador.insc * 8), fmt(borrador.premio), vc > 0 and (" + carta de $" .. fmt(vc)) or "", fmt(ganas)) }, "cuerpo")
+		if v.ok then
+			local b = E.boton(cTor, "📋 Abrir inscripciones", C.verde, UDim2.new(0, 320, 0, 60), UDim2.new(0.5, -160, 0, 350), 23)
+			b.Activated:Connect(function()
+				local r = pedir("torneoPersonal", { insc = borrador.insc, premio = borrador.premio, carta = borrador.carta })
+				if r and r.construir then ultimoPersonal = r.construir.personal; ultimaListaTorneos = r.construir.torneos; pintarTorneo() end
+			end)
+		else
+			E.texto(cTor, { Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 0, 360), Text = "🔒 " .. tostring(v.motivo), TextColor3 = C.tinta2, ZIndex = 23 }, "titulo")
+		end
+	end
 	local function cuadro(v, padre, ancho)
 		local cols = { "Cuartos", "Semifinal", "Final", "Campeón" }
 		local CW, CH = math.floor((ancho - 3 * 14) / 4), 30
@@ -297,6 +376,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 	end
 	pintarTorneo = function()
 		vaciar(cTor)
+		if modoPersonal and not (ultimaVistaTorneo and ultimaVistaTorneo.estado ~= "terminado") then pintarPersonal(); return end
 		local v = ultimaVistaTorneo
 		if v and (v.estado ~= "terminado" or not ultimaListaTorneos) then
 			-- en curso: el cuadro en vivo
@@ -304,7 +384,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 			local tarj = Instance.new("Frame"); tarj.Size = UDim2.new(1, -540, 0, 340); tarj.Position = UDim2.new(0, 540, 0, 0); tarj.BackgroundColor3 = C.fila; tarj.ZIndex = 22; tarj.Parent = cTor; E.redondo(tarj, 14)
 			E.texto(tarj, { Size = UDim2.new(1, -16, 0, 26), Position = UDim2.new(0, 8, 0, 8), Text = v.nombre, ZIndex = 23 }, "titulo")
 			E.texto(tarj, { Size = UDim2.new(1, -16, 0, 200), Position = UDim2.new(0, 8, 0, 42), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
-				Text = string.format("Inscripción: $%d × 8\nPremio del campeón: $%d\n\nCobrado: $%d%s\n\n%s", v.insc, v.premio, v.cobrado or 0, v.ganancia and string.format("\nGanancia: $%d", v.ganancia) or "", v.msg or "") }, "cuerpo")
+				Text = string.format("Inscripción: $%s × 8\nPremio del campeón: $%s%s\n\nCobrado: $%s%s\n\n%s", fmt(v.insc), fmt(v.premio), v.carta and string.format(" + %s %d/10", v.carta.nombre, v.carta.nota) or "", fmt(v.cobrado or 0), v.ganancia and ("\nGanancia: $" .. fmt(v.ganancia)) or "", v.msg or "") }, "cuerpo")
 			if v.estado == "terminado" then
 				local b = E.boton(tarj, "Ver torneos", C.azul, UDim2.new(1, -20, 0, 50), UDim2.new(0, 10, 1, -60), 23)
 				b.Activated:Connect(function() ultimaVistaTorneo = nil; pintarTorneo() end)
@@ -314,7 +394,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		-- sin torneo: la lista para organizar uno
 		E.texto(cTor, { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 0, 0), Text = "Llegan 8 jugadores, te pagan la inscripción y juegan en tus mesas. Tú pagas el premio al campeón. Uno por día de tienda.", TextWrapped = true, TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 		for k, d in ipairs(ultimaListaTorneos or {}) do
-			local g = Instance.new("Frame"); g.Size = UDim2.new(1, 0, 0, 96); g.Position = UDim2.new(0, 0, 0, 34 + (k - 1) * 106); g.BackgroundColor3 = d.ok and C.filaVerde or C.fila; g.ZIndex = 22; g.Parent = cTor; E.redondo(g, 14)
+			local g = Instance.new("Frame"); g.Size = UDim2.new(1, 0, 0, 96); g.Position = UDim2.new(0, 0, 0, 34 + (k - 1) * 104); g.BackgroundColor3 = d.ok and C.filaVerde or C.fila; g.ZIndex = 22; g.Parent = cTor; E.redondo(g, 14)
 			E.texto(g, { Size = UDim2.new(1, -260, 0, 26), Position = UDim2.new(0, 14, 0, 8), Text = "🏆 " .. d.nombre, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			E.texto(g, { Size = UDim2.new(1, -260, 0, 54), Position = UDim2.new(0, 14, 0, 36), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
 				Text = string.format("%s\nInscripción $%d × 8 = $%d · premio $%d · ganas $%d y +%d XP · %d mesa%s", d.desc, d.insc, d.insc * 8, d.premio, d.ganancia, d.xp, d.mesas, d.mesas > 1 and "s" or "") }, "cuerpo")
@@ -328,16 +408,28 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 				E.texto(g, { Size = UDim2.new(0, 220, 0, 54), Position = UDim2.new(1, -230, 0.5, -27), Text = "🔒 " .. (d.motivo or ""), TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23 }, "cuerpo")
 			end
 		end
+		-- el personalizado: tú pones inscripción y premio; se van inscribiendo poco a poco
+		local n = #(ultimaListaTorneos or {})
+		local g = Instance.new("Frame"); g.Size = UDim2.new(1, 0, 0, 96); g.Position = UDim2.new(0, 0, 0, 34 + n * 104); g.BackgroundColor3 = C.filaVerde; g.ZIndex = 22; g.Parent = cTor; E.redondo(g, 14)
+		local ab = ultimoPersonal and ultimoPersonal.abierta
+		E.texto(g, { Size = UDim2.new(1, -260, 0, 26), Position = UDim2.new(0, 14, 0, 8), Text = "🛠️ Torneo personalizado", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+		E.texto(g, { Size = UDim2.new(1, -260, 0, 54), Position = UDim2.new(0, 14, 0, 36), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.tinta2, ZIndex = 23,
+			Text = ab and string.format("Inscripciones abiertas · 📋 %d / 8 inscritos", #ab.nombres) or "Tú pones la inscripción y el premio (dinero y hasta una carta de tu vitrina). Los jugadores se inscriben poco a poco." }, "cuerpo")
+		local b = E.boton(g, ab and "Ver inscritos" or "Crear", ab and C.azul or C.verde, UDim2.new(0, 200, 0, 54), UDim2.new(1, -214, 0.5, -28), 23)
+		b.Activated:Connect(function() modoPersonal = true; pintarTorneo() end)
 	end
 	function api.torneo()
 		if vTor.visible() then vTor.cerrar() return end
 		local r = pedir("ver"); if not r or not r.construir then return end
 		ultimaListaTorneos = r.construir.torneos
+		ultimoPersonal = r.construir.personal
 		ultimaVistaTorneo = r.construir.torneoActivo and r.construir.torneo or nil
 		pintarTorneo(); vTor.abrir()
 	end
-	Remotos:WaitForChild("TorneoTienda").OnClientEvent:Connect(function(v)
+	Remotos:WaitForChild("TorneoTienda").OnClientEvent:Connect(function(v, personal)
 		ultimaVistaTorneo = v
+		if personal ~= nil then ultimoPersonal = personal end
+		if v and v.estado ~= "terminado" then modoPersonal = false end
 		if vTor.visible() then pintarTorneo() end
 	end)
 

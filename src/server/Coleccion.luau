@@ -17,9 +17,12 @@ Coleccion.SERVICIOS = {
 }
 Coleccion.MULT = { [1] = 0.4, [2] = 0.5, [3] = 0.6, [4] = 0.75, [5] = 0.85, [6] = 1, [7] = 1.2, [8] = 1.6, [9] = 2.5, [10] = 5 }
 Coleccion.ETIQUETA = { [10] = "Gema perfecta", [9] = "Impecable", [8] = "Casi impecable", [7] = "Excelente", [6] = "Muy buena", [5] = "Buena", [4] = "Aceptable", [3] = "Usada", [2] = "Maltratada", [1] = "Dañada" }
-local PROB_NOTA = { { 10, 0.06 }, { 9, 0.2 }, { 8, 0.28 }, { 7, 0.2 }, { 6, 0.12 }, { 5, 0.07 }, { 4, 0.04 }, { 3, 0.02 }, { 2, 0.007 }, { 1, 0.003 } }
+-- 14 dic: el 10/10 subió de 6 % a 12 % (en muchas pruebas no salió ninguno y casi todo era 9)
+local PROB_NOTA = { { 10, 0.12 }, { 9, 0.22 }, { 8, 0.26 }, { 7, 0.18 }, { 6, 0.1 }, { 5, 0.06 }, { 4, 0.03 }, { 3, 0.02 }, { 2, 0.007 }, { 1, 0.003 } }
 Coleccion.VENTA_RAPIDA = 0.55
-Coleccion.MAX_GRADEO = 5
+Coleccion.MAX_GRADEO = 5 -- máximo de SOBRES de gradeo en camino a la vez (antes eran 5 cartas)
+Coleccion.MAX_POR_SOBRE = 8 -- cartas por sobre, como en la vida real
+Coleccion.FORZAR10 = false
 Coleccion.MAX_MESA = 8
 Coleccion.MAX_VITRINA = 6
 -- Con la Zona de coleccionistas (7.11b) caben más: vitrina 2 (+6 gradeadas) y mesa de sueltas 2 (+8 cartas)
@@ -32,7 +35,8 @@ Coleccion.r2, Coleccion.r05 = r2, r05
 -- $5 → "5", $0.5 → "0.50", $12.3 → "12.30"
 function Coleccion.fmt(v) if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
 
-local function notaAlAzar()
+local function notaAlAzar(p)
+	if p and p.forzar10 then return 10 end
 	local r, acc = math.random(), 0
 	for _, par in ipairs(PROB_NOTA) do acc += par[2]; if r < acc then return par[1] end end
 	return 8
@@ -80,6 +84,7 @@ function Coleccion.estado(p)
 	return {
 		coleccion = p.coleccion, gradeando = p.gradeando, gradeListas = p.gradeListas, mesa = p.mesa, vitrina = p.vitrina,
 		dia = p.tienda.dia, nivel = p.nivel, servicios = Coleccion.SERVICIOS, etiquetas = Coleccion.ETIQUETA, mult = Coleccion.MULT,
+		sobreGradeo = p.sobreGradeo or {}, maxPorSobre = Coleccion.MAX_POR_SOBRE, sobresEnCamino = Coleccion.sobresEnCamino(p),
 		maxVitrina = Coleccion.maxVitrina(p), maxMesa = Coleccion.maxMesa(p), maxGradeo = Coleccion.MAX_GRADEO,
 		probNota = PROB_NOTA, paquete = #(p.paquete or {}),
 	}
@@ -100,13 +105,75 @@ function Coleccion.gradear(p, clave, servicio)
 	if not s then return false, "Elige un servicio" end
 	local r = Sobres.info(clave).rareza
 	if r == "comun" or r == "trofeo" then return false, "Las comunes y los trofeos no se gradean" end
-	if #p.gradeando >= Coleccion.MAX_GRADEO then return false, "Ya tienes 5 cartas en gradeo" end
+	if Coleccion.sobresEnCamino(p) >= Coleccion.MAX_GRADEO then return false, "Ya tienes 5 sobres en camino" end
 	if s.nivel and (p.nivel or 1) < s.nivel then return false, "El servicio Exprés se desbloquea en el nivel " .. s.nivel end
 	if p.dinero < s.costo then return false, "No te alcanza" end
 	if not quitarCopia(p, clave) then return false, "No tienes esa carta" end
 	p.dinero = r2(p.dinero - s.costo)
 	table.insert(p.gradeando, { clave = clave, listoDia = p.tienda.dia + s.dias, tier = s.id })
 	return true, { dia = p.tienda.dia + s.dias, nombre = s.nombre }
+end
+
+-- ===== Gradeo por sobres (14 dic): armas un sobre con hasta 8 cartas, eliges un servicio para todo
+-- el sobre y lo mandas. Cuesta el servicio por cada carta. Hasta 5 sobres en camino a la vez.
+function Coleccion.sobresEnCamino(p)
+	asegurar(p)
+	local vistos, n = {}, 0
+	for _, g in ipairs(p.gradeando) do
+		local k = g.envio or ("suelta" .. tostring(g.clave) .. tostring(_))
+		if not vistos[k] then vistos[k] = true; n += 1 end
+	end
+	return n
+end
+local function enSobre(p, clave)
+	local n = 0
+	for _, c in ipairs(p.sobreGradeo or {}) do if c == clave then n += 1 end end
+	return n
+end
+function Coleccion.agregarAlSobre(p, clave)
+	asegurar(p)
+	if typeof(clave) ~= "string" then return false, "Carta inválida" end
+	local ok, info = pcall(Sobres.info, clave)
+	if not ok then return false, "Carta inválida" end
+	if info.rareza == "comun" or info.rareza == "trofeo" then return false, "Las comunes y los trofeos no se gradean" end
+	p.sobreGradeo = p.sobreGradeo or {}
+	if #p.sobreGradeo >= Coleccion.MAX_POR_SOBRE then return false, "El sobre ya tiene 8 cartas: mándalo y arma otro" end
+	if (p.coleccion[clave] or 0) <= enSobre(p, clave) then return false, "No tienes más copias de esa carta" end
+	table.insert(p.sobreGradeo, clave)
+	return true, { n = #p.sobreGradeo }
+end
+function Coleccion.quitarDelSobre(p, i)
+	asegurar(p)
+	if not (p.sobreGradeo and p.sobreGradeo[i]) then return false, "Esa carta no está en el sobre" end
+	table.remove(p.sobreGradeo, i)
+	return true
+end
+function Coleccion.costoSobre(p, servicio)
+	for _, x in ipairs(Coleccion.SERVICIOS) do if x.id == servicio then return x.costo * #(p.sobreGradeo or {}), x end end
+	return nil
+end
+function Coleccion.enviarSobre(p, servicio)
+	asegurar(p)
+	local cartas = p.sobreGradeo or {}
+	if #cartas == 0 then return false, "El sobre está vacío: agrega cartas primero" end
+	local costo, s = Coleccion.costoSobre(p, servicio)
+	if not s then return false, "Elige un servicio" end
+	if s.nivel and (p.nivel or 1) < s.nivel then return false, "El servicio Exprés se desbloquea en el nivel " .. s.nivel end
+	if Coleccion.sobresEnCamino(p) >= Coleccion.MAX_GRADEO then return false, "Ya tienes 5 sobres en camino: espera a que regrese uno" end
+	if p.dinero < costo then return false, string.format("No te alcanza: el sobre cuesta $%s", Coleccion.fmt(costo)) end
+	-- revisar que sigan todas antes de quitar ninguna
+	local cuenta = {}
+	for _, c in ipairs(cartas) do cuenta[c] = (cuenta[c] or 0) + 1 end
+	for c, n in pairs(cuenta) do if (p.coleccion[c] or 0) < n then return false, "Ya no tienes todas las cartas del sobre: quita las que faltan" end end
+	p.sigEnvio = (p.sigEnvio or 0) + 1
+	local envio = "e" .. p.sigEnvio
+	for _, c in ipairs(cartas) do
+		quitarCopia(p, c)
+		table.insert(p.gradeando, { clave = c, listoDia = p.tienda.dia + s.dias, tier = s.id, envio = envio })
+	end
+	p.dinero = r2(p.dinero - costo)
+	p.sobreGradeo = {}
+	return true, { dia = p.tienda.dia + s.dias, nombre = s.nombre, n = #cartas, costo = costo }
 end
 
 -- Al abrir el día regresan los gradeos listos (con su nota)
@@ -117,7 +184,7 @@ function Coleccion.revisar(p)
 		local g = p.gradeando[i]
 		if g.listoDia <= p.tienda.dia then
 			table.remove(p.gradeando, i)
-			local nota = notaAlAzar()
+			local nota = notaAlAzar(p)
 			table.insert(p.gradeListas, { id = p.sigId, clave = g.clave, nota = nota, valor = Coleccion.valorGradeada(g.clave, nota) })
 			p.paquete = p.paquete or {}
 			table.insert(p.paquete, p.sigId) -- llegan en un paquete que el jugador abre para ver las calificaciones

@@ -212,7 +212,7 @@ end
 Players.PlayerAdded:Connect(recibir)
 for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end
 
-Tienda.alTorneo = function(t, vista) if t.jugador.Parent then eTorneo:FireClient(t.jugador, vista) end end
+Tienda.alTorneo = function(t, vista) if t.jugador.Parent then eTorneo:FireClient(t.jugador, vista, t.vistaPersonalizado and t:vistaPersonalizado() or nil) end end
 
 fDiag.OnServerInvoke = function(j)
 	if not esProbador(j) then return nil end
@@ -273,6 +273,9 @@ fColeccion.OnServerInvoke = function(j, accion, a, b)
 	local ok, extra = true, nil
 	local tt = Tienda.de(j)
 	if accion == "gradear" then ok, extra = Coleccion.gradear(p, a, b); if ok then Progreso.sumar(p, "gradeados", 1, tt and tt.avisar) end
+	elseif accion == "alSobre" then ok, extra = Coleccion.agregarAlSobre(p, a)
+	elseif accion == "quitarSobre" then ok, extra = Coleccion.quitarDelSobre(p, tonumber(a))
+	elseif accion == "enviarSobre" then ok, extra = Coleccion.enviarSobre(p, b or a); if ok then Progreso.sumar(p, "gradeados", extra.n, tt and tt.avisar) end
 	elseif accion == "resolver" then ok, extra = Coleccion.resolver(p, tonumber(a), b); if ok and b == "vender" then Progreso.darXP(p, 2, tt and tt.alSubir) end
 	elseif accion == "mesa" then ok, extra = Coleccion.ponerEnMesa(p, a, tonumber(b))
 	elseif accion == "quitarMesa" then ok, extra = Coleccion.quitarDeMesa(p, tonumber(a))
@@ -329,6 +332,10 @@ fPrueba.OnServerInvoke = function(j, que)
 		p.forzarGod = true
 		if t0 then t0.avisar("🧪 El siguiente sobre que abras será God Pack") end
 		return resumen(p, j)
+	elseif que == "gradeo10" then -- solo para probar: todo lo que regrese del gradeo sale 10/10 (para ver el festejo)
+		p.forzar10 = not p.forzar10
+		local t0 = Tienda.de(j)
+		if t0 then t0.avisar(p.forzar10 and "🧪 Gradeo 10/10 PRENDIDO: lo que regrese sale 10/10. Usa «Gradeo ya»" or "🧪 Gradeo 10/10 apagado") end
 	elseif que == "gradeo" then -- solo para probar: lo que está en gradeo regresa ya, en su paquete
 		Coleccion.asegurar(p)
 		for _, g in ipairs(p.gradeando) do g.listoDia = 0 end
@@ -490,6 +497,10 @@ manejarProgreso = function(j, accion, a)
 	elseif accion == "torneo" then
 		res.ok, res.error = t:organizarTorneo(tostring(a))
 		if res.ok then res.msg = "🏆 ¡Torneo organizado! Ve a tu Sala de juego" end
+	elseif accion == "torneoPersonal" then
+		res.ok, res.error = t:abrirInscripciones(a)
+	elseif accion == "cancelarTorneoPersonal" then
+		res.ok, res.error = t:cancelarInscripciones()
 	end
 	local u = unicasDe(p)
 	local lista = {}
