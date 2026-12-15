@@ -71,7 +71,9 @@ function Portada.mostrar(p, Remotos, escalaDe)
 	local TINTA = Color3.fromRGB(28, 18, 70)
 	-- palabra con relieve: copias oscuras hacia abajo (el «3D»), contorno grueso y degradado
 	local function palabra(texto, y, alto, ancho, arriba, abajo, relieve, z)
-		local caja = Instance.new("Frame"); caja.AnchorPoint = Vector2.new(0.5, 0); caja.Size = UDim2.new(0, ancho, 0, alto); caja.Position = UDim2.new(0.5, 0, 0, y); caja.BackgroundTransparency = 1; caja.Parent = logo
+		local caja = Instance.new("Frame"); caja.AnchorPoint = Vector2.new(0.5, 0); caja.Size = UDim2.new(0, ancho, 0, alto); caja.Position = UDim2.new(0.5, 0, 0, y); caja.BackgroundTransparency = 1
+		-- la caja de las letras va AL FRENTE de los sobres (con ZIndex por hermanos, la que cuenta es la caja)
+		caja.ZIndex = z; caja.Parent = logo
 		for k = 7, 1, -1 do
 			local c = Instance.new("TextLabel"); c.BackgroundTransparency = 1; c.Size = UDim2.fromScale(1, 1); c.Position = UDim2.new(0, 0, 0, k * 1.6)
 			c.Font = Enum.Font.LuckiestGuy; c.TextScaled = true; c.Text = texto; c.TextColor3 = relieve; c.ZIndex = z; c.Parent = caja
@@ -96,7 +98,7 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		local ok, ic = pcall(E.icono, logo, nombre, UDim2.new(0, tam, 0, tam), 2 + (2 - math.abs(d)))
 		if ok and ic then
 			ic.AnchorPoint = Vector2.new(0.5, 0.5); ic.Rotation = d * 14
-			sobresLogo[i2] = { ic = ic, x = d * 96, y = 86 + math.abs(d) * 14 }
+			sobresLogo[i2] = { ic = ic, x = d * 96, y = 72 + math.abs(d) * 12 }
 			ic.Position = UDim2.new(0.5, sobresLogo[i2].x, 0, sobresLogo[i2].y)
 		end
 	end
