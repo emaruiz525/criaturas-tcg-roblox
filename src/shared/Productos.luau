@@ -6,26 +6,26 @@ local Productos = {}
 
 -- 💠 Gemas: la moneda que se compra con Robux (productos de desarrollador: se pueden comprar varias veces)
 Productos.GEMAS = {
-	{ id = "gemas100", nombre = "100 gemas", gemas = 100, robux = 25, productId = 0 },
-	{ id = "gemas450", nombre = "450 gemas", gemas = 450, robux = 99, productId = 0, etiqueta = "+12 % extra" },
-	{ id = "gemas1000", nombre = "1,000 gemas", gemas = 1000, robux = 199, productId = 0, etiqueta = "+25 % extra" },
-	{ id = "gemas2800", nombre = "2,800 gemas", gemas = 2800, robux = 499, productId = 0, etiqueta = "¡El mejor precio!" },
+	{ id = "gemas100", nombre = "100 gemas", gemas = 100, robux = 25, productId = 3746912410 },
+	{ id = "gemas450", nombre = "450 gemas", gemas = 450, robux = 99, productId = 3746912414, etiqueta = "+12 % extra" },
+	{ id = "gemas1000", nombre = "1,000 gemas", gemas = 1000, robux = 199, productId = 3746912421, etiqueta = "+25 % extra" },
+	{ id = "gemas2800", nombre = "2,800 gemas", gemas = 2800, robux = 499, productId = 3746912427, etiqueta = "¡El mejor precio!" },
 }
 
 -- 🎁 Paquete de inicio: solo se puede comprar una vez por jugador
 Productos.INICIO = {
-	id = "inicio", nombre = "Paquete de inicio", robux = 99, productId = 0,
+	id = "inicio", nombre = "Paquete de inicio", robux = 99, productId = 3746912430,
 	dinero = 2500, premium = 5, gemas = 300,
 	desc = "$2,500 + 5 sobres Premium + 300 gemas (solo una vez)",
 }
 
 -- 🎫 Pases: se compran una vez y son para siempre
 Productos.PASES = {
-	{ id = "vip", nombre = "VIP 👑", robux = 249, passId = 0,
+	{ id = "vip", nombre = "VIP 👑", robux = 249, passId = 2126518991,
 		desc = "+20 % de dinero en cada venta, un sobre Premium de regalo cada día y la etiqueta 👑 VIP" },
-	{ id = "xp2", nombre = "Experiencia x2 🚀", robux = 199, passId = 0,
+	{ id = "xp2", nombre = "Experiencia x2 🚀", robux = 199, passId = 2126550965,
 		desc = "Ganas el doble de experiencia en todo: subes de nivel el doble de rápido" },
-	{ id = "gradeador", nombre = "Gradeador Pro 🏅", robux = 149, passId = 0,
+	{ id = "gradeador", nombre = "Gradeador Pro 🏅", robux = 149, passId = 2124189158,
 		desc = "Todos tus sobres de gradeo regresan al día siguiente, sin pagar el servicio Exprés" },
 }
 

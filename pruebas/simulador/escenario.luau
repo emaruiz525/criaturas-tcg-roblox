@@ -827,7 +827,7 @@ paso("8 · paquete de inicio: da dinero, 5 Premium y gemas, y ya no se ofrece", 
 	assert(r.Name == "PurchaseGranted" and p.dinero == 2600 and p.sobresRegalo.premium == 5 and p.gemas == 400 and p.inicioComprado, "el paquete no entregó todo")
 	local v = rPagos8.OnServerInvoke(j, "ver")
 	assert(v.ok and v.vista.inicio == nil, "sigue ofreciendo el paquete de inicio")
-	assert(#v.vista.productos == 1 and #v.vista.pases == 1, "la tienda muestra productos sin número de Roblox")
+	assert(#v.vista.productos == #Productos8.GEMAS and #v.vista.pases == #Productos8.PASES, "la tienda no muestra todos los productos y pases")
 end)
 paso("8 · gastar gemas: sobres Premium y dinero; sin gemas suficientes no se puede", function()
 	local j = R.servicio("Players"):GetPlayerByUserId(80); local p = perfiles8.cargados[j]
