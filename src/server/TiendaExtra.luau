@@ -328,6 +328,11 @@ return function(Tienda)
 		local nombres = {}
 		for k = 1, 8 do nombres[k] = (nombresPropios and nombresPropios[k]) or table.remove(bolsa, math.random(1, #bolsa)) end
 		local tr = { def = def, nombres = nombres, rondas = { { 1, 2, 3, 4, 5, 6, 7, 8 } }, estado = "llegando", msg = "Llegan los jugadores…", cobrado = 0, npcs = {} }
+		-- 7.15: el premio se aparta AL ORGANIZAR. Antes se pagaba hasta el final y si salías a la mitad del
+		-- torneo te quedabas con las inscripciones sin pagar el premio.
+		p.dinero = r2(p.dinero - def.premio)
+		self.hoy.gastos = r2((self.hoy.gastos or 0) + def.premio)
+		tr.premioApartado = true
 		self.torneo = tr
 		self.avisar(string.format("🏆 ¡Organizaste el %s! Llegan 8 jugadores a tu Sala de juego", def.nombre))
 		self:avisarTorneo()
@@ -417,8 +422,10 @@ return function(Tienda)
 		-- 3) campeón: se le paga el premio
 		local campeon = tr.rondas[4][1]
 		tr.campeon = tr.nombres[campeon]
-		p.dinero = r2(p.dinero - def.premio)
-		self.hoy.gastos = r2((self.hoy.gastos or 0) + def.premio)
+		if not tr.premioApartado then
+			p.dinero = r2(p.dinero - def.premio)
+			self.hoy.gastos = r2((self.hoy.gastos or 0) + def.premio)
+		end
 		tr.ganancia = tr.cobrado - def.premio - (def.carta and def.carta.valor or 0)
 		self.hoy.torneo = tr.ganancia
 		tr.estado = "terminado"

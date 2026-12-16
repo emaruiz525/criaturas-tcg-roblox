@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido:WaitForChild("Sobres"))
 local Duelo = require(Compartido:WaitForChild("Duelo"))
+local Seguro = require(script.Parent:WaitForChild("Seguro"))
 
 local Calle = {}
 
@@ -29,7 +30,38 @@ function Calle.iniciar(deps)
 	local function ocupado(j) return tratos[j] ~= nil or duelos[j] ~= nil end
 	local function nombre(j) return j.DisplayName end
 	local function porId(id) for _, j in ipairs(Players:GetPlayers()) do if j.UserId == id then return j end end end
-	local function guardar(j) task.spawn(Perfiles.guardar, j, false) end
+	-- 7.15: guardar tras un trato, pero sin saturar el DataStore (máximo uno cada 6 s por jugador; si llega otro
+	-- antes, se junta en uno solo un poco después)
+	local ultimoGuardado, guardadoPendiente = {}, {}
+	local function guardar(j)
+		local ahora = os.clock()
+		local falta = 6 - (ahora - (ultimoGuardado[j] or -100))
+		if falta <= 0 then
+			ultimoGuardado[j] = ahora
+			task.spawn(Perfiles.guardar, j, false)
+		elseif not guardadoPendiente[j] then
+			guardadoPendiente[j] = true
+			task.delay(falta, function()
+				guardadoPendiente[j] = nil
+				if j.Parent and Perfiles.cargados[j] then ultimoGuardado[j] = os.clock(); Perfiles.guardar(j, false) end
+			end)
+		end
+	end
+	-- 7.15: la experiencia por jugar con un amigo tiene tope diario por pareja (antes se podía subir de nivel
+	-- intercambiando la misma carta de ida y vuelta con una cuenta alterna)
+	local TOPE_XP_PAREJA = 6
+	local function xpAmigo(p, otro, xp, alSubir)
+		if not p or not otro or xp <= 0 then return 0 end
+		local hoy = os.date("!%Y%m%d")
+		p.xpAmigos = p.xpAmigos or {}
+		if p.xpAmigos.dia ~= hoy then p.xpAmigos = { dia = hoy } end
+		local k = tostring(otro.UserId)
+		local n = p.xpAmigos[k] or 0
+		if n >= TOPE_XP_PAREJA then return 0 end
+		p.xpAmigos[k] = n + 1
+		Progreso.darXP(p, xp, alSubir)
+		return xp
+	end
 
 	local function cartaInfo(clave)
 		local i = Sobres.info(clave)
@@ -89,7 +121,7 @@ function Calle.iniciar(deps)
 			pc.dinero = Coleccion.r2(pc.dinero - precio); pv.dinero = Coleccion.r2(pv.dinero + precio)
 			mover(pv, pc, tr.oferta[tr.vendedor])
 			local n = #tr.oferta[tr.vendedor]
-			for _, par in ipairs({ { tr.a, pa }, { tr.b, pb } }) do Progreso.darXP(par[2], 5, Tienda.de(par[1]) and Tienda.de(par[1]).alSubir); guardar(par[1]) end
+			for _, par in ipairs({ { tr.a, pa }, { tr.b, pb } }) do xpAmigo(par[2], par[1] == tr.a and tr.b or tr.a, 5, Tienda.de(par[1]) and Tienda.de(par[1]).alSubir); guardar(par[1]) end
 			for _, j in ipairs({ tr.a, tr.b }) do tratos[j] = nil end
 			for _, j in ipairs({ tr.a, tr.b }) do
 				local msg = j == tr.vendedor and string.format("💰 ¡Vendiste %d carta%s a %s por $%s! +5 XP", n, n == 1 and "" or "s", nombre(comprador), Coleccion.fmt(precio))
@@ -101,7 +133,7 @@ function Calle.iniciar(deps)
 		mover(pa, pb, tr.oferta[tr.a]); mover(pb, pa, tr.oferta[tr.b])
 		for _, par in ipairs({ { tr.a, pa }, { tr.b, pb } }) do
 			Progreso.sumar(par[2], "intercambios", 1)
-			Progreso.darXP(par[2], 5, Tienda.de(par[1]) and Tienda.de(par[1]).alSubir)
+			xpAmigo(par[2], par[1] == tr.a and tr.b or tr.a, 5, Tienda.de(par[1]) and Tienda.de(par[1]).alSubir)
 			guardar(par[1])
 		end
 		for _, j in ipairs({ tr.a, tr.b }) do tratos[j] = nil end
@@ -173,6 +205,7 @@ function Calle.iniciar(deps)
 		for _, j in ipairs(lados(d)) do if j.Parent then eCalle:FireClient(j, "duelo", estadoDuelo(d, j)) end end
 	end
 	local function terminarDuelo(d, ganador, motivo)
+		if d.fin then return end -- 7.15: si alguien salía justo al terminar, se terminaba dos veces (doble premio)
 		d.fin = {}
 		for _, j in ipairs(lados(d)) do
 			duelos[j] = nil
@@ -195,7 +228,10 @@ function Calle.iniciar(deps)
 					if gano then Progreso.sumar(p, "duelosAmigoGanados", 1, av) end
 					cc = marcador(p, otro, gano and "g" or (empate and "e" or "p"))
 				end
-				if xp > 0 then Progreso.darXP(p, xp, Tienda.de(j) and Tienda.de(j).alSubir) end
+				if xp > 0 then
+					if d.practica then Progreso.darXP(p, xp, Tienda.de(j) and Tienda.de(j).alSubir)
+					else xp = xpAmigo(p, d.a == j and d.b or d.a, xp, Tienda.de(j) and Tienda.de(j).alSubir) end
+				end
 				local extra
 				if d.alTerminar then extra = d.alTerminar(gano, motivo ~= nil and string.find(motivo, "rindió") ~= nil) end
 				d.fin[j] = { gano = gano, empate = empate, xp = xp, motivo = extra or motivo, record = p.duelos, perfil = resumen(p, j), caraCara = cc }
@@ -276,7 +312,7 @@ function Calle.iniciar(deps)
 	end
 
 	local ultima = {}
-	fCalle.OnServerInvoke = function(j, accion, a, b)
+	Seguro.invocar(fCalle, function(j, accion, a, b)
 		local p = Perfiles.cargados[j]
 		if not p then return { ok = false, error = "Tu partida aún no carga" } end
 		local ahora = os.clock()
@@ -463,7 +499,7 @@ function Calle.iniciar(deps)
 			t.hoy.ventas = (t.hoy.ventas or 0) + 1
 			t.hoy.ingresos = (t.hoy.ingresos or 0) + m.precio
 			Progreso.sumar(po, "income", m.precio)
-			Progreso.darXP(po, 8, t.alSubir)
+			xpAmigo(po, j, 8, t.alSubir)
 			t:pintarExhibicion()
 			t:emitir()
 			avisar(o, string.format("🛒 %s te compró %s por $%s", nombre(j), Sobres.info(m.clave).nombre, Coleccion.fmt(m.precio)))
@@ -471,7 +507,7 @@ function Calle.iniciar(deps)
 			return { ok = true, msg = "🃏 Compraste " .. Sobres.info(m.clave).nombre, visita = vistaTienda(t), perfil = resumen(p, j) }
 		end
 		return { ok = false, error = "Acción inválida" }
-	end
+	end)
 
 	-- Duelo contra la compu con fuerza y premio propios (lo usa el torneo del Card Show)
 	Calle.dueloBot = function(j, opciones)

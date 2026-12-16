@@ -578,4 +578,118 @@ paso("cliente · ventana del torneo personalizado: Crear → elegir carta → «
 	assert(string.find(textos(gui), "Inscritos", 1, true), "después de crear no se ven los inscritos")
 	assert(t:cancelarInscripciones())
 end)
+-- ===== 7.15: trampas que encontró la revisión antes de lanzar (cada una debe quedar cerrada) =====
+local function perfilQA(d) return { dinero = d, xp = 0, nivel = 9, coleccion = {}, sobresAbiertos = 0, creado = os.time() } end
+paso("7.15 · los remotos rechazan NaN, infinitos y tablas gigantes, y tienen límite por segundo", function()
+	local Seguro = require("./Seguro")
+	assert(not Seguro.limpio(0 / 0) and not Seguro.limpio(math.huge) and not Seguro.limpio({ x = -math.huge }), "dejó pasar NaN o infinito")
+	local grande = {}; for k = 1, 100 do grande[k] = k end
+	assert(not Seguro.limpio(grande) and not Seguro.limpio(string.rep("a", 1000)), "dejó pasar una tabla o texto gigante")
+	assert(Seguro.limpio("origen", 3, { insc = 10, premio = 50 }, true, nil), "rechazó datos normales")
+	local rf = R.Instance.new("RemoteFunction"); rf.Name = "PruebaSeguro"
+	local llamadas = 0
+	Seguro.invocar(rf, function() llamadas += 1; return { ok = true } end, 3)
+	local j = jugador(70, "Tramposo")
+	assert(rf.OnServerInvoke(j, 0 / 0).ok == false and llamadas == 0, "el remoto aceptó NaN")
+	local pasaron = 0
+	for _ = 1, 10 do if rf.OnServerInvoke(j, 1).ok then pasaron += 1 end end
+	assert(pasaron <= 3, "el límite por segundo no frenó: pasaron " .. pasaron)
+	local p = { dinero = 0 / 0, tienda = { posMesas = { mesa1 = { x = math.huge } } } }
+	assert(Seguro.limpiarPerfil(p) == 2 and p.dinero == 0 and p.tienda.posMesas.mesa1.x == 0, "no limpió el perfil antes de guardar")
+end)
+paso("7.15 · pedir cajas con cantidad NaN ya no deja el dinero en «nan»", function()
+	local t = Tienda.construir(jugador(71, "QA1"), perfilQA(120), function() end); t.emitir = function() end
+	t:pedirCaja("origen", 0 / 0)
+	assert(t.perfil.dinero == t.perfil.dinero, "el dinero quedó en NaN")
+	t:pedirCaja("origen", "nan")
+	assert(t.perfil.dinero == t.perfil.dinero and t.perfil.dinero >= 0, "con «nan» como texto el dinero quedó mal")
+	t:destruir()
+end)
+paso("7.15 · no se puede dar más cambio del que pagó el cliente (el ayudante ya no puede vaciar al dueño)", function()
+	local t = Tienda.construir(jugador(72, "QA2"), perfilQA(500), function() end); t.emitir = function() end
+	local npc = R.Instance.new("Model")
+	t.fila = { { npc = npc, hum = R.Instance.new("Humanoid"), lineas = { { nombre = "x", precio = 5, tipo = "origen" } }, ticket = { id = "1", lineas = { { nombre = "x", precio = 5 } }, total = 5, metodo = "efectivo", pago = 20, cambio = 15 } } }
+	local ok = t:terminarCobro("1", 1e308)
+	assert(not ok and t.perfil.dinero == 500, "aceptó un cambio gigante: dinero " .. tostring(t.perfil.dinero))
+	assert(not t:terminarCobro("1", 25), "aceptó dar $25 de cambio con un pago de $20")
+	assert(t:terminarCobro("1", 15), "no aceptó el cambio exacto")
+	assert(math.abs(t.perfil.dinero - 505) < 0.01, "el dinero no quedó en 505: " .. t.perfil.dinero)
+	t:destruir()
+end)
+paso("7.15 · torneo: el premio se aparta al organizar (salir a la mitad ya no deja ganancia)", function()
+	local j = jugador(73, "QA3"); local p = perfilQA(5000); p.ampliado = true; p.muebles = { mesa1 = true }
+	local t = Tienda.construir(j, p, function() end); t.emitir = function() end
+	t.abierta = true; t.restante = 240; t.puertasCerradas = false
+	local d0 = p.dinero
+	local def = { id = "personal", nombre = "X", insc = 100, premio = 750, nivel = 1, mesas = 1, xp = 10 }
+	assert(t:organizarTorneo(nil, def, nil))
+	assert(p.dinero == d0 - 750, "no apartó el premio al organizar")
+	local maxd = p.dinero
+	for _ = 1, 400 do R.correrTareas(1); if p.dinero > maxd then maxd = p.dinero end; if not t.torneo then break end end
+	assert(maxd <= d0 + 50 + 0.01, "durante el torneo llegó a tener más de lo que gana al final: " .. maxd)
+	assert(math.abs(p.dinero - (d0 + 800 - 750)) < 0.01, "al final no quedó en +$50: " .. (p.dinero - d0))
+	t:destruir()
+end)
+paso("7.15 · Card Show: la misma gradeada ya no se cobra a varios visitantes", function()
+	local CardShow = require("./CardShow"); local Calle = require("./Calle")
+	local j = jugador(74, "QA4"); local p = perfilQA(1000); p.nivel = 20
+	local t = Tienda.construir(j, p, function() end); t.emitir = function() end
+	local remotos = R.Instance.new("Folder")
+	local Perf = { cargados = { [j] = p }, guardar = function() end }
+	Calle.iniciar({ Perfiles = Perf, Tienda = Tienda, Progreso = Progreso, Coleccion = require("./Coleccion"), resumen = function() return {} end, remotos = remotos })
+	CardShow.iniciar({ Perfiles = Perf, Tienda = Tienda, Progreso = Progreso, Coleccion = require("./Coleccion"), Personas = require("./Personas"), Calle = Calle, resumen = function() return {} end, remotos = remotos })
+	local f = remotos:FindFirstChild("CardShow").OnServerInvoke
+	CardShow.revisar(j, p, false, true)
+	assert(p.cs, "sin invitación al Card Show")
+	p.tienda.dia = p.cs.dia
+	R.reloj += 1; assert(f(j, "inscribir").ok, "no se inscribió")
+	require("./Coleccion").asegurar(p)
+	table.insert(p.vitrina, { id = 777, clave = "150", nota = 10, valor = 300 })
+	R.reloj += 1; assert(f(j, "gradeada", 777).ok, "no metió la gradeada a la maleta")
+	R.reloj += 1; assert(f(j, "ir").ok, "no fue al Card Show")
+	-- tres visitantes que quieren la MISMA gradeada (lo que pasaba jugando normal)
+	local sh = CardShow._shows[j]; assert(sh, "no hay show en curso")
+	local g
+	for _, x in ipairs(sh.stock.gradeadas) do if x.id == 777 then g = x end end
+	assert(g, "la gradeada no está en el stock del show")
+	sh.gente = {}
+	for k = 1, 3 do
+		table.insert(sh.gente, { estado = "espera", espera = k, npc = R.Instance.new("Model"), hum = R.Instance.new("Humanoid"),
+			want = { tipo = "gradeada", g = g, clave = g.clave, nota = g.nota, valor = g.valor, dem = 1, nombre = "x" },
+			trato = { oferta = 300, paciencia = 3, rondas = 0 } })
+	end
+	local ventas, dinero0 = 0, p.dinero
+	for _ = 1, 3 do
+		R.reloj += 1
+		local a = f(j, "atender")
+		if a.ok then
+			R.reloj += 1
+			local v = f(j, "venta", "acepta")
+			if v.ok and v.cerrado and v.final and string.find(v.final, "trato hecho", 1, true) then ventas += 1 end
+		end
+	end
+	assert(ventas == 1, "la misma gradeada se cobró " .. ventas .. " veces (debe ser 1)")
+	assert(p.dinero - dinero0 <= 300 * 2, "cobró de más")
+	t:destruir()
+end)
+paso("7.15 · cerrar puertas sin atender a nadie ya no termina el día al instante", function()
+	local t = Tienda.construir(jugador(75, "QA5"), perfilQA(500), function() end); t.emitir = function() end
+	t:abrir()
+	t:cerrarPuertas()
+	R.correrTareas(5)
+	assert(t.abierta, "el día terminó en 5 s sin atender a nadie")
+	t:destruir()
+end)
+paso("7.15 · al salir, lo que llevaba un cliente en la mano regresa a la partida", function()
+	local t = Tienda.construir(jugador(76, "QA6"), perfilQA(500), function() end); t.emitir = function() end
+	local p = t.perfil
+	require("./Coleccion").asegurar(p)
+	local g = { id = 4242, clave = "150", nota = 10, valor = 300 }
+	local c = { npc = R.Instance.new("Model"), cobrado = false, lineas = {}, compra = { tipo = "vitrina", item = g, g = g, nombre = "x", precio = 300 } }
+	t.vivos = { [c] = true }
+	t:destruir()
+	local esta = false
+	for _, x in ipairs(p.vitrina) do if x.id == 4242 then esta = true end end
+	assert(esta, "la gradeada que llevaba el cliente se perdió")
+end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

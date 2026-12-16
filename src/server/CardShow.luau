@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido:WaitForChild("Sobres"))
 local Duelo = require(Compartido:WaitForChild("Duelo"))
+local Seguro = require(script.Parent:WaitForChild("Seguro"))
 local D = require(Compartido:WaitForChild("Datos"):WaitForChild("CardShows"))
 
 local CardShow = {}
@@ -116,6 +117,7 @@ function CardShow.iniciar(deps)
 	local fCS = Instance.new("RemoteFunction"); fCS.Name = "CardShow"; fCS.Parent = remotos
 	local eCS = Instance.new("RemoteEvent"); eCS.Name = "CardShowEv"; eCS.Parent = remotos
 	local shows = {} -- [Player] = show en curso
+	CardShow._shows = shows -- para las pruebas del simulador
 
 	local function asegurar(p)
 		p.rep = p.rep or 0
@@ -688,7 +690,7 @@ function CardShow.iniciar(deps)
 		return { i = i, nombre = pu.v.nombre, lema = pu.v.lema, items = items }
 	end
 
-	fCS.OnServerInvoke = function(j, accion, a, b)
+	Seguro.invocar(fCS, function(j, accion, a, b)
 		local p = Perfiles.cargados[j]
 		if not p then return { ok = false, error = "Tu partida aún no carga" } end
 		asegurar(p)
@@ -806,11 +808,19 @@ function CardShow.iniciar(deps)
 					return { ok = true, trato = vistaTrato(sh) }
 				end
 			end
-			-- ¡Vendido!
+			-- ¡Vendido! (7.15: antes no se revisaba que siguiera en el stock y la misma carta se cobraba a varios visitantes)
 			local st = sh.stock
+			local quedaba
+			if w.tipo == "sobres" then quedaba = (st.sobres[w.pack] or 0) >= w.n
+			elseif w.tipo == "suelta" then quedaba = table.find(st.sueltas, w.clave) ~= nil
+			else quedaba = table.find(st.gradeadas, w.g) ~= nil end
+			if not quedaba then
+				tr.cerrado = true; cerrarTr(); globo(v.npc, "Ah… ya la vendiste 😕", 3); aPasear(sh, v)
+				return { ok = true, cerrado = true, final = "😕 Ya no la tienes: se la vendiste a otro visitante.", msg = "😕 Ya no está en tu puesto" }
+			end
 			if w.tipo == "sobres" then st.sobres[w.pack] -= w.n
-			elseif w.tipo == "suelta" then local i = table.find(st.sueltas, w.clave); if i then table.remove(st.sueltas, i) end
-			else local i = table.find(st.gradeadas, w.g); if i then table.remove(st.gradeadas, i) end end
+			elseif w.tipo == "suelta" then table.remove(st.sueltas, table.find(st.sueltas, w.clave))
+			else table.remove(st.gradeadas, table.find(st.gradeadas, w.g)) end
 			p.dinero = r2(p.dinero + precio)
 			local ref = w.valor * w.dem
 			local puntos = precio < w.valor * 0.8 and 0 or (precio >= w.valor and precio <= ref * 1.15) and 2 or 1
@@ -945,7 +955,7 @@ function CardShow.iniciar(deps)
 		res.perfil = resumen(p, j)
 		if t then t:emitir() end
 		return res
-	end
+	end)
 
 	Players.PlayerRemoving:Connect(function(j)
 		local sh = shows[j]

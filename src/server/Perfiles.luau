@@ -4,12 +4,23 @@
 local DataStoreService = game:GetService("DataStoreService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+local Seguro = require(script.Parent:WaitForChild("Seguro"))
 
 local store = DataStoreService:GetDataStore("Perfiles")
 local CANDADO_SEG = 180
 
 local Perfiles = {}
 Perfiles.cargados = {} :: { [Player]: any }
+-- 7.15: guardados en curso por jugador. Si alguien sale y vuelve a entrar rápido al MISMO servidor, la carga
+-- nueva espera a que termine el guardado de salida (antes podía cargar una partida vieja).
+local guardando = {} :: { [number]: number }
+-- ¿esta sesión es la nuestra? (id único por carga; las partidas viejas solo tenían el JobId)
+local function esNuestra(s, mia)
+	if not s then return true end
+	if s.id and mia and mia.id then return s.id == mia.id end
+	return s.job == game.JobId
+end
 
 local function nuevo()
 	return { dinero = 120, xp = 0, nivel = 1, coleccion = {}, sobresAbiertos = 0, creado = os.time() }
@@ -30,6 +41,9 @@ function Perfiles.cargar(jugador: Player)
 	-- Al cambiar de servidor, el servidor anterior tarda unos segundos en soltar la partida. Antes se sacaba
 	-- al jugador al instante («No pudimos cargar tu partida»); ahora se espera hasta ~60 s a que la suelte.
 	local ok, datos
+	local t0 = os.clock()
+	while (guardando[jugador.UserId] or 0) > 0 and os.clock() - t0 < 30 do task.wait(0.5) end
+	local miSesion = { job = game.JobId, t = os.time(), id = HttpService:GenerateGUID(false) }
 	for espera = 1, 12 do
 		ok, datos = conReintentos(function()
 		return store:UpdateAsync(clave, function(viejo)
@@ -38,16 +52,16 @@ function Perfiles.cargar(jugador: Player)
 			if s and s.job ~= game.JobId and os.time() - s.t < CANDADO_SEG then
 				return nil -- otro servidor la tiene abierta: no tocar
 			end
-			viejo._sesion = { job = game.JobId, t = os.time() }
+			viejo._sesion = miSesion
 			return viejo
 		end)
 		end)
-		local tomada = ok and datos and not (datos._sesion and datos._sesion.job ~= game.JobId)
+		local tomada = ok and datos and datos._sesion and datos._sesion.id == miSesion.id
 		if tomada or not jugador.Parent then break end
 		task.wait(5)
 	end
 	if not jugador.Parent then return nil end
-	if not ok or not datos or (datos._sesion and datos._sesion.job ~= game.JobId) then
+	if not ok or not datos or not (datos._sesion and datos._sesion.id == miSesion.id) then
 		jugador:Kick("No pudimos cargar tu partida. Vuelve a entrar en un minuto.")
 		return nil
 	end
@@ -88,16 +102,27 @@ end
 function Perfiles.guardar(jugador: Player, soltar: boolean?)
 	local datos = Perfiles.cargados[jugador]
 	if not datos then return end
-	datos._sesion = if soltar then nil else { job = game.JobId, t = os.time() }
+	local mia = datos._sesion
+	-- 7.15: nunca mandar NaN/infinito al DataStore (lo rechaza sin avisar y se pierde la partida)
+	Seguro.limpiarPerfil(datos)
+	local uid = jugador.UserId
+	guardando[uid] = (guardando[uid] or 0) + 1
+	if soltar then datos._sesion = nil else datos._sesion = { job = game.JobId, t = os.time(), id = mia and mia.id } end
 	conReintentos(function()
-		return store:UpdateAsync("j_" .. jugador.UserId, function(viejo)
-			if viejo and viejo._sesion and viejo._sesion.job ~= game.JobId then return nil end
+		return store:UpdateAsync("j_" .. uid, function(viejo)
+			if viejo and not esNuestra(viejo._sesion, mia) then return nil end -- otra sesión ya la tomó: no pisarla
 			return datos
 		end)
 	end)
+	if not soltar then datos._sesion = { job = game.JobId, t = os.time(), id = mia and mia.id } end
+	guardando[uid] -= 1
 end
 
+-- 7.15: antes de guardar al salir, se desarma la tienda (devuelve lo que traían los clientes en la mano);
+-- el orden de los PlayerRemoving no está garantizado, por eso se llama desde aquí
+Perfiles.alSalir = nil
 Players.PlayerRemoving:Connect(function(j)
+	if Perfiles.alSalir then pcall(Perfiles.alSalir, j) end
 	Perfiles.guardar(j, true)
 	Perfiles.cargados[j] = nil
 end)
@@ -107,6 +132,7 @@ game:BindToClose(function()
 	local pendientes = 0
 	for j in pairs(Perfiles.cargados) do
 		pendientes += 1
+		if Perfiles.alSalir then pcall(Perfiles.alSalir, j) end
 		task.spawn(function() Perfiles.guardar(j, true); pendientes -= 1 end)
 	end
 	local inicio = os.clock()

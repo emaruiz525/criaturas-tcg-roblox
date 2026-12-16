@@ -24,6 +24,7 @@ local NUM_ESTANTES = 4      -- estantes del local
 local MAX_CAJAS = 6         -- cajas en la zona de entregas (piso + en camino)
 local DURACION_DIA = 240    -- segundos de un día de tienda
 local PACIENCIA = 45        -- segundos que un cliente espera en la fila
+local DIA_MINIMO = 60       -- 7.15: con las puertas cerradas y sin atender a nadie, el día dura por lo menos esto
 local SEPARACION = 70       -- distancia entre lotes de tiendas
 local TIPOS = Sobres.TIPOS
 
@@ -1093,7 +1094,9 @@ function Tienda:pedirCaja(tipo, cantidad)
 	local p = self.perfil
 	local d = defSobre(tipo)
 	if not d then return false, "Sobre inválido" end
-	cantidad = math.clamp(math.floor(tonumber(cantidad) or 1), 1, MAX_CAJAS)
+	cantidad = tonumber(cantidad) or 1
+	if cantidad ~= cantidad or cantidad == math.huge or cantidad == -math.huge then cantidad = 1 end -- 7.15: NaN = compras gratis
+	cantidad = math.clamp(math.floor(cantidad), 1, MAX_CAJAS)
 	local ok, motivo = disponible(p, tipo)
 	if not ok then return false, d.corto .. ": " .. motivo end
 	local libre = self:espacioCajas()
@@ -1137,6 +1140,7 @@ function Tienda:llegaRepartidor(tipo, cantidad, porCaja)
 		task.wait(2.5)
 		local npc, hum = Personas.repartidor(self.o + Vector3.new(-14, 3, 33), colorHex(defSobre(tipo).color):Lerp(Color3.fromRGB(196, 150, 95), 0.6))
 		if npc then
+			npc.Parent = self.modelo
 			self:caminar(hum, self.zona + Vector3.new(0, 3, 3.6), 6)
 			local enBrazos = npc:FindFirstChild("CajaEnBrazos"); if enBrazos then enBrazos:Destroy() end
 			globo(npc:FindFirstChild("Head"), "¡Paquete! 📦", 2.5)
@@ -1324,6 +1328,7 @@ function Tienda:nuevoCliente()
 	local regular = (not coleccionista and not sueltas and not nino) and self:elegirRegular() or nil -- cliente regular (7.12)
 	local npc, hum = Personas.cliente(self.puerta + Vector3.new(math.random(-4, 4), 0, 6), nino)
 	if not npc then if regular then self:visitaRegular(regular, false) end return end
+	npc.Parent = self.modelo -- 7.15: los clientes viven dentro de la tienda (si sale el dueño, se van con ella)
 	self.clientes += 1
 	local cabeza = npc:FindFirstChild("Head") or npc.PrimaryPart
 	if regular then self:etiquetaRegular(npc, regular) end
@@ -1334,11 +1339,15 @@ function Tienda:nuevoCliente()
 		self:caminar(hum, self.centro, 8)
 		self:caminar(hum, self.puerta + Vector3.new(math.random(-3, 3), 0, 10), 10)
 		npc:Destroy(); self.clientes -= 1
+		if self.vivos then for k in pairs(self.vivos) do if k.npc == npc then self.vivos[k] = nil end end end
 	end
 	task.spawn(function()
 		self:caminar(hum, self.puerta, 8)
 		self:caminar(hum, self.centro + Vector3.new(math.random(-2, 2), 0, math.random(-1, 1)), 8)
 		local c = { npc = npc, hum = hum, cobrado = false, lineas = {}, compra = nil }
+		-- 7.15: se lleva la cuenta de los clientes vivos para devolver lo que traen en la mano si el dueño sale
+		self.vivos = self.vivos or {}
+		self.vivos[c] = true
 		if coleccionista then
 			globo(cabeza, frase("coleccionistaMira"), 2.5)
 			self:caminar(hum, self.puntoVitrina and self:puntoVitrina() or (self.vitrinaPos + Vector3.new(-4, 3, 0)), 22)
@@ -1380,6 +1389,7 @@ function Tienda:nuevoCliente()
 			task.wait(0.25)
 		end
 		if not c.cobrado then
+			c.devuelto = true
 			local idx = table.find(self.fila, c); if idx then table.remove(self.fila, idx) end
 			-- devuelve los sobres a su estante si todavía cabe ese producto
 			if #c.lineas > 0 and c.estante then
@@ -1442,8 +1452,11 @@ function Tienda:terminarCobro(id, valor)
 	local c = self.fila[1]
 	if not c or not c.ticket or c.ticket.id ~= id then return false, "Ese cliente ya no está en la fila" end
 	local tk = c.ticket
-	if typeof(valor) ~= "number" or valor ~= valor then return false, "Monto inválido" end
+	-- 7.15: el monto tiene que ser finito y nunca mayor que lo que dio el cliente (antes un ayudante podía mandar
+	-- 1e308 y dejar al dueño en dinero −∞)
+	if typeof(valor) ~= "number" or valor ~= valor or valor == math.huge or valor == -math.huge or valor < 0 then return false, "Monto inválido" end
 	valor = r2(valor)
+	if tk.metodo ~= "tarjeta" and valor > (tk.pago or 0) + 0.001 then return false, "No puedes dar más cambio del que te pagaron" end
 	local neto, extra = tk.total, 0
 	if tk.metodo == "tarjeta" then
 		if math.abs(valor - tk.total) > 0.001 then
@@ -1533,7 +1546,9 @@ function Tienda:abrir(confirmado)
 			siguiente -= 1
 			if self.puertasCerradas then
 				-- con las puertas cerradas ya no entra nadie; el día termina cuando se va el último cliente
-				if self.clientes <= 0 then self:cerrar(); break end
+				-- 7.15: el día no puede durar menos de 60 s si no atendiste a nadie (abrir y cerrar al instante
+				-- adelantaba los gradeos, el exclusivo y el límite de un torneo por día)
+				if self.clientes <= 0 and ((self.hoy.served or 0) > 0 or DURACION_DIA - self.restante >= DIA_MINIMO) then self:cerrar(); break end
 			elseif siguiente <= 0 then
 				self:nuevoCliente()
 				-- web: max(3.5, 9 - nivel) · (0.6 a 1.4) · ambiente (la decoración atrae más clientes)
@@ -1571,6 +1586,7 @@ function Tienda:iniciarShow(cartas)
 		local nino = math.random() < 0.25
 		local npc, hum = Personas.cliente(self.puerta + Vector3.new(math.random(-4, 4), 0, 4 + i), nino)
 		if npc then
+			npc.Parent = self.modelo -- 7.15: dentro de la tienda, para que se borren con ella si el dueño sale
 			table.insert(show.npcs, { npc = npc, hum = hum })
 			local ang = math.rad(-45 + (i - 1) * (90 / math.max(1, n - 1)))
 			local destino = self.escenario + Vector3.new(math.sin(ang) * 6.5, 3, -math.cos(ang) * 6.5 - 1)
@@ -1639,7 +1655,10 @@ end
 function Tienda:cerrarPuertas()
 	if not self.abierta or self.puertasCerradas then return end
 	self.puertasCerradas = true
-	self.avisar(self.clientes > 0 and "🚪 Puertas cerradas: atiende a los que quedan" or "🚪 Puertas cerradas")
+	local faltan = DIA_MINIMO - (DURACION_DIA - self.restante)
+	self.avisar(self.clientes > 0 and "🚪 Puertas cerradas: atiende a los que quedan"
+		or ((self.hoy.served or 0) == 0 and faltan > 0) and string.format("🚪 Puertas cerradas: el día termina en %d s", math.ceil(faltan))
+		or "🚪 Puertas cerradas")
 	self:emitir()
 end
 
@@ -1661,7 +1680,26 @@ function Tienda:cerrar()
 	self:emitir()
 end
 
+-- 7.15: lo que traían en la mano los clientes que no alcanzaron a pagar regresa a la partida (antes, si salías
+-- cuando un cliente llevaba tu gradeada de la vitrina, se perdía)
+function Tienda:devolverPendientes()
+	local p = self.perfil
+	for c in pairs(self.vivos or {}) do
+		if not c.cobrado and not c.devuelto then
+			c.devuelto = true
+			if #c.lineas > 0 and c.estante then
+				local st = p.tienda.estantes[c.estante]
+				local tipo = c.lineas[1].tipo
+				if st and (not st.tipo or st.n == 0 or st.tipo == tipo) then st.tipo = tipo; st.n = math.min(CAP_ESTANTE, st.n + #c.lineas) end
+			end
+			if c.compra then pcall(Coleccion.devolver, p, c.compra) end
+			if self.devolverExtras then pcall(self.devolverExtras, self, c) end
+		end
+	end
+	self.vivos = {}
+end
 function Tienda:destruir()
+	pcall(self.devolverPendientes, self)
 	if self.alDestruir then pcall(self.alDestruir) end
 	self.abierta = false
 	if self.modelo then self.modelo:Destroy() end

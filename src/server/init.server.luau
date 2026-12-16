@@ -11,6 +11,7 @@ local Perfiles = require(script.Perfiles)
 local Tienda = require(script.Tienda)
 local Ciudad = require(script.Ciudad)
 local Progreso = require(script.Progreso)
+local Seguro = require(script.Seguro)
 local Coleccion = require(script.Coleccion)
 local CardShow = require(script.CardShow)
 local PhysicsService = game:GetService("PhysicsService")
@@ -51,7 +52,10 @@ remotos.Parent = ReplicatedStorage
 
 -- Solo mientras probamos: quienes pueden darse dinero con el botón de prueba (dueño del juego)
 local PROBADORES = { [12143870341] = true }
-local function esProbador(j) return PROBADORES[j.UserId] == true or j.UserId == game.CreatorId end
+-- 7.15: al lanzar (entrega 9) se pone LANZADO = true y se apagan las herramientas de prueba para todos
+-- (dinero de prueba, diagnóstico, gradeo ya…), aunque sigan en la lista de probadores.
+local LANZADO = false
+local function esProbador(j) return not LANZADO and (PROBADORES[j.UserId] == true or j.UserId == game.CreatorId) end
 
 local rng = Random.new()
 local function aleatorio() return rng:NextNumber() end
@@ -214,25 +218,25 @@ for _, j in ipairs(Players:GetPlayers()) do task.spawn(recibir, j) end
 
 Tienda.alTorneo = function(t, vista) if t.jugador.Parent then eTorneo:FireClient(t.jugador, vista, t.vistaPersonalizado and t:vistaPersonalizado() or nil) end end
 
-fDiag.OnServerInvoke = function(j)
+Seguro.invocar(fDiag, function(j)
 	if not esProbador(j) then return nil end
 	local d = Ciudad.diagnostico()
 	local t = Tienda.de(j)
 	d.lote = t and t.lote or nil
 	d.jugadores = #Players:GetPlayers()
 	return d
-end
+end)
 
-fEntrar.OnServerInvoke = function(j)
+Seguro.invocar(fEntrar, function(j)
 	local t = Tienda.de(j)
 	if not t then return false end
 	local ok, err = pcall(t.entrar)
 	if not ok then warn("[Entrar] " .. tostring(err)); return false end
 	return true
-end
+end)
 
 -- Empezar de cero: guarda un respaldo de la partida y arma una tienda nueva (solo desde la portada, sin personaje)
-fDeCero.OnServerInvoke = function(j)
+Seguro.invocar(fDeCero, function(j)
 	local p, t = Perfiles.cargados[j], Tienda.de(j)
 	if not p or not t or j.Character then return nil end
 	local okR = Perfiles.respaldar(j)
@@ -242,27 +246,32 @@ fDeCero.OnServerInvoke = function(j)
 	local ok, err = pcall(prepararTienda, j, p)
 	if not ok then warn("[EmpezarDeCero] " .. tostring(err)); return { ok = false, error = tostring(err) } end
 	return { ok = true, perfil = resumen(p, j) }
-end -- por si alguien entró antes de que el script arrancara
+end) -- por si alguien entró antes de que el script arrancara
+Perfiles.alSalir = function(j)
+	local t = Tienda.de(j)
+	if t then t:destruir() end
+end
 Players.PlayerRemoving:Connect(function(j)
 	local t = Tienda.de(j)
 	if t then t:destruir() end
+	Seguro.olvidar(j)
 end)
 
-fPedirCaja.OnServerInvoke = function(j, tipo, cantidad)
+Seguro.invocar(fPedirCaja, function(j, tipo, cantidad)
 	local t = Tienda.de(j)
 	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
 	if typeof(tipo) ~= "string" then tipo = "origen" end
 	local ok, err = t:pedirCaja(tipo, cantidad)
 	t:emitir()
 	return { ok = ok, error = err }
-end
-fPrecio.OnServerInvoke = function(j, tipo, delta)
+end, 4)
+Seguro.invocar(fPrecio, function(j, tipo, delta)
 	local t = Tienda.de(j)
 	if not t or typeof(tipo) ~= "string" or typeof(delta) ~= "number" then return false end
 	return t:cambiarPrecio(tipo, delta)
-end
+end, 6)
 -- Álbum, gradeo, mesa y vitrina: una sola función con la acción
-fColeccion.OnServerInvoke = function(j, accion, a, b)
+Seguro.invocar(fColeccion, function(j, accion, a, b)
 	local p = Perfiles.cargados[j]
 	if not p then return nil end
 	local now = os.clock()
@@ -287,19 +296,19 @@ fColeccion.OnServerInvoke = function(j, accion, a, b)
 	local t = Tienda.de(j)
 	if t and accion ~= "ver" then t:pintarExhibicion() end
 	return { ok = ok, error = (not ok) and extra or nil, nueva = ok and type(extra) == "table" and extra or nil, estado = Coleccion.estado(p), perfil = resumen(p, j) }
-end
+end)
 
 local function cercaDeCaja(j, t)
 	local raiz = j.Character and j.Character:FindFirstChild("HumanoidRootPart")
 	return raiz and (raiz.Position - t.caja).Magnitude < 20
 end
 -- El ayudante (7.13) cobra en la caja de la tienda donde ayuda; el dinero es del dueño y él gana experiencia
-fIniciarCobro.OnServerInvoke = function(j)
+Seguro.invocar(fIniciarCobro, function(j)
 	local t = Tienda.cajaDe(j)
 	if not t or not cercaDeCaja(j, t) then return nil end
 	return t:iniciarCobro()
-end
-fTerminarCobro.OnServerInvoke = function(j, id, valor)
+end)
+Seguro.invocar(fTerminarCobro, function(j, id, valor)
 	local t, ayudando = Tienda.cajaDe(j)
 	if not t then return { ok = false, error = "Tu tienda aún no carga" } end
 	local ok, err = t:terminarCobro(id, valor)
@@ -307,13 +316,13 @@ fTerminarCobro.OnServerInvoke = function(j, id, valor)
 	local siguiente, n = nil, 0
 	if ok and t.fila[1] then siguiente, n = t:iniciarCobro() end
 	return { ok = ok, error = err, siguiente = siguiente, quedan = n }
-end
-eCancelarCobro.OnServerEvent:Connect(function(j)
+end, 6)
+Seguro.evento(eCancelarCobro, function(j)
 	local t = Tienda.cajaDe(j)
 	if t then t:cancelarCobro() end
 end)
 
-fAbrirTienda.OnServerInvoke = function(j, accion)
+Seguro.invocar(fAbrirTienda, function(j, accion)
 	local t = Tienda.de(j)
 	if not t then return false end
 	if CardShow.enShow and CardShow.enShow(j) and accion ~= "tutorial" then t.avisar("Estás en el Card Show: tu tienda no abre hoy"); return false end
@@ -322,9 +331,9 @@ fAbrirTienda.OnServerInvoke = function(j, accion)
 	elseif accion == "confirmar" then t:abrir(true)
 	else t:abrir() end
 	return true
-end
+end)
 
-fPrueba.OnServerInvoke = function(j, que)
+Seguro.invocar(fPrueba, function(j, que)
 	local p = Perfiles.cargados[j]
 	if not p or not esProbador(j) then return nil end
 	local t0 = Tienda.de(j)
@@ -351,14 +360,14 @@ fPrueba.OnServerInvoke = function(j, que)
 	Progreso.asegurar(p)
 	Progreso.darXP(p, 100, t and t.alSubir)
 	return resumen(p, j)
-end
+end)
 
-fObtener.OnServerInvoke = function(j)
+Seguro.invocar(fObtener, function(j)
 	local p = Perfiles.cargados[j]
 	local espera = 0
 	while not p and espera < 75 and j.Parent do task.wait(0.25); espera += 0.25; p = Perfiles.cargados[j] end -- hasta 75 s: el servidor anterior puede tardar en soltar la partida
 	return p and resumen(p, j) or nil
-end
+end)
 
 -- Abre un sobre: cuenta para misiones y logros. Lo usan la compra, los regalos y «Tomar uno».
 abrirSobreDe = function(j, p, sobreId)
@@ -384,7 +393,7 @@ abrirSobreDe = function(j, p, sobreId)
 	return cartas, nuevas, god
 end
 
-fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
+Seguro.invocar(fAbrir, function(j, sobreId, enEscenario)
 	local p = Perfiles.cargados[j]
 	if not p or typeof(sobreId) ~= "string" then return { ok = false, error = "Partida no cargada" } end
 	local ahora = os.clock()
@@ -408,7 +417,7 @@ fAbrir.OnServerInvoke = function(j, sobreId, enEscenario)
 		if t then t:iniciarShow(cartas) end
 	end
 	return { ok = true, cartas = cartas, nuevas = nuevas, god = god, perfil = resumen(p, j) }
-end
+end, 6)
 
 -- ===== Progreso: misiones, recompensas diarias, logros, regalos, decoración, empleado y exclusivo =====
 local function unicasDe(p)
@@ -421,12 +430,12 @@ local function unicasDe(p)
 end
 local manejarProgreso
 -- Envuelto: si algo falla, el jugador recibe un aviso con el error y la ventana no se traba
-fProgreso.OnServerInvoke = function(j, accion, a)
+Seguro.invocar(fProgreso, function(j, accion, a)
 	local ok, r = pcall(manejarProgreso, j, accion, a)
 	if ok then return r end
 	warn("[Progreso] " .. tostring(accion) .. ": " .. tostring(r))
 	return { ok = false, error = "Algo falló en el servidor (" .. tostring(accion) .. "): " .. tostring(r) }
-end
+end)
 manejarProgreso = function(j, accion, a)
 	local p = Perfiles.cargados[j]
 	local t = Tienda.de(j)
@@ -541,11 +550,11 @@ manejarProgreso = function(j, accion, a)
 end
 
 -- Reacciones del público mientras volteas cartas, y el final del show
-eShow.OnServerEvent:Connect(function(j, que, e)
+Seguro.evento(eShow, function(j, que, e)
 	local t = Tienda.de(j)
 	if not t then return end
 	if que == "reaccion" then t:reaccionShow(e) elseif que == "fin" then t:terminarShow(false) end
-end)
+end, 3)
 
 Players.PlayerRemoving:Connect(function(j) ultimaAccion[j] = nil end)
 
