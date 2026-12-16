@@ -80,6 +80,8 @@ function Pagos.iniciar(deps)
 			-- primero la ley del país (si falla la consulta, por seguridad se trata como restringido)
 			local ok, info = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, j)
 			sinAleatorios[j] = (not ok) or (info and info.ArePaidRandomItemsRestricted == true) or false
+			-- IsPaidItemTradingAllowed = false: no se pueden intercambiar ni vender entre jugadores cartas que pudieron salir de sobres pagados
+			j:SetAttribute("SinIntercambioPagado", (not ok) or (info and info.IsPaidItemTradingAllowed == false) or nil)
 			revisarPases(j)
 			regaloVIP(j)
 		end)

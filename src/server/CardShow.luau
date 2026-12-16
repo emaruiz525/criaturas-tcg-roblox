@@ -620,6 +620,7 @@ function CardShow.iniciar(deps)
 		local sh = { j = j, p = p, s = s, stock = st, gente = {}, slots = {}, ventas = {}, compras = {}, t = 0, repAntes = p.rep or 0, avisar = t and t.avisar }
 		sh.salon = construirSalon(j, sh, s, vend)
 		sh.premioTorneo = premioTorneo(s)
+		CardShow._ultimoPremio = sh.premioTorneo -- para el simulador
 		pintarStand(sh)
 		-- mercancía de cada puesto: 3 cartas raras o mejores, algunas gradeadas
 		for _, pu in ipairs(sh.salon.puestos) do
@@ -653,7 +654,7 @@ function CardShow.iniciar(deps)
 		return true
 	end
 
-	-- ===== Torneo del show: cuadro de 8, premio según la sede e inscripción proporcional =====
+	-- ===== Torneo del show: cuadro de 8, premio según la sede, inscripción gratis (regla de Roblox, ver abajo) =====
 	premioTorneo = function(s)
 		local idx = 1
 		for i, x in ipairs(D.SHOWS) do if x.id == s.id then idx = i end end
@@ -663,8 +664,9 @@ function CardShow.iniciar(deps)
 		local valor = Coleccion.valorGradeada(clave, nota)
 		local dinero = 20 + idx * 10
 		local total = valor + dinero
-		-- la inscripción reparte el premio entre los 8: más o menos el 9 % de lo que vale (premio de $200 → $18)
-		return { clave = clave, nota = nota, valor = valor, dinero = dinero, segundo = math.floor(dinero / 2), total = total, cuota = math.max(5, math.floor(total * 0.09 + 0.5)) }
+		-- Entrega 8 · regla de Roblox: la inscripción es GRATIS. Cobrar dinero del juego para jugar duelos con suerte
+		-- y pagar el premio en ese mismo dinero cuenta como «apuesta simulada» y no está permitido en Roblox.
+		return { clave = clave, nota = nota, valor = valor, dinero = dinero, segundo = math.floor(dinero / 2), total = total, cuota = 0 }
 	end
 	vistaTorneo = function(sh)
 		local tn, pr, p = sh.torneo, sh.premioTorneo, sh.p
@@ -889,8 +891,6 @@ function CardShow.iniciar(deps)
 			if sh.torneo then return { ok = false, error = "Ya estás inscrito" } end
 			local pr = sh.premioTorneo
 			if #Duelo.miMazo(p) < 5 then return { ok = false, error = "Necesitas al menos 5 cartas distintas de criaturas para jugar" } end
-			if p.dinero < pr.cuota then return { ok = false, error = "La inscripción cuesta $" .. pr.cuota } end
-			p.dinero = r2(p.dinero - pr.cuota)
 			local nombres = table.clone(RIVALES)
 			for i = #nombres, 2, -1 do local k = math.random(1, i); nombres[i], nombres[k] = nombres[k], nombres[i] end
 			local jug = { j.DisplayName .. " (tú)" }

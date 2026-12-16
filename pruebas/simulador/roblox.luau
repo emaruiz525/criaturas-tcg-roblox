@@ -219,7 +219,7 @@ local function servicio(n)
 		if n == "RunService" then s.Heartbeat = evento(); function s.IsStudio() return true end end
 		if n == "PhysicsService" then function s.RegisterCollisionGroup() end; function s.CollisionGroupSetCollidable() end end
 		if n == "MarketplaceService" then function s.UserOwnsGamePassAsync() return R.paseComprado == true end end
-		if n == "PolicyService" then function s.GetPolicyInfoForPlayerAsync() return { ArePaidRandomItemsRestricted = R.sinAleatorios == true } end end
+		if n == "PolicyService" then function s.GetPolicyInfoForPlayerAsync() return { ArePaidRandomItemsRestricted = R.sinAleatorios == true, IsPaidItemTradingAllowed = R.sinIntercambio ~= true } end end
 	end
 	return servicios[n]
 end

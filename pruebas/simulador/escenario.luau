@@ -394,6 +394,7 @@ paso("7.13 · ayudante: carga cajas, acomoda y cobra en la tienda del amigo; no 
 	tC:quitarAyudante("prueba")
 	assert(not tC.ayudante and not Tienda.ayudando[jAmigo] and not caja.manoA, "no se quitó bien el ayudante")
 end)
+local calleF713
 paso("7.13 · venta directa, marcador cara a cara y misiones con amigos", function()
 	local Calle = require("./Calle")
 	local remotos = R.Instance.new("Folder")
@@ -403,6 +404,7 @@ paso("7.13 · venta directa, marcador cara a cara y misiones con amigos", functi
 	Players.GetPlayers = function() return { tC.jugador, jAmigo } end
 	Calle.iniciar({ Perfiles = Perf, Tienda = Tienda, Progreso = Progreso, Coleccion = require("./Coleccion"), resumen = function() return {} end, remotos = remotos })
 	local f = remotos:FindFirstChild("Calle").OnServerInvoke
+	calleF713 = f
 	local vendedor, comprador = tC.jugador, jAmigo
 	local pv, pc = tC.perfil, tAmigo.perfil
 	pv.coleccion["5"] = 3; pc.dinero = 50
@@ -908,6 +910,27 @@ paso("cliente · ventana 💠 Gemas: muestra saldo, ofertas, pases y compra con 
 	local bP = buscarBoton(gui, "📊"); assert(bP, "no está el botón de probabilidades")
 	bP.Activated:Fire()
 	assert(string.find(textos(gui), "Mítica", 1, true) and string.find(textos(gui), "God Pack", 1, true), "la ventana de probabilidades salió vacía")
+end)
+paso("8 · regla de Roblox: el torneo del Card Show es gratis (nada de pagar dinero del juego por jugar con suerte)", function()
+	local CS = require("./CardShow")
+	assert(CS._ultimoPremio, "ninguna prueba abrió un Card Show (no se pudo revisar el torneo)")
+	assert(CS._ultimoPremio.cuota == 0, "el torneo del Card Show cobra inscripción: $" .. tostring(CS._ultimoPremio.cuota))
+end)
+paso("8 · regla de Roblox: donde no se permite intercambiar lo que sale de sobres pagados, no hay intercambio ni venta entre jugadores", function()
+	assert(calleF713, "no corrió la prueba de La calle")
+	R.reloj += 5
+	jAmigo:SetAttribute("SinIntercambioPagado", true)
+	local r1 = calleF713(tC.jugador, "invitar", jAmigo.UserId, "intercambio")
+	R.reloj += 5
+	local r2 = calleF713(tC.jugador, "invitar", jAmigo.UserId, "venta")
+	assert(r1.ok == false and r2.ok == false, "dejó intercambiar o vender con alguien de un país donde no se permite")
+	jAmigo:SetAttribute("SinIntercambioPagado", nil)
+	-- y PolicyService lo marca al entrar
+	R.sinIntercambio = true
+	local j = jugador(84, "SinCambio"); local p = perfilQA(0); perfiles8.cargados[j] = p
+	Pagos8.alEntrar(j); R.correrTareas()
+	assert(j:GetAttribute("SinIntercambioPagado") == true, "no se marcó al jugador al entrar")
+	R.sinIntercambio = false
 end)
 paso("8 · probabilidades visibles de cada sobre: suman 100 % y coinciden con las que usa el juego", function()
 	local S = require("../shared/Sobres")

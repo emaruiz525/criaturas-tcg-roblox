@@ -309,14 +309,14 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		E.texto(tarj, { Size = UDim2.new(1, -124, 0, 150), Position = UDim2.new(0, 116, 0, 40), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23, TextColor3 = C.tinta2,
 			Text = string.format("%s gradeada %d/10 (vale ~$%s)\n+ $%d en efectivo\n\n🥈 Subcampeón: $%d + sobre Origen\n\nTotal del premio: ~$%s", pr.nombre, pr.nota, fmt(pr.valor), pr.dinero, pr.segundo, fmt(pr.total)) }, "cuerpo")
 		local estadoTxt, color
-		if not v.inscrito then estadoTxt = string.format("Inscripción: $%d · 8 jugadores · 3 rondas", v.cuota); color = C.tinta
+		if not v.inscrito then estadoTxt = "Inscripción gratis · 8 jugadores · 3 rondas"; color = C.tinta
 		elseif v.estado == "jugando" then estadoTxt = "Te toca: " .. v.rondasNombres[v.ronda]; color = C.verdeSombra
 		elseif v.estado == "campeon" then estadoTxt = "🏆 ¡CAMPEÓN DEL TORNEO! El premio va a tu vitrina"; color = C.verdeSombra
 		elseif v.estado == "subcampeon" then estadoTxt = "🥈 Subcampeón: perdiste la final"; color = C.naranjaSombra
 		else estadoTxt = "❌ Quedaste eliminado. Así terminó el torneo."; color = C.rojoSombra end
 		E.texto(tarj, { Size = UDim2.new(1, -16, 0, 50), Position = UDim2.new(0, 8, 0, 208), Text = estadoTxt, TextWrapped = true, TextColor3 = color, ZIndex = 23 }, "titulo")
 		if not v.inscrito and not v.terminado then
-			local b = E.boton(tarj, "Inscribirme $" .. v.cuota, C.verde, UDim2.new(1, -20, 0, 54), UDim2.new(0, 10, 1, -66), 23)
+			local b = E.boton(tarj, "Inscribirme gratis", C.verde, UDim2.new(1, -20, 0, 54), UDim2.new(0, 10, 1, -66), 23)
 			b.Activated:Connect(function() local r = pedir("torneoInscribir"); if r and r.torneo then pintarTorneo(r.torneo) end end)
 		elseif v.estado == "jugando" then
 			local b = E.boton(tarj, "⚔️ Jugar " .. v.rondasNombres[v.ronda], C.naranja, UDim2.new(1, -20, 0, 54), UDim2.new(0, 10, 1, -66), 23)

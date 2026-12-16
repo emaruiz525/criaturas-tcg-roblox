@@ -379,6 +379,12 @@ function Calle.iniciar(deps)
 				if Tienda.ayudando[o] then return { ok = false, error = nombre(o) .. " ya está ayudando en otra tienda" } end
 				if Tienda.ayudando[j] then return { ok = false, error = "Primero deja de ayudar en la otra tienda" } end
 			end
+			-- Entrega 8 · regla de Roblox (IsPaidItemTradingAllowed): donde la ley no permite intercambiar lo que salió
+			-- de objetos al azar pagados, no hay intercambio ni venta entre jugadores (las cartas pueden venir de sobres pagados)
+			if (b == "intercambio" or b == "venta") then
+				if j:GetAttribute("SinIntercambioPagado") then return { ok = false, error = "En tu país Roblox no permite intercambiar ni vender cartas entre jugadores" } end
+				if o:GetAttribute("SinIntercambioPagado") then return { ok = false, error = "En el país de " .. nombre(o) .. " Roblox no permite intercambiar ni vender cartas entre jugadores" } end
+			end
 			if ocupado(j) then return { ok = false, error = "Termina primero lo que estás haciendo" } end
 			if ocupado(o) then return { ok = false, error = nombre(o) .. " está ocupado en otro intercambio o duelo" } end
 			if b == "duelo" and #Duelo.miMazo(p) < 5 then return { ok = false, error = "Necesitas 5 criaturas en tu álbum para jugar" } end
@@ -398,6 +404,9 @@ function Calle.iniciar(deps)
 				if not ok then return { ok = false, error = err } end
 				irA(j, tDueno)
 				return { ok = true, msg = "🤝 Ahora ayudas en la tienda de " .. nombre(inv.de) .. ": carga cajas, acomoda y cobra" }
+			end
+			if (inv.tipo == "intercambio" or inv.tipo == "venta") and (j:GetAttribute("SinIntercambioPagado") or inv.de:GetAttribute("SinIntercambioPagado")) then
+				return { ok = false, error = "En el país de alguno de los dos Roblox no permite intercambiar ni vender cartas entre jugadores" }
 			end
 			if inv.tipo == "intercambio" or inv.tipo == "venta" then
 				local tr = { a = inv.de, b = j, oferta = { [inv.de] = {}, [j] = {} }, acepto = {}, venta = inv.tipo == "venta", vendedor = inv.de, precio = 0 }

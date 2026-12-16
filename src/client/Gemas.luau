@@ -57,6 +57,7 @@ function Gemas.iniciar(gui, Remotos, ui, pintarPerfil)
 		end
 		linea(string.format("✨ Brillante: %s de las cartas que pueden salir brillantes (Mítica Arte: %s).", pct(t.brillante), pct(t.brillanteMitica or t.brillante)), 40, C.tinta2)
 		linea(string.format("🌟 God Pack: %s (%s): todas las cartas son especiales.", pct(t.god), unoDe(t.god)), 40, C.tinta2)
+		linea("Las probabilidades están redondeadas; la suma de lo que se muestra puede no dar exactamente 100 %.", 40, C.tinta2)
 		vProb.abrir()
 	end
 
