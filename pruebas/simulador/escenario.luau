@@ -4,7 +4,7 @@
 local R = require("../roblox")
 local rs = R.servicio("ReplicatedStorage")
 local comp = R.Instance.new("Folder"); comp.Name = "Compartido"; comp.Parent = rs
-for _, n in ipairs({ "Sobres", "Reloj", "ArteSobres", "Duelo" }) do local m = R.Instance.new("ModuleScript"); m.Name = n; m.Parent = comp end
+for _, n in ipairs({ "Sobres", "Reloj", "ArteSobres", "Duelo", "Productos" }) do local m = R.Instance.new("ModuleScript"); m.Name = n; m.Parent = comp end
 local datos = R.Instance.new("Folder"); datos.Name = "Datos"; datos.Parent = comp
 for _, n in ipairs({ "ArteCartas", "CardShows", "Cartas", "Colecciones", "Rarezas", "Sobres" }) do local m = R.Instance.new("ModuleScript"); m.Name = n; m.Parent = datos end
 
@@ -787,4 +787,155 @@ paso("7.16 · jugador nuevo: misiones de bienvenida cortas y luego las normales;
 	Progreso.darXP(q, Progreso.XP_SOBRE)
 	assert(q.xp > xp0 or q.nivel > 1, "no dio experiencia")
 end)
+-- ===== Entrega 8 · pagos con Robux y gemas =====
+local Pagos8, Productos8, perfiles8, guardaBien8, rPagos8
+paso("8 · arrancar pagos (recibos, pases y tienda de gemas)", function()
+	Productos8 = require("../shared/Productos")
+	Productos8.GEMAS[1].productId = 111; Productos8.INICIO.productId = 222; Productos8.PASES[1].passId = 333
+	Productos8.indexar()
+	perfiles8 = { cargados = {} }
+	guardaBien8 = true
+	function perfiles8.guardar() return guardaBien8 end
+	local carpeta = R.Instance.new("Folder"); carpeta.Name = "RemotosPagos"
+	Pagos8 = require("./Pagos").iniciar({ Perfiles = perfiles8, Tienda = { de = function() return nil end }, Progreso = require("./Progreso"),
+		Coleccion = require("./Coleccion"), resumen = function(p) return { dinero = p.dinero, gemas = p.gemas } end, remotos = carpeta })
+	rPagos8 = carpeta:FindFirstChild("Pagos")
+	assert(rPagos8 and rPagos8.OnServerInvoke, "no se creó el remoto Pagos")
+end)
+local MS8 = R.servicio("MarketplaceService")
+paso("8 · comprar gemas: se entregan una sola vez aunque Roblox repita el aviso", function()
+	local j = jugador(80, "Comprador"); local p = perfilQA(100); perfiles8.cargados[j] = p
+	R.servicio("Players").GetPlayerByUserId = function(_, id) return id == 80 and j or nil end
+	Pagos8.asegurar(p)
+	local r1 = MS8.ProcessReceipt({ PlayerId = 80, ProductId = 111, PurchaseId = "rec-1" })
+	assert(r1.Name == "PurchaseGranted" and p.gemas == 100, "no entregó las gemas: " .. tostring(p.gemas))
+	local r2 = MS8.ProcessReceipt({ PlayerId = 80, ProductId = 111, PurchaseId = "rec-1" })
+	assert(r2.Name == "PurchaseGranted" and p.gemas == 100, "entregó dos veces el mismo recibo")
+end)
+paso("8 · si la partida no se guarda, la compra no se confirma y no se queda a medias", function()
+	local j = R.servicio("Players"):GetPlayerByUserId(80); local p = perfiles8.cargados[j]
+	guardaBien8 = false
+	local r = MS8.ProcessReceipt({ PlayerId = 80, ProductId = 111, PurchaseId = "rec-2" })
+	guardaBien8 = true
+	assert(r.Name == "NotProcessedYet" and p.gemas == 100 and not p.recibos["rec-2"], "confirmó sin guardar o dejó gemas de más")
+	local r2 = MS8.ProcessReceipt({ PlayerId = 999, ProductId = 111, PurchaseId = "rec-3" })
+	assert(r2.Name == "NotProcessedYet", "confirmó una compra de alguien que no está en el servidor")
+end)
+paso("8 · paquete de inicio: da dinero, 5 Premium y gemas, y ya no se ofrece", function()
+	local j = R.servicio("Players"):GetPlayerByUserId(80); local p = perfiles8.cargados[j]
+	local r = MS8.ProcessReceipt({ PlayerId = 80, ProductId = 222, PurchaseId = "rec-ini" })
+	assert(r.Name == "PurchaseGranted" and p.dinero == 2600 and p.sobresRegalo.premium == 5 and p.gemas == 400 and p.inicioComprado, "el paquete no entregó todo")
+	local v = rPagos8.OnServerInvoke(j, "ver")
+	assert(v.ok and v.vista.inicio == nil, "sigue ofreciendo el paquete de inicio")
+	assert(#v.vista.productos == 1 and #v.vista.pases == 1, "la tienda muestra productos sin número de Roblox")
+end)
+paso("8 · gastar gemas: sobres Premium y dinero; sin gemas suficientes no se puede", function()
+	local j = R.servicio("Players"):GetPlayerByUserId(80); local p = perfiles8.cargados[j]
+	R.reloj += 2
+	local r = rPagos8.OnServerInvoke(j, "gemas", "premium5")
+	assert(r.ok and p.gemas == 290 and p.sobresRegalo.premium == 10, "no compró 5 Premium con gemas")
+	R.reloj += 2
+	p.gemas = 10
+	local r2 = rPagos8.OnServerInvoke(j, "gemas", "dinero")
+	assert(r2.ok == false and p.gemas == 10, "dejó comprar sin gemas suficientes")
+	R.reloj += 2
+	assert(rPagos8.OnServerInvoke(j, "gemas", "noexiste").ok == false, "aceptó un artículo que no existe")
+end)
+paso("8 · pases: VIP da +20 % en ventas, Experiencia x2 dobla la XP y Gradeador Pro regresa al día siguiente", function()
+	local pv = perfilQA(500); pv.pases = { vip = true }
+	local t = Tienda.construir(jugador(82, "VIP"), pv, function() end); t.emitir = function() end
+	t.fila = { { npc = R.Instance.new("Model"), hum = R.Instance.new("Humanoid"), lineas = { { nombre = "x", precio = 5, tipo = "origen" } }, ticket = { id = "1", lineas = { { nombre = "x", precio = 5 } }, total = 5, metodo = "efectivo", pago = 20, cambio = 15 } } }
+	assert(t:terminarCobro("1", 15), "no cobró")
+	assert(math.abs(pv.dinero - 506) < 0.01, "con VIP la venta de $5 debería dejar $6: quedó " .. (pv.dinero - 500))
+	t:destruir()
+	local Progreso = require("./Progreso")
+	local q = perfilQA(0); q.nivel = 1; q.xp = 0; q.pases = { xp2 = true }
+	Progreso.darXP(q, 3)
+	assert(q.xp == 6 or q.nivel > 1, "Experiencia x2 no dobló: " .. q.xp)
+	local Coleccion = require("./Coleccion")
+	local Cartas = require("../shared/Datos/Cartas")
+	local clave
+	for id, c in pairs(Cartas) do if c.rareza == "rara" then clave = tostring(id); break end end
+	local g = perfilQA(1000); g.tienda = { dia = 5 }; g.coleccion = { [clave] = 1 }; g.pases = { gradeador = true }
+	Coleccion.asegurar(g)
+	do
+		local okA, errA = Coleccion.agregarAlSobre(g, clave)
+		assert(okA, "no entró al sobre: " .. tostring(errA))
+		local ok, info = Coleccion.enviarSobre(g, "eco")
+		assert(ok, "no se pudo enviar el sobre de gradeo: " .. tostring(info))
+		assert(info.dia == 6, "con Gradeador Pro debería regresar el día 6, regresa el " .. tostring(info.dia))
+	end
+end)
+paso("8 · donde la ley no deja comprar objetos al azar, no se venden sobres con gemas", function()
+	R.sinAleatorios = true
+	local j = jugador(81, "País"); local p = perfilQA(0); perfiles8.cargados[j] = p
+	Pagos8.alEntrar(j); R.correrTareas()
+	Pagos8.asegurar(p); p.gemas = 500
+	R.reloj += 2
+	local v = rPagos8.OnServerInvoke(j, "ver")
+	for _, x in ipairs(v.vista.tienda) do assert(not x.aleatorio and not x.restringido and x.id ~= "dinero", "ofrece " .. x.id .. " donde no se permite") end
+	assert(v.vista.inicio == nil, "ofrece el paquete de inicio (trae sobres) donde no se permite")
+	R.reloj += 2
+	assert(rPagos8.OnServerInvoke(j, "gemas", "premium").ok == false and p.gemas == 500, "vendió un sobre donde no se permite")
+	R.sinAleatorios = false
+end)
+paso("cliente · ventana 💠 Gemas: muestra saldo, ofertas, pases y compra con gemas; 📊 abre probabilidades", function()
+	local j = jugador(83, "Cliente8"); local p = perfilQA(100); perfiles8.cargados[j] = p
+	Pagos8.asegurar(p); p.gemas = 300
+	R.servicio("Players").LocalPlayer = j
+	local pedidos = {}
+	MS8.PromptProductPurchase = function(_, _, id) table.insert(pedidos, id) end
+	MS8.PromptGamePassPurchase = function(_, _, id) table.insert(pedidos, id) end
+	local gui = R.Instance.new("ScreenGui")
+	local remotos = R.Instance.new("Folder")
+	local rf = R.Instance.new("RemoteFunction"); rf.Name = "Pagos"; rf.Parent = remotos
+	rf.InvokeServer = function(_, accion, a) R.reloj += 2; return rPagos8.OnServerInvoke(j, accion, a) end
+	local avisos = {}
+	local ui = { aviso = function(m) table.insert(avisos, m) end }
+	local api = require("../client/Gemas").iniciar(gui, remotos, ui, function() end)
+	api.abrir()
+	local tx = textos(gui)
+	assert(string.find(tx, "300 gemas", 1, true), "no muestra el saldo: " .. tx)
+	assert(string.find(tx, "Paquete de inicio", 1, true), "no ofrece el paquete de inicio")
+	assert(string.find(tx, "VIP", 1, true), "no muestra el pase VIP")
+	local bR = buscarBoton(gui, "R$ 25"); assert(bR, "no está el botón para comprar gemas con Robux")
+	bR.Activated:Fire()
+	assert(pedidos[1] == 111, "no pidió a Roblox el producto correcto")
+	local bG = buscarBoton(gui, "💠 25"); assert(bG, "no está el botón de Sobre Premium con gemas")
+	bG.Activated:Fire()
+	assert(p.gemas == 275 and p.sobresRegalo.premium == 1, "no compró el Premium con gemas")
+	assert(string.find(textos(gui), "275 gemas", 1, true), "no se actualizó el saldo")
+	local bP = buscarBoton(gui, "📊"); assert(bP, "no está el botón de probabilidades")
+	bP.Activated:Fire()
+	assert(string.find(textos(gui), "Mítica", 1, true) and string.find(textos(gui), "God Pack", 1, true), "la ventana de probabilidades salió vacía")
+end)
+paso("8 · probabilidades visibles de cada sobre: suman 100 % y coinciden con las que usa el juego", function()
+	local S = require("../shared/Sobres")
+	for id, d in pairs(S.datos.sobres) do
+		local t = S.tablaProbabilidades(id)
+		assert(t and #t.grupos >= 1, "sin tabla: " .. id)
+		for _, g in ipairs(t.grupos) do
+			local suma = 0
+			for _, f in ipairs(g.filas) do suma += f.prob; assert(f.prob >= 0, "probabilidad negativa en " .. id) end
+			assert(math.abs(suma - 1) < 0.0005, string.format("%s · %s suma %.4f", id, g.titulo, suma))
+		end
+	end
+	local pr = S.tablaProbabilidades("premium").grupos[1].filas
+	for _, f in ipairs(pr) do if f.rareza == "mitica" then assert(math.abs(f.prob - 0.006) < 1e-9, "la Mítica del Premium no coincide") end end
+	-- conteo real: 20,000 cartas del Premium contra la tabla
+	local n, cuenta = 20000, {}
+	local Cartas = require("../shared/Datos/Cartas")
+	for _ = 1, n do
+		local k = S.sacarCarta("premium", math.random)
+		local c = Cartas[tonumber((string.gsub(k, "%*", "")))]
+		cuenta[c.rareza] = (cuenta[c.rareza] or 0) + 1
+	end
+	for _, f in ipairs(pr) do
+		if f.prob > 0.05 then
+			local real = (cuenta[f.rareza] or 0) / n
+			assert(math.abs(real - f.prob) < 0.02, string.format("%s: tabla %.3f, real %.3f", f.rareza, f.prob, real))
+		end
+	end
+end)
+
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

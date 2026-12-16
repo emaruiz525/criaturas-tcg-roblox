@@ -32,7 +32,7 @@ function Interfaz.iniciar(gui)
 	local barra = Instance.new("Frame"); barra.Name = "BarraIconos"; barra.AnchorPoint = Vector2.new(0, 0.5); barra.Size = UDim2.new(0, 96, 0, 300); barra.Position = UDim2.new(0, 8, 0.5, 10); barra.BackgroundTransparency = 1; barra.Parent = gui
 	local lay = Instance.new("UIListLayout"); lay.Padding = UDim.new(0, 18); lay.SortOrder = Enum.SortOrder.LayoutOrder; lay.VerticalAlignment = Enum.VerticalAlignment.Center; lay.Parent = barra
 	local barraDer = Instance.new("Frame"); barraDer.Name = "BarraIconosDer"; barraDer.AnchorPoint = Vector2.new(1, 0.5); barraDer.Size = UDim2.new(0, 96, 0, 300); barraDer.Position = UDim2.new(1, -8, 0.5, -20); barraDer.BackgroundTransparency = 1; barraDer.Parent = gui
-	local layD = Instance.new("UIListLayout"); layD.Padding = UDim.new(0, 18); layD.SortOrder = Enum.SortOrder.LayoutOrder; layD.VerticalAlignment = Enum.VerticalAlignment.Center; layD.Parent = barraDer
+	local layD = Instance.new("UIListLayout"); layD.Padding = UDim.new(0, 12); layD.SortOrder = Enum.SortOrder.LayoutOrder; layD.VerticalAlignment = Enum.VerticalAlignment.Center; layD.Parent = barraDer
 	local orden = 0
 	-- icono: nombre de Iconos.luau · etiqueta · función. Devuelve una función para poner el número del globito.
 	-- lado: "der" para la barra de la derecha; chico = true para un botón pequeño (Pruebas)
@@ -80,6 +80,16 @@ function Interfaz.iniciar(gui)
 	local lDinero = E.texto(dinero, { Size = UDim2.new(0, 120, 0, 30), Position = UDim2.new(0, 50, 0.5, -15), Text = "$ …", TextColor3 = Color3.fromRGB(150, 255, 170), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }, "hud")
 	local lAlbum = E.texto(dinero, { Size = UDim2.new(0, 70, 0, 20), Position = UDim2.new(1, -78, 0.5, -10), Text = "", TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 3 }, "hud")
 	function api.dinero(texto1, texto2) lDinero.Text = texto1; lAlbum.Text = texto2 or "" end
+
+	-- ===== Gemas 💠 (entrega 8), arriba del dinero: tocar abre la ventana de gemas =====
+	local gemas = Instance.new("TextButton"); gemas.Text = ""; gemas.AutoButtonColor = true; gemas.AnchorPoint = Vector2.new(0, 1); gemas.Size = UDim2.new(0, 170, 0, 40); gemas.Position = UDim2.new(0, 12, 1, -70)
+	gemas.BackgroundColor3 = C.velo; gemas.BackgroundTransparency = 0.25; gemas.Parent = gui; E.redondo(gemas, 14)
+	local lGemas = E.texto(gemas, { Size = UDim2.new(1, -56, 1, -8), Position = UDim2.new(0, 10, 0, 4), Text = "💠 0", TextColor3 = Color3.fromRGB(140, 230, 255), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 3 }, "hud")
+	local mas = E.boton(gemas, "+", C.verde, UDim2.new(0, 36, 0, 32), UDim2.new(1, -42, 0.5, -17), 3)
+	local alTocarGemas = nil
+	gemas.Activated:Connect(function() if alTocarGemas then alTocarGemas() end end)
+	mas.Activated:Connect(function() if alTocarGemas then alTocarGemas() end end)
+	function api.gemas(n, fn) if n then lGemas.Text = "💠 " .. tostring(math.floor(n)) end; if fn then alTocarGemas = fn end end
 
 	-- ===== Tarjeta de estado (arriba al centro): ● ABIERTO · Lunes · DÍA 5 · hora + nivel con barra de experiencia =====
 	local contE, est = E.tarjeta(gui, UDim2.new(0, 470, 0, 66), UDim2.new(0.5, -235, 0, 6), 2)

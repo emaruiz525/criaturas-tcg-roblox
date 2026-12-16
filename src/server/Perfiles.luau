@@ -108,14 +108,17 @@ function Perfiles.guardar(jugador: Player, soltar: boolean?)
 	local uid = jugador.UserId
 	guardando[uid] = (guardando[uid] or 0) + 1
 	if soltar then datos._sesion = nil else datos._sesion = { job = game.JobId, t = os.time(), id = mia and mia.id } end
-	conReintentos(function()
+	local escrito = false
+	local ok = conReintentos(function()
 		return store:UpdateAsync("j_" .. uid, function(viejo)
-			if viejo and not esNuestra(viejo._sesion, mia) then return nil end -- otra sesión ya la tomó: no pisarla
+			if viejo and not esNuestra(viejo._sesion, mia) then escrito = false; return nil end -- otra sesión ya la tomó: no pisarla
+			escrito = true
 			return datos
 		end)
 	end)
 	if not soltar then datos._sesion = { job = game.JobId, t = os.time(), id = mia and mia.id } end
 	guardando[uid] -= 1
+	return ok and escrito -- entrega 8: las compras con Robux solo se confirman si la partida se guardó
 end
 
 -- 7.15: antes de guardar al salir, se desarma la tienda (devuelve lo que traían los clientes en la mano);

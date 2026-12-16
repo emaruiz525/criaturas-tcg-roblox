@@ -1475,6 +1475,12 @@ function Tienda:terminarCobro(id, valor)
 	end
 	table.remove(self.fila, 1)
 	c.cobrado = true
+	-- Entrega 8 · pase VIP: +20 % de dinero en cada venta (sobre lo que se gana, no sobre el cambio)
+	if self.perfil.pases and self.perfil.pases.vip and neto > 0 then
+		local bono = r2(neto * 0.2)
+		neto = r2(neto + bono)
+		c.despedida = (c.despedida or "") .. " 👑"
+	end
 	self.perfil.dinero = r2(self.perfil.dinero + neto)
 	self.hoy.ventas += #c.lineas; self.hoy.ingresos = r2(self.hoy.ingresos + neto); self.hoy.served += 1; self.hoy.felices += 1
 	-- Experiencia por venta (web: finishSale): sobre 2, carta suelta 8, gradeada 20, cambio exacto +2

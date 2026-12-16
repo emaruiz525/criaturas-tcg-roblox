@@ -184,13 +184,15 @@ function Coleccion.enviarSobre(p, servicio)
 	for c, n in pairs(cuenta) do if (p.coleccion[c] or 0) < n then return false, "Ya no tienes todas las cartas del sobre: quita las que faltan" end end
 	p.sigEnvio = (p.sigEnvio or 0) + 1
 	local envio = "e" .. p.sigEnvio
+	-- entrega 8 · pase Gradeador Pro: todo regresa al día siguiente
+	local dias = (p.pases and p.pases.gradeador) and 1 or s.dias
 	for _, c in ipairs(cartas) do
 		quitarCopia(p, c)
-		table.insert(p.gradeando, { clave = c, listoDia = p.tienda.dia + s.dias, tier = s.id, envio = envio })
+		table.insert(p.gradeando, { clave = c, listoDia = p.tienda.dia + dias, tier = s.id, envio = envio })
 	end
 	p.dinero = r2(p.dinero - costo)
 	p.sobreGradeo = {}
-	return true, { dia = p.tienda.dia + s.dias, nombre = s.nombre, n = #cartas, costo = costo }
+	return true, { dia = p.tienda.dia + dias, nombre = s.nombre, n = #cartas, costo = costo }
 end
 
 -- Al abrir el día regresan los gradeos listos (con su nota)

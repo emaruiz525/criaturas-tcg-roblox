@@ -290,6 +290,7 @@ end
 -- ===== Experiencia =====
 -- alSubir(nivel, premio, desbloqueo) lo pone init.server para avisar al jugador
 function P.darXP(p, n, alSubir)
+	if p.pases and p.pases.xp2 then n *= 2 end -- entrega 8 · pase Experiencia x2
 	p.xp += n
 	while p.xp >= P.xpNecesaria(p.nivel) and p.nivel < 40 do
 		p.xp -= P.xpNecesaria(p.nivel); p.nivel += 1

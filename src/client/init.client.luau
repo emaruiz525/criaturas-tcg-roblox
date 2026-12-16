@@ -116,6 +116,7 @@ local globSobres, globMisiones, globLogros, globShow, globRacha
 local perfilActual
 local abrirElegir, elegirMostrado -- ventana «Elige tu colección» (se crea más abajo)
 local abrirCS -- abre el panel del Card Show (se asigna más abajo)
+local verProbabilidades -- ventana 📊 de cada sobre (entrega 8, se asigna más abajo)
 local csChip -- etiqueta fija del Card Show (cuántos días faltan)
 local musicaIniciada = false
 local function pintarCardShow(inf, hayTemporada)
@@ -141,6 +142,7 @@ local function pintarPerfil(p)
 	pintarCardShow(p.csInfo, p.temporadaNombre ~= nil)
 	if not musicaIniciada then musicaIniciada = true; Musica.iniciar(p.temporadaNombre ~= nil) end
 	ui.dinero("$" .. fmt(p.dinero), string.format("📒 %d/%d", p.unicas, TOTAL_SET))
+	if ui.gemas then ui.gemas(p.gemas or 0) end
 	if p.nivel then ui.nivel(p.nivel, p.xp, p.xpNec) end
 	if globSobres and p.regalos then local n = 0; for _, v in pairs(p.regalos) do n += v end; globSobres(n) end
 	if p.tutorial and not p.coleccion0 and not elegirMostrado and abrirElegir then elegirMostrado = true; task.delay(2, abrirElegir) end
@@ -469,12 +471,15 @@ local function filaSobre(sobreId, orden, regalo, cuantos)
 	else
 		local cinta = Instance.new("Frame"); cinta.Size = UDim2.new(0, 38, 0, 52); cinta.Position = UDim2.new(0, 10, 0.5, -26); cinta.BackgroundColor3 = hex(d.color); cinta.ZIndex = 23; cinta.Parent = f; E.redondo(cinta, 8)
 	end
-	E.texto(f, { Size = UDim2.new(1, -200, 0, 26), Position = UDim2.new(0, 58, 0, 9), Text = (regalo and "🎁 " or "") .. "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
+	E.texto(f, { Size = UDim2.new(1, -252, 0, 26), Position = UDim2.new(0, 58, 0, 9), Text = (regalo and "🎁 " or "") .. "Sobre " .. d.corto, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 	local nivelMin = Sobres.desbloqueo(perfilActual, sobreId)
 	local bloqueado = perfilActual ~= nil and (not nivelMin or (perfilActual.nivel or 1) < nivelMin)
-	E.texto(f, { Size = UDim2.new(1, -200, 0, 18), Position = UDim2.new(0, 58, 0, 38), TextColor3 = E.C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23,
+	E.texto(f, { Size = UDim2.new(1, -252, 0, 18), Position = UDim2.new(0, 58, 0, 38), TextColor3 = E.C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23,
 		Text = regalo and string.format("Tienes %d de regalo", cuantos) or (bloqueado and (nivelMin and ("🔒 Desde el nivel " .. nivelMin) or "🔒 Elige tu colección primero") or "5 cartas") }, "cuerpo")
 	local b = E.boton(f, regalo and "Abrir gratis" or ("Abrir · $" .. d.costo), regalo and E.C.verde or (bloqueado and E.C.gris or E.C.naranja), UDim2.new(0, 130, 0, 50), UDim2.new(1, -140, 0.5, -26), 23)
+	-- 📊 probabilidades de este sobre (entrega 8)
+	local bp = E.boton(f, "📊", E.C.azul, UDim2.new(0, 44, 0, 44), UDim2.new(1, -192, 0.5, -23), 23)
+	bp.Activated:Connect(function() if verProbabilidades then verProbabilidades(sobreId) end end)
 	b.Activated:Connect(function()
 		if bloqueado and not regalo then return end
 		vSobres.cerrar()
@@ -579,6 +584,9 @@ if p then
 	if perfilActual and perfilActual.tutorial and not perfilActual.coleccion0 and not elegirMostrado then elegirMostrado = true; task.delay(2, abrirElegir) end
 
 	local paneles = require(script:WaitForChild("Paneles")).iniciar(gui, Remotos, ui, pintarPerfil, function(cual) abrirAlbumFn(cual) end)
+	local gemas = require(script:WaitForChild("Gemas")).iniciar(gui, Remotos, ui, pintarPerfil)
+	verProbabilidades = gemas.probabilidades
+	ui.gemas(perfilActual and perfilActual.gemas or 0, gemas.abrir)
 	-- Menú simple: 6 botones grandes. Lo demás va adentro (Gradeo en el Álbum; Misiones y Logros en Progreso;
 	-- La calle y el Card Show en Ciudad; empleados y muebles en Construir).
 	local calle = require(script:WaitForChild("Calle")).iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
@@ -604,6 +612,7 @@ if p then
 	globSobres = ui.icono("sobres", "Sobres", nil, function() if vSobres.visible() then vSobres.cerrar() else mostrarSobres(false) end end, "der")
 	local globProg = ui.icono("misiones", "Progreso", nil, abrirProgreso, "der")
 	local globCiudad = ui.icono("calle", "Ciudad", nil, abrirCiudad, "der")
+	ui.icono("gemas", "Gemas", nil, gemas.abrir, "der")
 	local nMis, nLog, nRacha = 0, 0, 0
 	local function sumaProg() globProg(nMis + nLog + nRacha); globTarjetaProg(1, nMis); globTarjetaProg(2, nLog); globTarjetaProg(3, nRacha) end
 	globMisiones = function(n) nMis = n; sumaProg() end
@@ -644,6 +653,7 @@ if p then
 			{ "sobres", "God Pack", "El siguiente sobre que abras sale God Pack", prueba("god") },
 			{ "gradeo", "Gradeo ya", "Lo que está en gradeo regresa en su paquete", prueba("gradeo") },
 			{ "gradeo", "Gradeo 10/10", "Prende o apaga: lo que regrese sale 10/10 (para ver el festejo)", prueba("gradeo10") },
+			{ "gemas", "+500 gemas", "Gemas de prueba para la tienda 💠 (sin gastar Robux)", prueba("gemas") },
 			{ "calle", "Diagnóstico", "Cómo cargó la ciudad (para mandar captura)", function()
 				local vD = E.ventana(gui, "Diagnóstico", nil, 520, 420, E.C.azul)
 				local lbl = E.texto(vD.cuerpo, { Size = UDim2.new(1, -30, 1, -60), Position = UDim2.new(0, 15, 0, 45), Text = "Preguntando al servidor…", TextScaled = false, TextSize = 18, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 25 }, "cuerpo")

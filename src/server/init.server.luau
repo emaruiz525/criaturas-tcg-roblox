@@ -79,7 +79,8 @@ local function resumen(p, j)
 		sobresAbiertos = p.sobresAbiertos, tutorial = p.tutorial == true, temporada = temp and temp.sobre or nil,
 		misionesPend = misPend, logrosPend = Progreso.logrosPorCobrar(p, unicas), regalos = p.sobresRegalo, coleccion0 = p.coleccion0,
 		rachaPend = p.racha and not p.racha.cobrado, paquete = #(p.paquete or {}), calificacion = cal, resenas = nRes, empleado = next(p.empleados or {}) ~= nil,
-		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), csInfo = CardShow.info and CardShow.info(p) or nil, temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil, ajustes = p.ajustes }
+		cardshow = p.cs ~= nil and (not p.cs.inscrito or p.tienda.dia >= p.cs.dia), csInfo = CardShow.info and CardShow.info(p) or nil, temporadaDias = temp and Sobres.diasRestantes and Sobres.diasRestantes(temp, hoy) or nil, temporadaNombre = temp and temp.nombre or nil, ajustes = p.ajustes,
+		gemas = p.gemas or 0, vip = p.pases ~= nil and p.pases.vip == true }
 end
 
 local abrirSobreDe -- se define más abajo
@@ -201,9 +202,14 @@ task.spawn(function()
 	if not ok then warn("[Ciudad] no se pudo armar la ciudad: " .. tostring(err)) end
 end)
 
+-- Entrega 8 · pagos con Robux y gemas
+local Pagos = require(script.Pagos).iniciar({ Perfiles = Perfiles, Tienda = Tienda, Progreso = Progreso, Coleccion = Coleccion, resumen = resumen, remotos = remotos })
+
 local function recibir(j)
 	local p = Perfiles.cargar(j)
 	if not p then return end
+	Pagos.asegurar(p)
+	Pagos.alEntrar(j)
 	local ok, err = pcall(prepararTienda, j, p)
 	if not ok then
 		warn("[Tienda] no se pudo armar la tienda de " .. j.Name .. ": " .. tostring(err))
@@ -348,6 +354,9 @@ Seguro.invocar(fPrueba, function(j, que)
 		p.forzarGod = true
 		if t0 then t0.avisar("🧪 El siguiente sobre que abras será God Pack") end
 		return resumen(p, j)
+	elseif que == "gemas" then -- solo para probar: +500 gemas (para probar la tienda de gemas sin gastar Robux)
+		p.gemas = (p.gemas or 0) + 500
+		if t0 then t0.avisar("🧪 +500 💠 de prueba") end
 	elseif que == "gradeo10" then -- solo para probar: todo lo que regrese del gradeo sale 10/10 (para ver el festejo)
 		p.forzar10 = not p.forzar10
 		local t0 = Tienda.de(j)

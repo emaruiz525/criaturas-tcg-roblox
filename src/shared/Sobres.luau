@@ -244,6 +244,33 @@ function Sobres.unoEn(clave: string, sobreId: string): number?
 	return math.floor(n / 50 + 0.5) * 50
 end
 
+-- Entrega 8 · probabilidades visibles (Roblox las pide en todo objeto al azar que se pague).
+-- Devuelve, por cada carta del sobre, la probabilidad de cada rareza tal como la usa Sobres.abrir.
+local NOMBRES_NAVIDAD = { navidad = "Navideña", navidad_rara = "Navideña rara", navidad_epica = "Navideña épica", navidad_ilustracion = "Navideña ilustración" }
+function Sobres.tablaProbabilidades(sobreId: string)
+	local s = SobresD.sobres[sobreId]
+	if not s then return nil end
+	local function filas(odds)
+		local l, otras = {}, 0
+		for _, k in ipairs(Rarezas.orden) do
+			local p = odds[k]
+			if p and k ~= "comun" then otras += p; table.insert(l, { rareza = k, nombre = Rarezas.info[k] and Rarezas.info[k].nombre or k, prob = p }) end
+		end
+		if odds.comun then table.insert(l, 1, { rareza = "comun", nombre = Rarezas.info.comun.nombre, prob = math.max(0, 1 - otras) }) end
+		return l
+	end
+	local t = { nombre = s.nombre, cartas = SobresD.cartasPorSobre, god = Sobres.PROB_GOD, brillante = SobresD.probBrillante, brillanteMitica = BRILLO_RAREZA.mitica_arte_especial }
+	if sobreId == "navidad" then
+		t.grupos = { { titulo = "3 cartas del Set Origen", filas = filas(s.probabilidades) } }
+		local nav = {}
+		for _, k in ipairs({ "navidad", "navidad_rara", "navidad_epica", "navidad_ilustracion" }) do table.insert(nav, { rareza = k, nombre = NOMBRES_NAVIDAD[k], prob = SobresD.probNavidad[k] or 0 }) end
+		table.insert(t.grupos, { titulo = "2 cartas navideñas", filas = nav })
+	else
+		t.grupos = { { titulo = "Cada una de las " .. SobresD.cartasPorSobre .. " cartas", filas = filas(s.probabilidades) } }
+	end
+	return t
+end
+
 -- ¿Hay una temporada activa en esta fecha? (desde/hasta = {mes, día}, puede cruzar de año)
 function Sobres.temporadaActiva(mes: number, dia: number)
 	for _, t in ipairs(SobresD.temporadas) do

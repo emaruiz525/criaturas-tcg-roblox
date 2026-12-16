@@ -99,6 +99,7 @@ local VALIDOS = {
 	SurfaceType = "Smooth Glue Weld Studs Inlet Universal Hinge Motor SteppingMotor SmoothNoOutlines",
 	HumanoidStateType = "FallingDown Ragdoll GettingUp Jumping Swimming Freefall Flying Landed Running RunningNoPhysics StrafingNoPhysics Climbing Seated PlatformStanding Dead Physics None",
 	CameraType = "Fixed Attach Watch Track Follow Custom Scriptable Orbital",
+	ProductPurchaseDecision = "NotProcessedYet PurchaseGranted",
 }
 local conjuntos = {}
 for g, lista in pairs(VALIDOS) do conjuntos[g] = {}; for n in string.gmatch(lista, "%S+") do conjuntos[g][n] = true end end
@@ -217,7 +218,8 @@ local function servicio(n)
 		if n == "DataStoreService" then function s.GetDataStore() return { GetAsync = function() return nil end, SetAsync = function() end, UpdateAsync = function() end } end end
 		if n == "RunService" then s.Heartbeat = evento(); function s.IsStudio() return true end end
 		if n == "PhysicsService" then function s.RegisterCollisionGroup() end; function s.CollisionGroupSetCollidable() end end
-		if n == "MarketplaceService" then function s.UserOwnsGamePassAsync() return false end end
+		if n == "MarketplaceService" then function s.UserOwnsGamePassAsync() return R.paseComprado == true end end
+		if n == "PolicyService" then function s.GetPolicyInfoForPlayerAsync() return { ArePaidRandomItemsRestricted = R.sinAleatorios == true } end end
 	end
 	return servicios[n]
 end
