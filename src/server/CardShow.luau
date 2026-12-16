@@ -187,6 +187,10 @@ function CardShow.iniciar(deps)
 			local s = sede(p)
 			task.delay(alEntrar and 6 or 2.5, function()
 				if j.Parent then avisar(string.format("📨 ¡Te invitaron %s %s (%s) el día %d! Revisa 🎪 Card Show", alA(s), s.nombre, s.ciudad, p.cs and p.cs.dia or dia + 2)) end
+				-- 7.16: la primera vez se explica qué es un Card Show
+				if j.Parent and t and t.explicar then
+					t:explicar("cardshow", "🎪", "¡Te invitaron a un Card Show!", "Un Card Show es una feria de cartas en otra ciudad. Te inscribes, llenas tu maleta con sobres y cartas de tu colección y, el día del show, pones tu puesto: los visitantes se acercan, te ofrecen un precio y tú regateas. Lo encuentras en 🎪 Card Show.")
+				end
 			end)
 		end
 		if p.cs and p.cs.inscrito and dia == p.cs.dia and t and t.abrirMenu and not desdeResumen then -- desde el cierre del día lo ofrece el resumen

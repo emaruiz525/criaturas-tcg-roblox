@@ -288,13 +288,20 @@ Seguro.invocar(fColeccion, function(j, accion, a, b)
 	elseif accion == "resolver" then ok, extra = Coleccion.resolver(p, tonumber(a), b); if ok and b == "vender" then Progreso.darXP(p, 2, tt and tt.alSubir) end
 	elseif accion == "mesa" then ok, extra = Coleccion.ponerEnMesa(p, a, tonumber(b))
 	elseif accion == "quitarMesa" then ok, extra = Coleccion.quitarDeMesa(p, tonumber(a))
+	elseif accion == "aColeccion" then if tt then ok, extra = tt:aColeccion(a) else ok, extra = false, "Tu tienda aún no carga" end
+	elseif accion == "deColeccion" then if tt then ok, extra = tt:deColeccion(a) else ok, extra = false, "Tu tienda aún no carga" end
 	elseif accion == "abrirPaquete" then
 		ok, extra = Coleccion.abrirPaquete(p)
 		if ok and tt then tt:pintarPaquete() end
+		if ok and tt and tt.revisarCartasCaras then pcall(tt.revisarCartasCaras, tt) end
+		if ok and tt and tt.explicar then
+			tt:explicar("gradeo", "🏅", "¡Tus primeras cartas calificadas!", "Cada carta trae una calificación del 1 al 10: mientras más alta, más vale (un 10/10 vale 5 veces más). Ponlas en tu 🖼️ vitrina: los coleccionistas pagan el valor completo. O véndelas ya al 55 % si necesitas dinero rápido.")
+		end
 		if ok then return { ok = true, paquete = extra, estado = Coleccion.estado(p), perfil = resumen(p, j) } end
 	end
 	local t = Tienda.de(j)
 	if t and accion ~= "ver" then t:pintarExhibicion() end
+	if t and t.revisarCartasCaras and (accion == "resolver" or accion == "abrirPaquete") then pcall(t.revisarCartasCaras, t) end
 	return { ok = ok, error = (not ok) and extra or nil, nueva = ok and type(extra) == "table" and extra or nil, estado = Coleccion.estado(p), perfil = resumen(p, j) }
 end)
 
@@ -382,6 +389,8 @@ abrirSobreDe = function(j, p, sobreId)
 	local t = Tienda.de(j)
 	Progreso.sumar(p, "abiertos", 1, t and t.avisar)
 	Progreso.xpColeccion(p, sobreId, 3, t and t.avisar, Tienda.nombreGrupo and Tienda.nombreGrupo(Progreso.grupoDe(sobreId))) -- habilidades (7.12)
+	-- 7.16: abrir sobres (lo más divertido) también da experiencia de nivel
+	Progreso.darXP(p, Progreso.XP_SOBRE, t and t.alSubir)
 	if t then -- la mejor carta del día va en el resumen
 		for _, k in ipairs(cartas) do
 			local inf = Sobres.info(k)
@@ -451,6 +460,7 @@ manejarProgreso = function(j, accion, a)
 	if accion == "cobrarMision" then
 		local ok, pr = Progreso.cobrarMision(p, tonumber(a) or 0, t.alSubir, t.avisar)
 		res.ok = ok; if ok then res.msg = string.format("🎯 +$%s · +%d XP", Coleccion.fmt(pr.dinero), pr.xp) end
+		if ok and Progreso.revisarMisiones(p) then t.avisar("🎯 ¡Terminaste las misiones de bienvenida! Ya tienes las misiones del día") end
 	elseif accion == "cobrarRacha" then
 		local ok, pr = Progreso.cobrarRacha(p)
 		res.ok = ok; if ok then res.msg = "🎁 Recompensa del día: " .. pr.txt end
@@ -533,7 +543,7 @@ manejarProgreso = function(j, accion, a)
 	res.muebles = {}
 	for _, mb in ipairs(Progreso.MUEBLES) do
 		table.insert(res.muebles, { id = mb.id, tipo = mb.tipo, nombre = mb.nombre, desc = mb.desc, costo = mb.costo, nivel = mb.nivel, tiene = p.muebles[mb.id] == true,
-			requiere = mb.requiere and not p.muebles[mb.requiere] and Progreso.MUEBLE[mb.requiere].nombre or nil, zona = mb.zona == true, reembolso = Progreso.reembolso(mb.costo) })
+			requiere = mb.requiere and not p.muebles[mb.requiere] and Progreso.MUEBLE[mb.requiere].nombre or nil, zona = mb.zona == true, sinSala = mb.sinSala == true, reembolso = Progreso.reembolso(mb.costo) })
 	end
 	res.tarifaMesa = Progreso.tarifaMesa(p)
 	res.construir = t:vistaConstruir() -- pintar, 2ª ampliación y torneos (7.11b)

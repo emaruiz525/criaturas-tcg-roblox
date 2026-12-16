@@ -205,10 +205,11 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		titulo(string.format("🪑 Muebles · tarifa de mesa: $%d por jugador", r.tarifaMesa or 0))
 		for _, mb in ipairs(r.muebles or {}) do
 			local bloqueo
-			if not (A and A.tiene) then bloqueo = "Necesita la Sala de juego"
+			if mb.sinSala then bloqueo = nil
+			elseif not (A and A.tiene) then bloqueo = "Necesita la Sala de juego"
 			elseif mb.zona and not (A2 and A2.tiene) then bloqueo = "Necesita la Zona de coleccionistas"
 			elseif mb.requiere then bloqueo = "Antes: " .. mb.requiere end
-			local icono = mb.tipo == "mesa" and "🎲 " or mb.tipo == "vitrina" and "🏅 " or mb.tipo == "sueltas" and "🃏 " or "🗄️ "
+			local icono = mb.tipo == "mesa" and "🎲 " or mb.tipo == "vitrina" and "🏅 " or mb.tipo == "sueltas" and "🃏 " or mb.tipo == "coleccion" and "⭐ " or "🗄️ "
 			fila(icono .. mb.nombre, mb.desc, mb.costo, mb.tiene, mb.nivel, bloqueo, function() accion("comprarLocal", mb.id) end, {
 				vender = mb.reembolso, alVender = function() accion("venderMueble", mb.id) end,
 				mover = mb.tipo == "mesa" and function() vCon.cerrar(); api.mover(mb.id, mb.nombre) end or nil,

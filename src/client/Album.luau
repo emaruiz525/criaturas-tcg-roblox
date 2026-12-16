@@ -400,7 +400,27 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 		end
 		seccion(string.format("🖼️ En la vitrina (%d / %d) · los coleccionistas pagan el valor completo", #estado.vitrina, estado.maxVitrina))
 		if #estado.vitrina == 0 then nota("Vacía. Cuando regrese una carta del gradeo, mándala aquí.") end
-		for _, g in ipairs(estado.vitrina) do fila(g.clave, Sobres.info(g.clave).nombre .. " · " .. g.nota .. "/10", "A la venta en $" .. fmt(g.valor), VERDE) end
+		local tope = estado.topeCliente or 500
+		for _, g in ipairs(estado.vitrina) do
+			local cara = g.valor > tope
+			local f = fila(g.clave, Sobres.info(g.clave).nombre .. " · " .. g.nota .. "/10",
+				cara and ("💎 Vale $" .. fmt(g.valor) .. ": ningún cliente la paga. Ponla de premio en un torneo") or ("A la venta en $" .. fmt(g.valor)), cara and ORO or VERDE)
+			if estado.tieneColeccion then
+				local llena = #(estado.coleccionPersonal or {}) >= 6
+				local b = boton(f, { Size = UDim2.new(0, 170, 0, 50), Position = UDim2.new(1, -180, 0, 13), Text = llena and "Colección llena" or "⭐ A mi colección", BackgroundColor3 = llena and Color3.fromRGB(90, 85, 110) or ORO })
+				b.Activated:Connect(function() if llena then return end; local r = accion("aColeccion", g.id); if r and r.ok then avisar("⭐ A tu vitrina de colección"); pintar() end end)
+			end
+		end
+		-- ⭐ Colección personal (7.16): no están a la venta; de vez en cuando llega un VIP 💎 a ofrecer
+		if estado.tieneColeccion then
+			seccion(string.format("⭐ Mi colección (%d / 6) · no están a la venta; a veces llega un cliente VIP 💎", #(estado.coleccionPersonal or {})))
+			if #(estado.coleccionPersonal or {}) == 0 then nota("Vacía. Pasa aquí tus mejores gradeadas con «⭐ A mi colección».") end
+			for _, g in ipairs(estado.coleccionPersonal or {}) do
+				local f = fila(g.clave, Sobres.info(g.clave).nombre .. " · " .. g.nota .. "/10", "Vale $" .. fmt(g.valor) .. " · en tu colección", ORO)
+				local b = boton(f, { Size = UDim2.new(0, 170, 0, 50), Position = UDim2.new(1, -180, 0, 13), Text = "🖼️ A la vitrina", BackgroundColor3 = MORADO, TextColor3 = Color3.new(1, 1, 1) })
+				b.Activated:Connect(function() local r = accion("deColeccion", g.id); if r and r.ok then pintar() end end)
+			end
+		end
 		seccion(string.format("🏷️ En la mesa de sueltas (%d / %d)", #estado.mesa, estado.maxMesa))
 		if #estado.mesa == 0 then nota("La mesa está vacía. Abre una carta del álbum y elige un precio.") end
 		for i, m in ipairs(estado.mesa) do

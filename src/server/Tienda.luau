@@ -368,6 +368,7 @@ function Tienda.construir(jugador: Player, perfil, avisar)
 	t:pintarLocal() -- ampliación, estantes 5 y 6 y mesas de juego (si ya los compró)
 	t:pintarColores() -- colores que eligió en 🛠️ Construir → Pintar
 	t:pintarMercancia() -- botanas, refrescos, micas… en el mostrador (7.12)
+	if t.pintarColeccion then t:pintarColeccion() end -- vitrina de colección personal (7.16)
 	pDejar.Triggered:Connect(function(quien) if t:puede(quien) then t:dejarCaja(quien) end end)
 	pTirar.Triggered:Connect(function(quien) if t:puede(quien) then t:tirarCaja(quien) end end)
 	pCobrar.Triggered:Connect(function(quien)
@@ -1715,4 +1716,5 @@ Tienda._h = { parte = parte, cartel = cartel, globo = globo, frase = frase, r2 =
 require(script.Parent:WaitForChild("TiendaExtra"))(Tienda)
 require(script.Parent:WaitForChild("TiendaNegocio"))(Tienda)
 require(script.Parent:WaitForChild("TiendaAmigos"))(Tienda)
+require(script.Parent:WaitForChild("TiendaColeccion"))(Tienda)
 return Tienda

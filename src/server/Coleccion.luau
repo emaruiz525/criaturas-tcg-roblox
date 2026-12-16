@@ -15,10 +15,14 @@ Coleccion.SERVICIOS = {
 	{ id = "std", nombre = "Estándar", icono = "📬", costo = 4, dias = 2 },
 	{ id = "exp", nombre = "Exprés", icono = "⚡", costo = 10, dias = 1, nivel = 4 },
 }
-Coleccion.MULT = { [1] = 0.4, [2] = 0.5, [3] = 0.6, [4] = 0.75, [5] = 0.85, [6] = 1, [7] = 1.2, [8] = 1.6, [9] = 2.5, [10] = 5 }
+-- 7.16: el 9/10 baja de ×2.5 a ×2 para que, con más 10/10, gradear rinda lo mismo que antes
+Coleccion.MULT = { [1] = 0.4, [2] = 0.5, [3] = 0.6, [4] = 0.75, [5] = 0.85, [6] = 1, [7] = 1.2, [8] = 1.6, [9] = 2, [10] = 5 }
 Coleccion.ETIQUETA = { [10] = "Gema perfecta", [9] = "Impecable", [8] = "Casi impecable", [7] = "Excelente", [6] = "Muy buena", [5] = "Buena", [4] = "Aceptable", [3] = "Usada", [2] = "Maltratada", [1] = "Dañada" }
 -- 14 dic: el 10/10 subió de 6 % a 12 % (en muchas pruebas no salió ninguno y casi todo era 9)
-local PROB_NOTA = { { 10, 0.12 }, { 9, 0.22 }, { 8, 0.26 }, { 7, 0.18 }, { 6, 0.1 }, { 5, 0.06 }, { 4, 0.03 }, { 3, 0.02 }, { 2, 0.007 }, { 1, 0.003 } }
+-- 15 dic (7.16): 15 % (revisión de economía: con 20 % gradear cualquier carta de $8.50 ya sería ganancia segura)
+local PROB_NOTA = { { 10, 0.15 }, { 9, 0.22 }, { 8, 0.25 }, { 7, 0.17 }, { 6, 0.1 }, { 5, 0.06 }, { 4, 0.03 }, { 3, 0.015 }, { 2, 0.004 }, { 1, 0.001 } }
+Coleccion.PROB_NOTA = PROB_NOTA
+Coleccion.VERSION_VALORES = 2 -- 7.16: al cargar una partida vieja se recalcula lo que vale cada gradeada
 Coleccion.VENTA_RAPIDA = 0.55
 Coleccion.MAX_GRADEO = 5 -- máximo de SOBRES de gradeo en camino a la vez (antes eran 5 cartas)
 Coleccion.MAX_POR_SOBRE = 8 -- cartas por sobre, como en la vida real
@@ -56,6 +60,18 @@ local function asegurar(p)
 	p.vitrina = p.vitrina or {}
 	p.sigId = p.sigId or 1
 	p.tienda = p.tienda or { estante = 0, bodega = 0, dia = 1 }
+	-- 7.16: valores nuevos → las gradeadas que ya tenían los jugadores valen lo que dice la tabla nueva
+	if (p.versionValores or 1) < Coleccion.VERSION_VALORES then
+		p.versionValores = Coleccion.VERSION_VALORES
+		for _, lista in ipairs({ p.vitrina, p.gradeListas, p.coleccionPersonal or {} }) do
+			for _, g in ipairs(lista) do
+				if type(g) == "table" and g.clave and g.nota then
+					local ok, v = pcall(Coleccion.valorGradeada, g.clave, g.nota)
+					if ok then g.valor = v end
+				end
+			end
+		end
+	end
 	-- Datos de la prueba anterior (gradeo por minutos y lista «gradeadas»): se pasan al formato nuevo
 	if p.gradeadas then
 		local enVit = {}
@@ -85,6 +101,7 @@ function Coleccion.estado(p)
 		coleccion = p.coleccion, gradeando = p.gradeando, gradeListas = p.gradeListas, mesa = p.mesa, vitrina = p.vitrina,
 		dia = p.tienda.dia, nivel = p.nivel, servicios = Coleccion.SERVICIOS, etiquetas = Coleccion.ETIQUETA, mult = Coleccion.MULT,
 		sobreGradeo = p.sobreGradeo or {}, maxPorSobre = Coleccion.MAX_POR_SOBRE, sobresEnCamino = Coleccion.sobresEnCamino(p),
+		coleccionPersonal = p.coleccionPersonal or {}, tieneColeccion = (p.muebles and p.muebles.coleccion) == true, topeCliente = math.floor(Coleccion.presupuestoMax(p)),
 		maxVitrina = Coleccion.maxVitrina(p), maxMesa = Coleccion.maxMesa(p), maxGradeo = Coleccion.MAX_GRADEO,
 		probNota = PROB_NOTA, paquete = #(p.paquete or {}),
 	}
@@ -246,14 +263,19 @@ function Coleccion.quitarDeMesa(p, i)
 	return true
 end
 
--- Coleccionista (web: decideAtVitrina): elige la gradeada más valiosa; si cabe en su presupuesto, se la lleva
+-- Lo más que puede traer un coleccionista normal (las cartas que valen más solo se mueven en torneos o con un VIP)
+function Coleccion.presupuestoMax(p) return 320 * (((p and p.nivel) or 1) >= 8 and 1.6 or 1) end
+-- Coleccionista (web: decideAtVitrina): trae un presupuesto y se lleva la gradeada MÁS VALIOSA QUE LE ALCANCE.
+-- 7.16: antes solo miraba la más cara; con una carta carísima en la vitrina nadie compraba nada.
 function Coleccion.compraColeccionista(p)
 	asegurar(p)
 	if #p.vitrina == 0 then return nil, "vacia" end
-	local mejor, idx = nil, nil
-	for i, g in ipairs(p.vitrina) do if not mejor or g.valor > mejor.valor then mejor, idx = g, i end end
 	local presupuesto = (20 + math.random() * 300) * ((p.nivel or 1) >= 8 and 1.6 or 1)
-	if mejor.valor > presupuesto then return nil, "cara" end
+	local mejor, idx = nil, nil
+	for i, g in ipairs(p.vitrina) do
+		if g.valor <= presupuesto and (not mejor or g.valor > mejor.valor) then mejor, idx = g, i end
+	end
+	if not mejor then return nil, "cara" end
 	table.remove(p.vitrina, idx)
 	return { tipo = "vitrina", g = mejor, precio = mejor.valor, nombre = Sobres.info(mejor.clave).carta.nombre .. " " .. mejor.nota .. "/10", clave = mejor.clave }
 end

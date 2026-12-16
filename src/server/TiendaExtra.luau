@@ -529,6 +529,9 @@ return function(Tienda)
 		local carta
 		if a.carta ~= nil then
 			for i, g in ipairs(p.vitrina or {}) do if g.id == tonumber(a.carta) then carta = table.remove(p.vitrina, i); break end end
+			if not carta then -- 7.16: también de la vitrina de colección personal
+				for i, g in ipairs(p.coleccionPersonal or {}) do if g.id == tonumber(a.carta) then carta = table.remove(p.coleccionPersonal, i); if self.pintarColeccion then self:pintarColeccion() end break end end
+			end
 			if not carta then return false, "Esa carta ya no está en tu vitrina" end
 		end
 		if premio == 0 and not carta then if carta then table.insert(p.vitrina, carta) end return false, "Pon un premio: dinero, una carta o los dos" end
@@ -590,6 +593,7 @@ return function(Tienda)
 		local ok, motivo = self:puedePersonalizado()
 		local v = { ok = ok, motivo = motivo, inscripciones = TP.inscripciones, premios = TP.premios, cal = Progreso.calificacion(p) or 3, vitrina = {}, dinero = p.dinero }
 		for _, g in ipairs(p.vitrina or {}) do table.insert(v.vitrina, { id = g.id, nombre = Sobres.info(g.clave).nombre, nota = g.nota, valor = g.valor }) end
+		for _, g in ipairs(p.coleccionPersonal or {}) do table.insert(v.vitrina, { id = g.id, nombre = "⭐ " .. Sobres.info(g.clave).nombre, nota = g.nota, valor = g.valor }) end
 		local ins = p.tienda.inscripcion
 		if ins then
 			local at = self:atractivoTorneo(ins.insc, ins.premio, ins.carta)

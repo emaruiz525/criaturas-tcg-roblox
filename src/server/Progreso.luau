@@ -16,10 +16,11 @@ P.DESBLOQUEOS = { -- web: UNLOCKS (adaptado a lo que ya existe en Roblox)
 	[2] = "Entregas más rápidas · decoración en 🛠️ Construir",
 	[3] = "Sobre Premium (mejores probabilidades)",
 	[4] = "Gradeo exprés",
-	[5] = "Contratar empleados: Toño surte los estantes",
+	[5] = "Contratar empleados: Toño surte los estantes · vitrina de colección personal (clientes VIP 💎)",
 	[6] = "Más clientes al mismo tiempo · contratar a Lupita, la cajera",
 	[7] = "Más decoración para tu tienda · contratar a Beto, surtidor veloz",
 	[8] = "Coleccionistas VIP: vienen más seguido y pagan más por tus gradeadas · contratar a Sofi, la promotora",
+	[9] = "Contratar a Renata (repone tu mesa de sueltas) y a Gabo (cajero exprés)",
 }
 
 -- ===== Misiones (web: retencion.js) =====
@@ -42,7 +43,16 @@ P.MISIONES_AMIGO = {
 	{ id = "jugarAmigo", txt = "👫 Extra: juega un duelo contra un amigo", key = "duelosAmigo", meta = function() return 1 end },
 	{ id = "ganarAmigo", txt = "👫 Extra: gana un duelo contra un amigo", key = "duelosAmigoGanados", meta = function() return 1 end },
 }
+-- 7.16 · Misiones de bienvenida: el primer día de un jugador nuevo son cortitas (la primera misión normal
+-- tardaba ~20 minutos y un niño se iba antes). Desde el día siguiente vuelven las normales de 20–30 minutos.
+P.MISIONES_BIENVENIDA = {
+	{ id = "b_packs", txt = "🎁 Bienvenida: vende {n} sobres", key = "packs", meta = function() return 5 end },
+	{ id = "b_abiertos", txt = "🎁 Bienvenida: abre {n} sobres para tu colección", key = "abiertos", meta = function() return 2 end },
+	{ id = "b_exact", txt = "🎁 Bienvenida: da el cambio exacto {n} veces", key = "exact", meta = function() return 3 end },
+}
+P.XP_SOBRE = 3 -- 7.16: experiencia por cada sobre que abres para tu colección
 local MISION = {}; for _, m in ipairs(P.MISIONES) do MISION[m.id] = m end
+for _, m in ipairs(P.MISIONES_BIENVENIDA) do MISION[m.id] = m end
 for _, m in ipairs(P.MISIONES_AMIGO) do MISION[m.id] = m end -- se borró por error en 85ebdc4 y rompía «ver»
 function P.premioMision(l) return { dinero = 40 + 12 * l, xp = 25 + 8 * l } end -- más premio porque piden más juego
 
@@ -102,6 +112,8 @@ P.MUEBLES = {
 	{ id = "estante6", tipo = "estante", nombre = "Estante 6 (en la sala)", desc = "Otros 16 sobres a la venta", costo = 600, nivel = 7, requiere = "estante5" },
 	{ id = "vitrina2", tipo = "vitrina", nombre = "Vitrina 2 (zona de coleccionistas)", desc = "6 gradeadas más a la venta para los coleccionistas", costo = 900, nivel = 7, zona = true },
 	{ id = "mesaSueltas2", tipo = "sueltas", nombre = "Mesa de sueltas 2 (zona de coleccionistas)", desc = "8 cartas sueltas más a la venta", costo = 600, nivel = 7, zona = true },
+	-- 7.16: va en el local principal (no necesita la Sala de juego)
+	{ id = "coleccion", tipo = "coleccion", nombre = "Vitrina de colección personal", desc = "Presume hasta 6 gradeadas que NO están a la venta; de vez en cuando llega un cliente VIP 💎 que te ofrece comprarte una", costo = 600, nivel = 5, sinSala = true },
 }
 -- Segunda ampliación (7.11b): un cuarto al fondo de la Sala de juego para coleccionistas
 P.AMPLIACION2 = { id = "zona", nombre = "Zona de coleccionistas (2ª ampliación)", desc = "Un cuarto al fondo de la Sala de juego: caben una vitrina y una mesa de sueltas más", costo = 3000, nivel = 7 }
@@ -120,8 +132,8 @@ P.TORNEO = {}; for _, t in ipairs(P.TORNEOS) do P.TORNEO[t.id] = t end
 -- rápido depende de qué tan buen negocio es para ellos (premio total contra lo que pagan entre los 8).
 P.TORNEO_PERSONAL = {
 	nivel = 4, mesas = 1,
-	inscripciones = { 1, 2, 3, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100 },
-	premios = { 0, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000 },
+	inscripciones = { 1, 2, 3, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200, 300, 500, 750 }, -- 7.16: para premios grandes
+	premios = { 0, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000 }, -- 7.16: hasta $5,000
 }
 -- Cuántos jugadores se inscriben por segundo de tienda abierta (14 dic, regla de Emmanuel):
 -- el torneo sirve para mover cartas caras con una ganancia razonable, máximo ~20 % sobre el premio.
@@ -248,7 +260,7 @@ P.EMPLEADOS = {
 P.EMPLEADO = {}
 -- Reglas de Renata para la mesa de sueltas (las cambias en 👥 Personal)
 P.REGLAS_SUELTAS = { min = 1, max = 10, copias = 1, mult = 1 }
-P.LIMITES_SUELTAS = { valores = { 0.5, 1, 2, 5, 10, 20, 50, 100 }, copias = { 1, 2, 3, 5 }, mult = { 0.8, 1, 1.3 } }
+P.LIMITES_SUELTAS = { valores = { 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500 }, copias = { 1, 2, 3, 5 }, mult = { 0.8, 1, 1.3 } }
 for _, e in ipairs(P.EMPLEADOS) do P.EMPLEADO[e.id] = e end
 
 function P.asegurar(p)
@@ -297,11 +309,26 @@ function P.faltaMedianoche() return Reloj.faltaMedianoche() end
 function P.revisarMisiones(p)
 	local hoy = P.hoyReal()
 	if not p.misiones or p.misiones.dia ~= hoy or (p.misiones.v or 1) < P.MISIONES_VERSION then P.nuevasMisiones(p, hoy); return true end
+	-- 7.16: si ya cobró las 3 de bienvenida, ese mismo día le tocan las normales
+	local ms = p.misiones
+	if ms.lista[1] and string.sub(ms.lista[1].id, 1, 2) == "b_" then
+		local todas = true
+		for _, m in ipairs(ms.lista) do if not m.cobrada then todas = false end end
+		if todas then P.nuevasMisiones(p, hoy); return true end
+	end
 	return false
 end
 
 -- ===== Misiones =====
 function P.nuevasMisiones(p, dia)
+	if not p.bienvenidaMisiones and (p.nivel or 1) <= 2 and (p.sobresAbiertos or 0) <= 4 then
+		p.bienvenidaMisiones = true
+		local lista = {}
+		for _, m in ipairs(P.MISIONES_BIENVENIDA) do table.insert(lista, { id = m.id, meta = m.meta(p.nivel), hecha = false, cobrada = false }) end
+		p.misiones = { dia = dia, lista = lista, bono = false, cont = {}, v = P.MISIONES_VERSION }
+		return
+	end
+	p.bienvenidaMisiones = true
 	local pool = {}
 	for _, m in ipairs(P.MISIONES) do if (m.min or 1) <= p.nivel then table.insert(pool, m) end end
 	local lista = {}

@@ -105,10 +105,21 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 				bD.Activated:Connect(function() pedir("invitar", j.id, "duelo") end)
 			end
 		end
-		if solo then
-			local f = E.fila(lista, 70, 22); f.LayoutOrder = 99
-			E.texto(f, { Size = UDim2.new(1, -28, 1, -16), Position = UDim2.new(0, 14, 0, 8), Text = "Estás solo en este servidor. Invita a un amigo: su tienda aparece en tu misma calle y aquí podrán visitarse, ayudarse en la tienda, intercambiar o venderse cartas y retarse a duelo.", TextColor3 = C.tinta2, TextWrapped = true, ZIndex = 23 }, "cuerpo")
-		end
+		-- 7.16: botón para invitar amigos con la invitación de Roblox (antes solo decía «invita a un amigo»)
+		local f = E.fila(lista, solo and 96 or 64, 22); f.LayoutOrder = 99
+		E.texto(f, { Size = UDim2.new(1, -230, 1, -16), Position = UDim2.new(0, 14, 0, 8), TextWrapped = true, TextColor3 = C.tinta2, ZIndex = 23, TextXAlignment = Enum.TextXAlignment.Left,
+			Text = solo and "Estás solo en este servidor. Invita a un amigo: su tienda aparece en tu misma calle y podrán visitarse, ayudarse, intercambiar o venderse cartas y retarse a duelo."
+				or "¿Falta alguien? Invita a más amigos a tu servidor." }, "cuerpo")
+		local bInv = E.boton(f, "📨 Invitar amigos", C.verde, UDim2.new(0, 200, 0, 50), UDim2.new(1, -210, 0.5, -25), 23)
+		bInv.Activated:Connect(function()
+			local SocialService = game:GetService("SocialService")
+			local ok, puede = pcall(function() return SocialService:CanSendGameInviteAsync(Players.LocalPlayer) end)
+			if ok and puede then
+				pcall(function() SocialService:PromptGameInvite(Players.LocalPlayer) end)
+			else
+				ui.aviso("No se pudo abrir la invitación: comparte el juego desde el menú de Roblox", "error")
+			end
+		end)
 	end
 	function api.calle()
 		if vCalle.visible() then vCalle.cerrar() return end

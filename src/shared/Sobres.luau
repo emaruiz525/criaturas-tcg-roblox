@@ -27,6 +27,26 @@ if not Rarezas.info.ilustracion then
 end
 
 local Sobres = {}
+-- ===== Economía de Roblox (7.16, 15 dic) =====
+-- Los datos de arriba vienen de la versión web; aquí van los ajustes propios del juego de Roblox.
+-- Revisión de economía: la carta más cara valía $600 (1 o 2 días de tienda) y no se sentía como premio.
+-- Se suben solo las de arriba y se bajan un poco las baratas para que un sobre valga casi lo mismo en promedio.
+Sobres.VALORES = {
+	comun = 0.1, poco_comun = 0.25, rara = 1, despertar = 5, arte_especial = 8,
+	dia_de_muertos = 25, mitica = 100, mitica_arte_especial = 400,
+	ilustracion = 12, neon = 25, antigua = 60,
+}
+if not Sobres.__valoresAplicados then
+	for k, v in pairs(Sobres.VALORES) do if Rarezas.info[k] then Rarezas.info[k].valor = v end end
+	-- en el Premium la Mítica y la Mítica Arte salen un poco menos (si no, abrirlo le ganaría a venderlo)
+	local pr = SobresD.sobres.premium and SobresD.sobres.premium.probabilidades
+	if pr then pr.mitica = 0.006; pr.mitica_arte_especial = 0.0015 end
+	-- La Mítica Arte ahora también puede salir brillante (1 de cada 20): vale el doble ($800, o $4,000 con 10/10)
+	for _, c in pairs(Cartas) do if c.rareza == "mitica_arte_especial" then c.brillable = true end end
+end
+-- probabilidad de brillante por rareza (las demás usan la de siempre)
+local BRILLO_RAREZA = { mitica_arte_especial = 0.05 }
+
 Sobres.datos = SobresD
 Sobres.cartas = Cartas
 Sobres.rarezas = Rarezas
@@ -66,7 +86,7 @@ end
 
 local function conBrillo(n, rng)
 	local c = Cartas[n]
-	if c.brillable and rng() < SobresD.probBrillante then
+	if c.brillable and rng() < (BRILLO_RAREZA[c.rareza] or SobresD.probBrillante) then
 		return tostring(n) .. "*"
 	end
 	return tostring(n)
@@ -217,7 +237,7 @@ function Sobres.unoEn(clave: string, sobreId: string): number?
 		if sobreId == "navidad" and p then p = p * 3 / 5 end
 	end
 	if not p or p <= 0 then return nil end
-	if i.brillante then p = p * SobresD.probBrillante end
+	if i.brillante then p = p * (BRILLO_RAREZA[i.rareza] or SobresD.probBrillante) end
 	local n = 1 / p
 	if n < 20 then return math.max(1, math.floor(n + 0.5)) end
 	if n < 200 then return math.floor(n / 5 + 0.5) * 5 end

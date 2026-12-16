@@ -490,7 +490,7 @@ paso("gradeo · sobres de hasta 8 cartas, servicio para todo el sobre y máximo 
 	p.forzar10 = nil
 	local diez = 0
 	for _ = 1, 4000 do p.gradeando = { { clave = raras[1], listoDia = 0 } }; p.gradeListas = {}; Col.revisar(p); if p.gradeListas[1].nota == 10 then diez += 1 end end
-	assert(diez > 380 and diez < 600, "10/10 debería salir ~12 %: salió " .. diez .. " de 4000")
+	assert(diez > 500 and diez < 700, "10/10 debería salir ~15 %: salió " .. diez .. " de 4000")
 end)
 paso("torneo personalizado · se inscriben poco a poco según qué tan atractivo es, y empieza con 8", function()
 	local t = tC
@@ -691,5 +691,100 @@ paso("7.15 · al salir, lo que llevaba un cliente en la mano regresa a la partid
 	local esta = false
 	for _, x in ipairs(p.vitrina) do if x.id == 4242 then esta = true end end
 	assert(esta, "la gradeada que llevaba el cliente se perdió")
+end)
+-- ===== 7.16: economía nueva, colección personal, VIP y primeros minutos =====
+paso("7.16 · valores nuevos: Mítica Arte $400 ($2,000 con 10/10), brillante $800, y un sobre vale casi lo mismo", function()
+	local S = require("../shared/Sobres")
+	local Col = require("./Coleccion")
+	local arte, mitica
+	for n, c in pairs(S.cartas) do
+		if c.rareza == "mitica_arte_especial" and not arte then arte = n end
+		if c.rareza == "mitica" and not c.coleccion and not mitica then mitica = n end
+	end
+	assert(S.info(tostring(arte)).valor == 400 and S.info(arte .. "*").valor == 800, "Mítica Arte no vale $400 / $800 brillante")
+	assert(Col.valorGradeada(tostring(arte), 10) == 2000 and Col.valorGradeada(arte .. "*", 10) == 4000, "con 10/10 no vale $2,000 / $4,000")
+	assert(S.info(tostring(mitica)).valor == 100, "Mítica no vale $100")
+	assert(S.cartas[arte].brillable, "la Mítica Arte no puede salir brillante")
+	-- valor promedio del sobre Origen: ~$5 (antes $4.72)
+	-- valor esperado del sobre Origen (5 cartas): antes ~$4.62, ahora ~$5.00
+	local viejo = { comun = 0.2, poco_comun = 0.4, rara = 1.5, despertar = 7, arte_especial = 10, dia_de_muertos = 20, mitica = 50, mitica_arte_especial = 120 }
+	local od = S.datos.sobres.origen.probabilidades
+	local eNuevo, eViejo = 0, 0
+	for k, pr in pairs(od) do eNuevo += pr * S.rarezas.info[k].valor; eViejo += pr * (viejo[k] or 0) end
+	assert(math.abs(eNuevo * 5 - eViejo * 5) < 0.6, string.format("el sobre cambió mucho de valor: $%.2f → $%.2f", eViejo * 5, eNuevo * 5))
+	-- el Premium no debe valer más de lo que cuesta venderlo ($14)
+	local ep = 0
+	for k, pr in pairs(S.datos.sobres.premium.probabilidades) do ep += pr * S.rarezas.info[k].valor end
+	assert(ep * 5 < 14, string.format("abrir un Premium vale $%.2f: le gana a venderlo", ep * 5))
+end)
+paso("7.16 · el coleccionista compra la mejor que le alcanza (una carta carísima ya no bloquea la vitrina)", function()
+	local Col = require("./Coleccion")
+	local p = { dinero = 0, nivel = 3, coleccion = {}, tienda = { dia = 1 }, vitrina = { { id = 1, clave = "5", nota = 10, valor = 2000 }, { id = 2, clave = "6", nota = 8, valor = 15 } } }
+	local vendio = false
+	for _ = 1, 50 do
+		local c = Col.compraColeccionista(p)
+		if c then assert(c.g.id == 2, "se llevó la carísima"); vendio = true; break end
+	end
+	assert(vendio, "nunca compró la barata aunque le alcanzaba")
+	assert(#p.vitrina == 1 and p.vitrina[1].id == 1, "la carísima debía quedarse")
+	-- partidas viejas: se recalcula el valor de las gradeadas
+	local q = { dinero = 0, nivel = 3, coleccion = {}, tienda = { dia = 1 }, vitrina = { { id = 9, clave = "5", nota = 9, valor = 1 } } }
+	Col.estado(q)
+	assert(q.vitrina[1].valor == Col.valorGradeada("5", 9) and q.versionValores == Col.VERSION_VALORES, "no recalculó el valor guardado")
+end)
+paso("7.16 · vitrina de colección: comprar, pasar cartas, y el VIP ofrece y compra (o se va)", function()
+	local Col = require("./Coleccion")
+	local t = Tienda.construir(jugador(80, "Coleccionista"), { dinero = 5000, xp = 0, nivel = 6, coleccion = {}, sobresAbiertos = 9, creado = os.time() }, function() end)
+	t.emitir = function() end
+	local p = t.perfil
+	assert(t:comprarLocal("coleccion"), "no se pudo comprar la vitrina de colección sin la Sala")
+	assert(t.modelo:FindFirstChild("ColeccionPersonal"), "no apareció el mueble")
+	Col.asegurar(p)
+	table.insert(p.vitrina, { id = 501, clave = "5", nota = 10, valor = 2000 })
+	assert(t:aColeccion(501) and #p.coleccionPersonal == 1 and #p.vitrina == 0, "no pasó la carta a la colección")
+	-- aviso de carta carísima (solo la primera vez)
+	local avisos = {}
+	t.avisar = function(m) table.insert(avisos, m) end
+	table.insert(p.vitrina, { id = 502, clave = "6", nota = 10, valor = 3000 })
+	t:revisarCartasCaras(); t:revisarCartasCaras()
+	local n = 0; for _, m in ipairs(avisos) do if string.find(m, "ningún cliente normal", 1, true) then n += 1 end end
+	assert(n == 1, "el aviso de carta carísima salió " .. n .. " veces")
+	-- VIP: llega, ofrece más de lo que vale y al aceptar te paga
+	t.abierta = true
+	local d0 = p.dinero
+	-- en el simulador no se arman personajes de Roblox: se usa uno de prueba
+	local Pers = require("./Personas")
+	local clienteReal = Pers.cliente
+	Pers.cliente = function(pos)
+		local m = R.Instance.new("Model"); local h = R.Instance.new("Humanoid"); h.Parent = m
+		local raiz = R.Instance.new("Part"); raiz.Name = "HumanoidRootPart"; raiz.Parent = m; m.PrimaryPart = raiz
+		local cab = R.Instance.new("Part"); cab.Name = "Head"; cab.Parent = m
+		return m, h
+	end
+	assert(t:llegaVIP(true), "no llegó el VIP: abierta=" .. tostring(t.abierta) .. " vip=" .. tostring(t.vip) .. " mueble=" .. tostring(t.coleccionMueble) .. " col=" .. #p.coleccionPersonal)
+	local oferta = t.vip.oferta
+	assert(oferta >= 2000 * 1.1 - 5, "el VIP ofreció menos de lo que vale: " .. oferta)
+	assert(t:responderVIP(true), "no se pudo vender al VIP")
+	assert(#p.coleccionPersonal == 0 and math.abs(p.dinero - (d0 + oferta)) < 0.01, "no se completó la venta al VIP")
+	-- si dices que no, te quedas la carta
+	table.insert(p.coleccionPersonal, { id = 503, clave = "5", nota = 9, valor = 800 })
+	t:pintarColeccion()
+	assert(t:llegaVIP(true)); t:responderVIP(false)
+	assert(#p.coleccionPersonal == 1, "al decir que no, se perdió la carta")
+	assert(not t:venderMueble("coleccion"), "dejó vender el mueble con cartas adentro")
+	Pers.cliente = clienteReal
+	t:destruir()
+end)
+paso("7.16 · jugador nuevo: misiones de bienvenida cortas y luego las normales; abrir sobres da experiencia", function()
+	local p = { dinero = 120, xp = 0, nivel = 1, coleccion = {}, sobresAbiertos = 0, acum = {}, sobresRegalo = {} }
+	Progreso.revisarMisiones(p)
+	assert(p.misiones.lista[1].id == "b_packs" and p.misiones.lista[1].meta == 5, "no son las misiones de bienvenida")
+	Progreso.sumar(p, "packs", 5); Progreso.sumar(p, "abiertos", 2); Progreso.sumar(p, "exact", 3)
+	for i = 1, 3 do assert(Progreso.cobrarMision(p, i), "no se pudo cobrar la de bienvenida " .. i) end
+	assert(Progreso.revisarMisiones(p) and string.sub(p.misiones.lista[1].id, 1, 2) ~= "b_", "después de la bienvenida no llegaron las normales")
+	local q = { dinero = 120, xp = 0, nivel = 1, coleccion = {}, sobresAbiertos = 0, acum = {}, sobresRegalo = {} }
+	local xp0 = q.xp
+	Progreso.darXP(q, Progreso.XP_SOBRE)
+	assert(q.xp > xp0 or q.nivel > 1, "no dio experiencia")
 end)
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

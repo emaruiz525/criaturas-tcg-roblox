@@ -180,29 +180,58 @@ function HudTienda.iniciar(gui, Remotos, pintarPerfil, ui, perfil)
 	end
 
 	-- Tutorial del primer día: una frase arriba que cambia según lo que ya hiciste
+	-- 7.16: la X ya no borra el tutorial para siempre (solo esconde esa frase) y después de la primera venta
+	-- sigue una segunda parte cortita: sobres de regalo, misiones, álbum y gradeo, y el resumen del día.
 	local tutorialListo = perfil and perfil.tutorial
 	local primeraVenta = false
+	local ocultos = {}
 	local function terminarTutorial()
 		tutorialListo = true; ui.pista(nil)
 		task.spawn(function() Remotos.AbrirTienda:InvokeServer("tutorial") end)
 	end
+	local PARTE2 = {
+		"📦 Abre tus sobres de regalo en 📦 Sobres: las cartas van a tu 📒 Álbum",
+		"🎯 Revisa 🎯 Misiones: cada una te paga dinero y experiencia",
+		"🏅 Las cartas raras se mandan a Gradeo: con buena calificación valen mucho más",
+		"🌙 Al acabar el día verás tu resumen: ganancias, reseñas y tu mejor carta",
+	}
+	local enParte2 = false
+	local function parte2()
+		if enParte2 then return end
+		enParte2 = true
+		task.spawn(function()
+			for _, msg in ipairs(PARTE2) do
+				if tutorialListo then return end
+				local siguiente = false
+				ui.pista(msg, function() siguiente = true end)
+				local t0 = os.clock()
+				while not siguiente and os.clock() - t0 < 9 do task.wait(0.2) end
+			end
+			terminarTutorial()
+		end)
+	end
 	local function pasoTutorial(t)
-		if tutorialListo then return end
+		if tutorialListo or enParte2 then return end
 		local hayStock = false
 		for _, e in ipairs(t.estantes or {}) do if e.n > 0 then hayStock = true end end
 		local msg
 		if t.hoy and t.hoy.ventas > 0 then
-			if not primeraVenta then primeraVenta = true; ui.pista("🎉 ¡Primera venta! Ya sabes atender tu tienda"); task.delay(4, terminarTutorial) end
+			if not primeraVenta then
+				primeraVenta = true
+				ui.pista("🎉 ¡Primera venta! Ya sabes atender tu tienda")
+				task.delay(4, parte2)
+			end
 			return
 		elseif t.mano and t.mano.n > 0 then msg = "👉 Ve a un estante y mantén presionado para acomodar"
 		elseif t.mano then msg = "👉 Tira la caja vacía en el contenedor verde ♻️"
-		elseif t.abierta and t.fila > 0 then msg = "👉 Un cliente espera: ve a la caja registradora y cobra"
+		elseif t.abierta and t.fila > 0 then msg = "👉 Un cliente espera: ve a la caja registradora y cobra (si paga con tarjeta, solo tecleas el total)"
 		elseif t.abierta then msg = "👉 Espera a tus clientes… o abre un sobre en 📦 Sobres"
 		elseif hayStock then msg = "👉 Toca ABRIR TIENDA arriba para recibir clientes"
 		elseif (t.cajasPiso or 0) > 0 then msg = "👉 Sal a la plataforma de ENTREGA y carga la caja"
 		elseif (t.enCamino or 0) > 0 then msg = "🚚 Tu caja viene en camino…"
 		else msg = "👉 Toca 🏪 Tienda y pide una caja de sobres" end
-		ui.pista(msg, terminarTutorial)
+		if ocultos[msg] then ui.pista(nil); return end
+		ui.pista(msg, function() ocultos[msg] = true; ui.pista(nil) end) -- la X esconde esta frase, no todo el tutorial
 	end
 
 	local function hora(t)
