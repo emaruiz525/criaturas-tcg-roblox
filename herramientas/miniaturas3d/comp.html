@@ -1,0 +1,33 @@
+<!DOCTYPE html><meta charset=utf-8><style>
+@font-face{font-family:L;src:url(/home/claude/miniaturas/fuentes/luckiest.woff2)}
+body{margin:0}.m{width:1920px;height:1080px;position:relative;overflow:hidden}.m img.p{position:absolute;inset:0;width:1920px;height:1080px;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 14px 18px rgba(10,0,40,.45))}
+.r{position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 7deg,transparent 7deg 15deg)}
+.t{position:absolute;font-family:L;line-height:.95;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:30px #1c1246;filter:drop-shadow(0 12px 0 #1c1246)}
+.o{background:none;color:#ffd23d}.b{color:#fff}.c{position:absolute;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 26px var(--g)) drop-shadow(0 16px 16px rgba(10,0,40,.5))}
+.logo{position:absolute;width:400px;height:250px}.logo .f{position:absolute;width:380px;left:10px;top:0}.logo .x{position:absolute;left:50%;transform:translateX(-50%);font-family:L;line-height:1;-webkit-text-stroke:12px #1c1246;paint-order:stroke fill;filter:drop-shadow(0 6px 0 #1c1246);white-space:nowrap}
+</style><body><script>
+const O='/home/claude/mini3d/out/',C='/home/claude/material/cartas/';
+const L=(s)=>`<div class=logo style="${s}"><img class=f src=/home/claude/miniaturas/fan.png><div class=x style="top:124px;font-size:76px;color:#ffc83e">CRIATURAS</div><div class=x style="top:188px;font-size:58px;color:#5bb6ff">TCG</div></div>`;
+const K=(n,x,y,w,r,g)=>`<img class=c src="${C}${n}.png" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);--g:${g}">`;
+const T=(t,s,c)=>`<div class="t ${c}" style="${s}">${t}</div>`;
+const M={
+misterio:`<div class=m style="background:radial-gradient(circle at 70% 45%,#7fe0ff,#2a8cf0 45%,#1b3fb8)"><div class=r></div>
+ ${K(205,1500,330,370,20,'#a66bff')}${K(202,1420,220,420,10,'#4ab8ff')}${K(201,1225,130,480,-1,'#ff7a1a')}
+ <img class=p src=${O}misterio.png><svg width=1920 height=1080 style="position:absolute;inset:0;filter:drop-shadow(0 8px 0 #7a0c1c)"><path d="M1010 190 Q1130 60 1235 120" fill=none stroke=#fff stroke-width=52 stroke-linecap=round /><path d="M1010 190 Q1130 60 1225 116" fill=none stroke=#ff2f3f stroke-width=32 stroke-linecap=round /><path d="M1202 58l92 100-128 26z" fill=#ff2f3f stroke=#fff stroke-width=11 stroke-linejoin=round /></svg>
+ ${T('0.15%','right:70px;top:790px;font-size:200px;transform:rotate(-4deg)','o')}</div>`,
+diez:`<div class=m style="background:radial-gradient(circle at 50% 42%,#fff3a8,#ffb21a 40%,#e0560f 100%)"><div class=r></div><img class=p src=${O}diez.png>
+ ${T('¡10/10!','left:70px;top:90px;font-size:210px;transform:rotate(-5deg)','o')}
+ ${K(201,150,390,300,-7,'#ffffff')}${T('$400','left:120px;top:800px;font-size:130px','b')}
+ <svg width=1920 height=1080 style="position:absolute;inset:0;filter:drop-shadow(0 8px 0 #0d5a35)"><path d="M480 610H600" stroke=#fff stroke-width=64 stroke-linecap=round /><path d="M480 610H600" stroke=#22c56b stroke-width=42 stroke-linecap=round /><path d="M590 535l110 75-110 75z" fill=#22c56b stroke=#fff stroke-width=12 stroke-linejoin=round /></svg>
+ ${T('$2,000','left:770px;top:850px;font-size:170px;transform:rotate(-3deg);color:#7dffb0','')}</div>`,
+todas:`<div class=m style="background:radial-gradient(circle at 50% 40%,#ff9bd8,#a14bff 50%,#3a1a9c)"><div class=r></div>
+ ${[195,3,199,198,200,197].map((n,i)=>K(n,330+i*222+(i%2?0:0),i%2?300:330,236,(i-2.5)*4,'#ffffff')).join('')}
+ ${[204,205,203,202,206].map((n,i)=>K(n,420+i*222,590+Math.abs(i-2)*22,240,(i-2)*4,'#ffd23d')).join('')}${K(201,770,370,400,0,'#ff7a1a')}
+ <img class=p src=${O}todas.png>${T('¡COLECCIÓNALAS TODAS!','left:50%;top:62px;font-size:158px;translate:-50% 0','o')}</div>`,
+tienda:`<div class=m><img class=p style="filter:saturate(1.12) contrast(1.05)" src=${O}tienda.png><div style="position:absolute;inset:0;background:radial-gradient(circle at 46% 30%,rgba(255,225,130,.5),transparent 26%)"></div>
+ ${T('¡ABRE TU','left:60px;top:50px;font-size:165px;transform:rotate(-3deg)','b')}${T('TIENDA!','left:80px;top:205px;font-size:205px;transform:rotate(-3deg)','o')}<div style="position:absolute;right:-120px;top:-160px;width:760px;height:620px;background:radial-gradient(closest-side,rgba(28,18,70,.92),rgba(28,18,70,.75) 55%,transparent)"></div>${L('right:40px;top:30px;transform:scale(1.15);transform-origin:100% 0')}</div>`,
+elige:`<div class=m><img class=p style="filter:saturate(1.1)" src=${O}elige.png><div style="position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(circle at 82% 46%,rgba(255,170,40,.28),rgba(255,120,30,.2) 26%,transparent 44%)"></div>
+ ${T('¿CUÁL ABRES?','left:50%;top:36px;translate:-50% 0;font-size:200px;transform:rotate(-2deg)','o')}</div>`,
+icono:`<div class=m style="width:1080px;background:radial-gradient(circle at 50% 42%,#b48bff,#6c2fe0 45%,#2a1273)"><div class=r></div><img class=p style="left:-722px" src=${O}diez.png></div>`};
+for(const k in M){const d=document.createElement('div');d.id=k;d.innerHTML=M[k];document.body.appendChild(d)}
+</script>
