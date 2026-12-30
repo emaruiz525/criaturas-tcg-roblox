@@ -653,6 +653,23 @@ if p then
 			{ "sobres", "God Pack", "El siguiente sobre que abras sale God Pack", prueba("god") },
 			{ "gradeo", "Gradeo ya", "Lo que está en gradeo regresa en su paquete", prueba("gradeo") },
 			{ "gradeo", "Gradeo 10/10", "Prende o apaga: lo que regrese sale 10/10 (para ver el festejo)", prueba("gradeo10") },
+			{ "album", "Mítica Arte", "Te da una suelta ($400) y una ya gradeada 10/10 ($2,000)", prueba("mitica") },
+			{ "calle", "Modo video", "Esconde los menús para grabar. Regresan al tocar el punto rojo de abajo", function()
+				local StarterGui = game:GetService("StarterGui")
+				local ocultos = {}
+				for _, h in ipairs(gui:GetChildren()) do
+					-- solo lo que está siempre en pantalla; las ventanas (abrir sobre, álbum…) siguen funcionando
+					if h:IsA("GuiObject") and h.Visible and not (h.Size.X.Scale >= 1 and h.Size.Y.Scale >= 1) then h.Visible = false; table.insert(ocultos, h) end
+				end
+				pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, false) end)
+				local punto = Instance.new("TextButton"); punto.Name = "SalirVideo"; punto.Text = ""; punto.Size = UDim2.new(0, 26, 0, 26); punto.Position = UDim2.new(0, 14, 1, -40); punto.BackgroundColor3 = Color3.fromRGB(230, 50, 60); punto.BackgroundTransparency = 0.65; punto.ZIndex = 90; punto.Parent = gui
+				E.redondo(punto, 13)
+				punto.Activated:Connect(function()
+					for _, h in ipairs(ocultos) do if h.Parent then h.Visible = true end end
+					pcall(function() StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, true) end)
+					punto:Destroy()
+				end)
+			end },
 			{ "gemas", "+500 gemas", "Gemas de prueba para la tienda 💠 (sin gastar Robux)", prueba("gemas") },
 			{ "calle", "Diagnóstico", "Cómo cargó la ciudad (para mandar captura)", function()
 				local vD = E.ventana(gui, "Diagnóstico", nil, 520, 420, E.C.azul)

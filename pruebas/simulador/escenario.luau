@@ -932,6 +932,77 @@ paso("8 · regla de Roblox: donde no se permite intercambiar lo que sale de sobr
 	assert(j:GetAttribute("SinIntercambioPagado") == true, "no se marcó al jugador al entrar")
 	R.sinIntercambio = false
 end)
+paso("cliente · 🏅 Gradeo por pantallas: elegir cartas → enviar → gradeadas → «A mi colección», vitrina y vender", function()
+	local Col = require("./Coleccion")
+	local S = require("../shared/Sobres")
+	local j = jugador(85, "Gradeo"); local p = perfilQA(1000)
+	Col.asegurar(p); p.nivel = 6; p.tienda.dia = 5; p.muebles = p.muebles or {}
+	local raras, arteM = {}, nil
+	for n, c in pairs(S.cartas) do
+		if c.rareza == "rara" and n <= 206 then table.insert(raras, tostring(n)) end
+		if c.rareza == "mitica_arte_especial" and not arteM then arteM = tostring(n) end
+	end
+	table.sort(raras)
+	for i = 1, 20 do p.coleccion[raras[i]] = 2 end
+	assert(S.info(arteM).valor == 400, "la Mítica Arte debería valer 400: " .. S.info(arteM).valor)
+	table.insert(p.gradeListas, { id = 9501, clave = arteM, nota = 10, valor = Col.valorGradeada(arteM, 10) })
+	table.insert(p.gradeListas, { id = 9502, clave = raras[1], nota = 8, valor = Col.valorGradeada(raras[1], 8) })
+	assert(p.gradeListas[1].valor == 2000, "Mítica Arte 10/10 debería valer 2000")
+	local gui = R.Instance.new("ScreenGui")
+	local tienda = setmetatable({ perfil = p, pintarExhibicion = function() end, pintarColeccion = function() end, avisar = function() end }, { __index = Tienda })
+	local remotos = { Coleccion = { InvokeServer = function(_, ac, a, b)
+		local ok, ex = true, nil
+		if ac == "alSobre" then ok, ex = Col.agregarAlSobre(p, a) elseif ac == "quitarSobre" then ok, ex = Col.quitarDelSobre(p, a) elseif ac == "enviarSobre" then ok, ex = Col.enviarSobre(p, b)
+		elseif ac == "resolver" then ok, ex = Col.resolver(p, a, b) elseif ac == "aColeccion" then ok, ex = tienda:aColeccion(a) elseif ac == "deColeccion" then ok, ex = tienda:deColeccion(a) end
+		return { ok = ok, error = not ok and ex or nil, nueva = ok and type(ex) == "table" and ex or nil, estado = Col.estado(p) }
+	end } }
+	local function b(t) -- botón que trae ese texto (directo o en una etiqueta adentro)
+		for _, d in ipairs(gui:GetDescendants()) do
+			if type(d.Text) == "string" and string.find(d.Text, t, 1, true) then
+				if d.ClassName == "TextButton" then return d end
+				if d.Parent and d.Parent.ClassName == "TextButton" then return d.Parent end
+			end
+		end
+		error("no está «" .. t .. "» en: " .. textos(gui))
+	end
+	local function foto(n) if R.foto then R.foto(gui, n) end end
+	local abrir = require("../client/Album").iniciar(gui, remotos, function() end)
+	abrir("gradeo"); foto("gradeadas")
+	-- con gradeadas pendientes abre directo ahí; sin el mueble, el botón explica dónde comprarlo
+	b("10 / 10").Activated:Fire(); foto("ficha_sin_mueble")
+	assert(string.find(textos(gui), "Ningún cliente la paga", 1, true), "no avisa que ningún cliente la paga")
+	assert(string.find(textos(gui), "Construir", 1, true), "no dice dónde comprar la vitrina de colección")
+	b("A mi colección").Activated:Fire(); assert(#p.gradeListas == 2, "la movió sin tener el mueble")
+	p.muebles.coleccion = true
+	abrir("gradeo"); b("10 / 10").Activated:Fire(); foto("ficha")
+	b("A mi colección").Activated:Fire()
+	assert(#p.coleccionPersonal == 1 and p.coleccionPersonal[1].id == 9501 and #p.gradeListas == 1, "no pasó directo del gradeo a la colección")
+	b("Mi colección").Activated:Fire(); foto("coleccion")
+	b("10 / 10").Activated:Fire(); b("A la vitrina").Activated:Fire()
+	assert(#p.vitrina == 1 and #p.coleccionPersonal == 0, "no regresó de la colección a la vitrina")
+	b("Vitrina 1").Activated:Fire(); foto("vitrina"); assert(string.find(textos(gui), "💎 $2000", 1, true), "la vitrina no marca la carta carísima")
+	b("Gradeadas").Activated:Fire(); b("8 / 10").Activated:Fire()
+	local antes = p.dinero; b("Vender ya").Activated:Fire(); assert(#p.gradeListas == 0 and p.dinero > antes, "no vendió")
+	-- armar un envío
+	b("Envíos").Activated:Fire(); foto("envios_vacio"); b("Nuevo envío").Activated:Fire(); foto("armar_vacio"); b("Agregar").Activated:Fire(); foto("elegir")
+	for _ = 1, 5 do
+		for _, d in ipairs(gui:GetDescendants()) do -- la primera carta sin palomita
+			if d.ClassName == "TextButton" and type(d.Text) == "string" and d.Text == "" then
+				local pie, marca = false, false
+				for _, h in ipairs(d:GetChildren()) do if h.ClassName == "TextLabel" then if string.find(h.Text, "→", 1, true) then pie = true end; if h.Text == "✓" or h.Text == "2" then marca = true end end end
+				if pie and not marca then d.Activated:Fire(); break end
+			end
+		end
+	end
+	assert(#p.sobreGradeo == 5, "no se eligieron 5 cartas distintas: " .. #p.sobreGradeo); foto("elegir_5")
+	b("Listo 5/8").Activated:Fire(); foto("armar_5")
+	b("Exprés").Activated:Fire()
+	assert(string.find(textos(gui), "$50", 1, true), "el total de 5 × Exprés no es $50: " .. textos(gui))
+	antes = p.dinero; b("Enviar").Activated:Fire()
+	assert(#p.gradeando == 5 and math.abs(antes - p.dinero - 50) < 0.01, "no se envió o cobró mal: " .. (antes - p.dinero)); foto("envios_1")
+	b("Mesa").Activated:Fire(); foto("mesa")
+	b("Álbum").Activated:Fire(); foto("album")
+end)
 paso("8 · probabilidades visibles de cada sobre: suman 100 % y coinciden con las que usa el juego", function()
 	local S = require("../shared/Sobres")
 	for id, d in pairs(S.datos.sobres) do

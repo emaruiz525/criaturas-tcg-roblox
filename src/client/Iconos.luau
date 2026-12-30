@@ -12,6 +12,7 @@ return {
 	logros = "rbxassetid://102433933104018",
 	misiones = "rbxassetid://94341593196167",
 	nivel = "rbxassetid://119410885264758",
+	portada_sobres = "rbxassetid://100001643714937",
 	prueba = "rbxassetid://112414703561157",
 	regalo = "rbxassetid://72169306038587",
 	sobre_anime = "rbxassetid://101143738492993",

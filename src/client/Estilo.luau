@@ -102,7 +102,7 @@ local RESPALDO = { tienda = "🏪", sobres = "📦", album = "📒", gradeo = "�
 function E.icono(padre, nombre, size, z)
 	local f = Instance.new("Frame"); f.Size = size; f.BackgroundTransparency = 1; f.ZIndex = z or 22; f.Parent = padre
 	local emoji = E.texto(f, { Size = UDim2.fromScale(0.8, 0.8), Position = UDim2.fromScale(0.1, 0.1), Text = RESPALDO[nombre] or "⭐", ZIndex = (z or 22) }, "titulo")
-	local img = Instance.new("ImageLabel"); img.Size = UDim2.fromScale(1, 1); img.BackgroundTransparency = 1; img.Image = Iconos[nombre] or ""; img.ZIndex = (z or 22) + 1; img.Parent = f
+	local img = Instance.new("ImageLabel"); img.Size = UDim2.fromScale(1, 1); img.BackgroundTransparency = 1; img.Image = Iconos[nombre] or ""; img.ScaleType = Enum.ScaleType.Fit; img.ZIndex = (z or 22) + 1; img.Parent = f
 	task.spawn(function()
 		task.wait(2)
 		if img.IsLoaded then emoji.Visible = false end

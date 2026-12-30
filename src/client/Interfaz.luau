@@ -168,7 +168,8 @@ function Interfaz.iniciar(gui)
 	-- Aparecen como pastillas blancas en una columna a la DERECHA de la pantalla (donde el jugador espera encontrarlos,
 	-- como en My Trading Card Shop). Un toque basta; la tecla E / F sigue funcionando en compu.
 	local columna = Instance.new("Frame"); columna.Name = "Acciones"; columna.AnchorPoint = Vector2.new(1, 0.5); columna.Size = UDim2.new(0, 260, 0, 320)
-	columna.Position = UDim2.new(1, -16, 0.42, 0); columna.BackgroundTransparency = 1; columna.Parent = gui
+	columna.Position = UDim2.new(1, -112, 0.42, 0) -- a la izquierda de los íconos, para no taparlos (30 dic)
+	columna.BackgroundTransparency = 1; columna.Parent = gui
 	local lc = Instance.new("UIListLayout"); lc.Padding = UDim.new(0, 8); lc.VerticalAlignment = Enum.VerticalAlignment.Center; lc.HorizontalAlignment = Enum.HorizontalAlignment.Right; lc.SortOrder = Enum.SortOrder.LayoutOrder; lc.Parent = columna
 	local function preparar(pp)
 		if pp:IsA("ProximityPrompt") and pp.Style == Enum.ProximityPromptStyle.Custom then

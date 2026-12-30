@@ -9,16 +9,17 @@ local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 
 local E = require(script.Parent:WaitForChild("Estilo"))
+local Iconos = require(script.Parent:WaitForChild("Iconos"))
 local Portada = {}
 
 -- Lo nuevo del juego (se cambia en cada entrega)
 local NOVEDADES = {
-	{ "🤝", "Jugar con amigos: tu amigo puede ser ayudante en tu tienda" },
-	{ "💰", "Venta directa: véndele cartas a un amigo con tu precio" },
-	{ "⚔️", "Marcador cara a cara y misión extra de duelo con amigos" },
-	{ "👩", "Renata repone tu mesa de sueltas y Gabo cobra rapidísimo" },
-	{ "🍿", "Mercancía en la caja, habilidades y clientes regulares ⭐" },
-	{ "🏆", "Torneos en tu Sala de juego y Zona de coleccionistas" },
+	{ "🏅", "Nuevo menú de gradeo: envíos, gradeadas, vitrina y colección" },
+	{ "⭐", "Tu colección personal y clientes VIP que ofrecen fortunas" },
+	{ "💠", "Gemas, pases y probabilidades a la vista en cada sobre" },
+	{ "🏆", "Arma tu torneo: tú pones la inscripción y el premio" },
+	{ "🤝", "Juega con amigos: ayudante, cambios, ventas y duelos" },
+	{ "🎪", "Card Show con torneo gratis" },
 }
 
 local function miTienda()
@@ -89,19 +90,11 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		local gb = Instance.new("UIGradient"); gb.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.35, 1), NumberSequenceKeypoint.new(1, 1) }); gb.Rotation = 90; gb.Parent = b
 		return caja
 	end
-	-- cinco sobres en abanico detrás de las letras (como las cartas de My Trading Card Shop)
-	local sobresLogo = {}
-	local NOMBRES_SOBRE = { "sobre_basquet", "sobre_futbol", "sobre_origen", "sobre_anime", "sobre_navidad" }
-	for i2, nombre in ipairs(NOMBRES_SOBRE) do
-		local d = i2 - 3
-		local tam = d == 0 and 150 or 128
-		local ok, ic = pcall(E.icono, logo, nombre, UDim2.new(0, tam, 0, tam), 2 + (2 - math.abs(d)))
-		if ok and ic then
-			ic.AnchorPoint = Vector2.new(0.5, 0.5); ic.Rotation = d * 14
-			sobresLogo[i2] = { ic = ic, x = d * 96, y = 72 + math.abs(d) * 12 }
-			ic.Position = UDim2.new(0.5, sobresLogo[i2].x, 0, sobresLogo[i2].y)
-		end
-	end
+	-- cinco sobres en abanico detrás de las letras: una sola imagen ya compuesta (arte/iconos/portada_sobres.png), con cada
+	-- sobre en su proporción real, contorno y sombra. Antes eran 5 íconos estirados a un cuadro y se veían aplastados (30 dic)
+	local FAN_Y = -38
+	local abanico = Instance.new("ImageLabel"); abanico.Name = "Sobres"; abanico.AnchorPoint = Vector2.new(0.5, 0); abanico.Size = UDim2.new(0, 590, 0, 263); abanico.Position = UDim2.new(0.5, 0, 0, FAN_Y)
+	abanico.BackgroundTransparency = 1; abanico.Image = Iconos.portada_sobres or ""; abanico.ScaleType = Enum.ScaleType.Fit; abanico.ZIndex = 2; abanico.Parent = logo
 	palabra("CRIATURAS", 132, 112, 620, Color3.fromRGB(255, 236, 120), Color3.fromRGB(255, 140, 26), Color3.fromRGB(196, 78, 10), 6)
 	palabra("TCG", 230, 96, 250, Color3.fromRGB(140, 240, 255), Color3.fromRGB(40, 130, 255), Color3.fromRGB(26, 70, 190), 10)
 	-- destellos
@@ -116,7 +109,7 @@ function Portada.mostrar(p, Remotos, escalaDe)
 		local t0 = os.clock()
 		while animar and gui.Parent do
 			local t = os.clock() - t0
-			for i2, s2 in pairs(sobresLogo) do s2.ic.Position = UDim2.new(0.5, s2.x, 0, s2.y + math.sin(t * 2 + i2) * 4) end
+			abanico.Position = UDim2.new(0.5, 0, 0, FAN_Y + math.sin(t * 2) * 4)
 			for i2, e in ipairs(destellos) do e.TextTransparency = 0.45 + 0.55 * math.sin(t * 3 + i2 * 1.7) end
 			task.wait(1 / 30)
 		end

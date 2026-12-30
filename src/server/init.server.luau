@@ -357,6 +357,20 @@ Seguro.invocar(fPrueba, function(j, que)
 	elseif que == "gemas" then -- solo para probar: +500 gemas (para probar la tienda de gemas sin gastar Robux)
 		p.gemas = (p.gemas or 0) + 500
 		if t0 then t0.avisar("🧪 +500 💠 de prueba") end
+	elseif que == "mitica" then -- solo para probar: una Mítica Arte suelta y otra ya gradeada 10/10
+		Coleccion.asegurar(p)
+		local lista = {}
+		for n, c in pairs(Sobres.cartas) do if c.rareza == "mitica_arte_especial" then table.insert(lista, tostring(n)) end end
+		table.sort(lista)
+		local a, b = lista[math.random(#lista)], lista[math.random(#lista)]
+		p.coleccion[a] = (p.coleccion[a] or 0) + 1
+		table.insert(p.gradeListas, { id = p.sigId, clave = b, nota = 10, valor = Coleccion.valorGradeada(b, 10) })
+		p.sigId += 1
+		if t0 then
+			t0.avisar("🧪 Mítica Arte: una suelta en tu álbum y una 10/10 en 🏅 Gradeo → Gradeadas")
+			if t0.revisarCartasCaras then t0:revisarCartasCaras() end
+		end
+		return resumen(p, j)
 	elseif que == "gradeo10" then -- solo para probar: todo lo que regrese del gradeo sale 10/10 (para ver el festejo)
 		p.forzar10 = not p.forzar10
 		local t0 = Tienda.de(j)
