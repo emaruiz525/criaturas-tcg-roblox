@@ -9,7 +9,7 @@ local Sobres = require(game:GetService("ReplicatedStorage"):WaitForChild("Compar
 return function(Tienda)
 	local H = Tienda._h
 	local parte, cartel, globo, r2 = H.parte, H.cartel, H.globo, H.r2
-	local cartaEnPieza = H.cartaEnPieza
+	local cartaEnPieza, capsulaEnPieza = H.cartaEnPieza, H.capsulaEnPieza
 	local MORADO = Color3.fromRGB(46, 30, 96)
 	local MADERA = Color3.fromRGB(160, 110, 70)
 	local SALA_Z1 = H.SALA_Z1                -- fondo de la Sala de juego (-48)
@@ -156,16 +156,12 @@ return function(Tienda)
 			if type(g) == "table" then
 				local c
 				if i <= Coleccion.MAX_VITRINA then
-					c = parte({ Name = "Gradeada", Size = Vector3.new(0.12, 2.2, 1.45), Position = self.vitrinaPos + Vector3.new(-0.3, 5.3, -4 + (i - 1) * 1.6), CanCollide = false, Color = Color3.fromRGB(230, 240, 255) }, self.cartasVitrina)
-					cartaEnPieza(c, g.clave, Enum.NormalId.Left)
+					c = parte({ Name = "Gradeada", Size = Vector3.new(0.16, 2.5, 1.45), Position = self.vitrinaPos + Vector3.new(-0.3, 5.35, -4 + (i - 1) * 1.6), CanCollide = false }, self.cartasVitrina)
+					capsulaEnPieza(c, g.clave, g.nota, Enum.NormalId.Left)
 				elseif self.vitrina2 then
 					local k = i - Coleccion.MAX_VITRINA
-					c = parte({ Name = "Gradeada", Size = Vector3.new(1.45, 2.2, 0.12), Position = self.vitrina2.pos + Vector3.new(-4 + (k - 1) * 1.6, 5.3, 0.3), CanCollide = false, Color = Color3.fromRGB(230, 240, 255) }, self.vitrina2.cartas)
-					cartaEnPieza(c, g.clave, Enum.NormalId.Back) -- Back mira hacia +Z (hacia la puerta de la zona)
-				end
-				if c then
-					local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 46, 0, 22); et.StudsOffset = Vector3.new(0, 1.6, 0); et.MaxDistance = 25; et.Parent = c
-					local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(176, 108, 255); tl.TextColor3 = Color3.new(1, 1, 1); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = g.nota .. "/10"; tl.Parent = et
+					c = parte({ Name = "Gradeada", Size = Vector3.new(1.45, 2.5, 0.16), Position = self.vitrina2.pos + Vector3.new(-4 + (k - 1) * 1.6, 5.35, 0.3), CanCollide = false }, self.vitrina2.cartas)
+					capsulaEnPieza(c, g.clave, g.nota, Enum.NormalId.Back) -- Back mira hacia +Z (hacia la puerta de la zona)
 				end
 			end
 		end

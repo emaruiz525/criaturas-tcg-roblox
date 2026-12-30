@@ -19,7 +19,6 @@ local ESPERA_VIP = 60 -- segundos que espera tu respuesta
 return function(Tienda)
 	local H = Tienda._h
 	local parte, cartel, globo, r2 = H.parte, H.cartel, H.globo, H.r2
-	local cartaEnPieza = H.cartaEnPieza
 	local MORADO = Color3.fromRGB(124, 77, 255)
 	local ORO = Color3.fromRGB(255, 196, 40)
 	Tienda.MAX_COLECCION = MAX_COLECCION
@@ -44,7 +43,7 @@ return function(Tienda)
 					self.avisar(string.format("💎 %s %d/10 vale $%s: ningún cliente normal la puede pagar. Ponla de premio en un 🏆 torneo personalizado o presúmela en tu vitrina de colección", nombre, g.nota, Coleccion.fmt(g.valor)))
 					if self.explicar then
 						self:explicar("cartaTorneo", "💎", "¡Tienes una carta carísima!",
-							string.format("%s vale $%s, más de lo que trae cualquier cliente (máximo unos $%s). En la vitrina nunca se va a vender. Lo que hacen los dueños de tiendas: la ponen de PREMIO en un 🏆 torneo personalizado (cobras inscripciones y ganas) o la presumen en la vitrina de colección personal (🛠️ Construir), donde muy de vez en cuando llega un cliente VIP 💎 con muchísimo dinero.",
+							string.format("%s vale $%s y tus clientes traen máximo $%s: en la vitrina no se va a vender.\n\n🏆 Ponla de premio en un torneo personalizado.\n⭐ O presúmela en «Mi colección»: a veces llega un VIP con muchísimo dinero.",
 								nombre, Coleccion.fmt(g.valor), Coleccion.fmt(math.floor(tope))))
 					end
 				end
@@ -53,8 +52,9 @@ return function(Tienda)
 	end
 
 	-- ===================== Mueble: vitrina de colección personal =====================
-	-- En la pared izquierda, cerca de la entrada (entre el póster y la máquina de arcade)
-	local POS = Vector3.new(-21.5, 0, 10.5)
+	-- En la pared izquierda, entre el estante y el escenario: enfrente queda libre, se ve desde la entrada y desde la caja.
+	-- (Antes estaba en z = 10.5: la tapaban el árbol de Navidad y el escenario.)
+	local POS = Vector3.new(-21.5, 0, 5)
 	function Tienda:pintarColeccion()
 		local p = self.perfil
 		local viejo = self.modelo:FindFirstChild("ColeccionPersonal")
@@ -73,10 +73,10 @@ return function(Tienda)
 		local cv = parte({ Name = "CartelColeccion", Size = Vector3.new(0.3, 1.2, 6), Position = c + Vector3.new(1.4, 9.6, 0), Color = MORADO }, m)
 		cartel(cv, "⭐ Mi colección", Enum.NormalId.Right)
 		for i, g in ipairs(p.coleccionPersonal) do
-			local pc = parte({ Name = "CartaColeccion", Size = Vector3.new(0.12, 2.2, 1.45), Position = c + Vector3.new(0.4, 5.6, -2.6 + (i - 1) * 1.05), CanCollide = false, Color = Color3.fromRGB(255, 245, 220) }, m)
-			cartaEnPieza(pc, g.clave, Enum.NormalId.Right)
-			local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 50, 0, 22); et.StudsOffset = Vector3.new(0, 1.6, 0); et.MaxDistance = 25; et.Parent = pc
-			local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = ORO; tl.TextColor3 = Color3.fromRGB(27, 21, 56); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = g.nota .. "/10"; tl.Parent = et
+			-- dos filas de tres, con aire entre ellas (antes iban seis en fila y se encimaban)
+			local col, fil = (i - 1) % 3, (i - 1) // 3
+			local pc = parte({ Name = "CartaColeccion", Size = Vector3.new(0.16, 2.12, 1.23), Position = c + Vector3.new(0.7, 7.33 - fil * 2.24, 2.1 - col * 2.1), CanCollide = false }, m)
+			H.capsulaEnPieza(pc, g.clave, g.nota, Enum.NormalId.Right)
 		end
 		local j = self.jugador
 		prompt(cv, "Mi colección", "Vitrina personal").Triggered:Connect(function(q) if q == j and self.abrirMenu then self.abrirMenu("gradeo") end end)

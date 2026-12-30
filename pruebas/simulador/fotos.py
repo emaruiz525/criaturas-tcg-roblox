@@ -24,6 +24,8 @@ local function _v(o)
 	if type(o.Image) == "string" then table.insert(p, '"img":' .. _s(o.Image)) end
 	if type(o.ImageRectOffset) == "table" and o.ImageRectOffset.X then table.insert(p, '"ro":[' .. _n(o.ImageRectOffset.X) .. "," .. _n(o.ImageRectOffset.Y) .. "]") end
 	if type(o.TextXAlignment) == "table" then table.insert(p, '"al":' .. _s(o.TextXAlignment.Name)) end
+	if o.TextWrapped then table.insert(p, '"wr":1') end
+	for _, x in ipairs(o:GetChildren()) do if x.ClassName == "UITextSizeConstraint" and x.MaxTextSize then table.insert(p, '"max":' .. _n(x.MaxTextSize)) end end
 	table.insert(p, '"vis":' .. ((o.Visible == false) and "false" or "true"))
 	table.insert(p, '"cl":' .. _s(o.ClassName))
 	local h = {}
@@ -41,6 +43,15 @@ function R.foto(gui, nombre)
 	for _, x in ipairs(gui:GetChildren()) do if GUI[x.ClassName] then table.insert(h, _v(x)) end end
 	print("FOTO\t" .. nombre .. "\t[" .. table.concat(h, ",") .. "]")
 end
+local function _pl(m, o)
+	for _, q in ipairs(m:GetDescendants()) do
+		if q.ClassName == "Part" and (q.Transparency or 0) < 0.95 then
+			local c, s, k, l = q.Position - o, q.Size, q.Color or R.Color3.new(1, 1, 1), q.CFrame.LookVector
+			print(string.format("PLANO\t%s\t%.3f,%.3f,%.3f\t%.3f,%.3f,%.3f\t%.3f,%.3f,%.3f\t%.2f\t%s\t%.3f,%.3f,%.3f", q.Name, c.X, c.Y, c.Z, s.X, s.Y, s.Z, k.R, k.G, k.B, q.Transparency or 0, tostring(q.Shape and q.Shape.Name or "Block"), l.X, l.Y, l.Z))
+		end
+	end
+end
+R.plano = _pl
 return R
 '''
 
@@ -65,7 +76,7 @@ def html(n, hojas, w=None):
         c = n.get("tc", [0, 0, 0]); al = {"Left": "flex-start", "Right": "flex-end"}.get(n.get("al"), "center")
         ins = "5px 6px" if n.get("pad") else "0"
         txt = n["text"].replace("&", "&amp;").replace("<", "&lt;").replace("\n", "<br>")
-        dentro += f'<div class=t style="inset:{ins};justify-content:{al};color:rgba({c[0]},{c[1]},{c[2]},{1-n.get("TextTransparency",0)})"><span>{txt}</span></div>'
+        dentro += f'<div class="t{" w" if n.get("wr") and n.get("max") else ""}" data-max="{n.get("max", 100)}" style="inset:{ins};justify-content:{al};color:rgba({c[0]},{c[1]},{c[2]},{1-n.get("TextTransparency",0)})"><span>{txt}</span></div>'
     return f'<div style="{e}">{dentro}{"".join(html(x, hojas) for x in n["h"])}</div>'
 
 def main():
@@ -81,14 +92,15 @@ def main():
         arte = open(os.path.join(correr.RAIZ, "src/shared/Datos/ArteCartas.luau"), encoding="utf-8").read()
         for k, i in re.findall(r'\[(\d+)\] = "(rbxassetid://\d+)"', arte): hojas[i] = os.path.join(os.path.abspath(sys.argv[2]), "hoja_%02d.png" % int(k))
     from playwright.sync_api import sync_playwright
+    with open(os.path.join(sal, "plano.tsv"), "w") as pl: pl.write("\n".join(l[6:] for l in r.stdout.splitlines() if l.startswith("PLANO\t")))
     fotos = [l.split("\t", 2)[1:] for l in r.stdout.splitlines() if l.startswith("FOTO\t")]
     with sync_playwright() as pw:
         b = pw.chromium.launch(); pg = b.new_page(viewport={"width": W, "height": H})
         for nombre, datos in fotos:
             cuerpo = "".join(html(x, hojas) for x in json.loads(datos))
-            doc = f'''<meta charset=utf-8><style>body{{margin:0;background:#3b6ea8;overflow:hidden}}.t{{position:absolute;display:flex;align-items:center;text-align:center;font-family:"Fredoka One",Fredoka,sans-serif;font-weight:600;line-height:1;white-space:nowrap}}
+            doc = f'''<meta charset=utf-8><style>body{{margin:0;background:#3b6ea8;overflow:hidden}}.t{{position:absolute;display:flex;align-items:center;text-align:center;font-family:"Fredoka One",Fredoka,sans-serif;font-weight:600;line-height:1;white-space:nowrap}}.w{{white-space:normal;text-align:left;align-items:flex-start;line-height:1.1}}
             #r{{position:absolute;width:{W/ESC}px;height:{H/ESC}px;transform:scale({ESC});transform-origin:0 0}}#rb{{position:absolute;left:85px;top:23px;width:269px;height:85px;border-radius:43px;background:#ffffffdd;z-index:999}}</style><div id=r>{cuerpo}</div><div id=rb></div>
-            <script>for(const d of document.querySelectorAll('.t')){{const s=d.firstChild;let f=Math.min(100,d.clientHeight/(s.innerHTML.split('<br>').length)*.95);d.style.fontSize=f+'px';while(f>4&&s.offsetWidth>d.clientWidth){{f*=.96;d.style.fontSize=f+'px'}}}}</script>'''
+            <script>for(const d of document.querySelectorAll('.t')){{const s=d.firstChild;let f=d.classList.contains('w')?+d.dataset.max:Math.min(100,d.clientHeight/(s.innerHTML.split('<br>').length)*.95);d.style.fontSize=f+'px';while(f>4&&(s.offsetWidth>d.clientWidth||(d.classList.contains('w')&&s.offsetHeight>d.clientHeight))){{f*=.96;d.style.fontSize=f+'px'}}}}</script>'''
             f = os.path.join(sal, nombre + ".html"); open(f, "w", encoding="utf-8").write(doc)
             pg.goto("file://" + f); pg.wait_for_timeout(250); pg.screenshot(path=os.path.join(sal, nombre + ".png")); os.remove(f)
         b.close()

@@ -6,6 +6,7 @@ local TweenService = game:GetService("TweenService")
 local Compartido = ReplicatedStorage:WaitForChild("Compartido")
 local Sobres = require(Compartido:WaitForChild("Sobres"))
 local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas"))
+local Grados = require(Compartido:WaitForChild("Grados"))
 
 local Album = {}
 
@@ -130,7 +131,7 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 				local fx = 10 + col * 225
 				local fy = 38 + fil * 50
 				local barraF = Instance.new("Frame"); barraF.Size = UDim2.new(0, 210, 0, 44); barraF.Position = UDim2.new(0, fx, 0, fy); barraF.BackgroundColor3 = Color3.fromRGB(50, 40, 96); barraF.ZIndex = 61; barraF.Parent = panelP; redondo(barraF, 8)
-				local lleno = Instance.new("Frame"); lleno.Size = UDim2.new(math.min(1, pr / 0.3), 0, 1, 0); lleno.BackgroundColor3 = nota >= 10 and ORO or nota >= 9 and Color3.fromRGB(176, 108, 255) or nota >= 7 and VERDE or Color3.fromRGB(90, 85, 130); lleno.BackgroundTransparency = 0.35; lleno.BorderSizePixel = 0; lleno.ZIndex = 61; lleno.Parent = barraF; redondo(lleno, 8)
+				local lleno = Instance.new("Frame"); lleno.Size = UDim2.new(math.min(1, pr / 0.3), 0, 1, 0); lleno.BackgroundColor3 = Grados.color(nota); lleno.BackgroundTransparency = 0.2; lleno.BorderSizePixel = 0; lleno.ZIndex = 61; lleno.Parent = barraF; redondo(lleno, 8)
 				texto(barraF, { Size = UDim2.new(1, -12, 1, 0), Position = UDim2.new(0, 6, 0, 0), ZIndex = 62, TextXAlignment = Enum.TextXAlignment.Left,
 					Text = string.format("%d/10 · %s%% · $%s", nota, pr * 100 >= 1 and tostring(math.floor(pr * 1000 + 0.5) / 10) or tostring(pr * 100), fmt(math.floor(base * (estado.mult[nota] or 1) * 10 + 0.5) / 10)) })
 			end
@@ -301,17 +302,17 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 
 	local function ir(a) sub = a; pagG = 1; fichaG = nil; pintar() end
 	local function borde(o, color, grueso) local s = Instance.new("UIStroke"); s.Color = color; s.Thickness = grueso or 3; s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; s.Parent = o; return s end
-	local function colorNota(n) return n >= 10 and ORO or n >= 9 and MORADO or n >= 7 and VERDE or Color3.fromRGB(150, 145, 175) end
+	local colorNota = Grados.color -- 10 rojo · 9 morado · 8 azul · 7 verde · 6 o menos gris
 	-- Carta que se puede tocar. o: nota (cápsula de gradeada), pie, colorPie, marca (palomita), copias, lupa
 	local function cartaUI(x, y, ancho, clave, o, fn)
 		local alto = math.floor(ancho * 1.4)
 		local tapa = o.nota and 26 or 0
 		local pie = o.pie and 26 or 0
 		local b = Instance.new("TextButton"); b.Size = UDim2.new(0, ancho + 8, 0, tapa + alto + pie + 8); b.Position = UDim2.new(0, x, 0, y); b.Text = ""; b.AutoButtonColor = fn ~= nil
-		b.BackgroundColor3 = o.nota and Color3.fromRGB(226, 230, 240) or CARPETA; b.ZIndex = 52; b.Parent = cuerpo; redondo(b, 8)
-		if o.marca then borde(b, VERDE, 4) end
+		b.BackgroundColor3 = o.nota and colorNota(o.nota) or CARPETA; b.ZIndex = 52; b.Parent = cuerpo; redondo(b, 8)
+		if o.marca then borde(b, VERDE, 4) elseif o.nota and o.nota >= 10 then borde(b, Grados.ORO, 2) end
 		if o.nota then
-			local t = texto(b, { Size = UDim2.new(1, -8, 0, 22), Position = UDim2.new(0, 4, 0, 4), Text = o.nota .. " / 10", BackgroundTransparency = 0, BackgroundColor3 = colorNota(o.nota), TextColor3 = FONDO, ZIndex = 53 }); redondo(t, 5)
+			local t = texto(b, { Size = UDim2.new(1, -8, 0, 22), Position = UDim2.new(0, 4, 0, 4), Text = (o.nota >= 10 and "★ " or "") .. o.nota .. " / 10", BackgroundTransparency = 0, BackgroundColor3 = colorNota(o.nota), TextColor3 = Color3.new(1, 1, 1), ZIndex = 53 }); redondo(t, 5)
 		end
 		local img = arte(b, clave, ancho, alto, 53); img.Position = UDim2.new(0, 4, 0, 4 + tapa)
 		if o.pie then
@@ -397,9 +398,9 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 			local PX = 60
 			local grupos, resto = {}, 0
 			for _, par in ipairs(estado.probNota) do if par[1] >= 7 then table.insert(grupos, { par[1] .. "/10", par[2], colorNota(par[1]) }) else resto += par[2] end end
-			table.insert(grupos, { "6 o menos", resto, Color3.fromRGB(150, 145, 175) })
+			table.insert(grupos, { "6 o menos", resto, colorNota(6) })
 			for i, g in ipairs(grupos) do
-				local t = texto(cuerpo, { Size = UDim2.new(0, 148, 0, 34), Position = UDim2.new(0, PX + (i - 1) * 158, 0, y + 34), Text = string.format("%s: %s%%", g[1], tostring(math.floor(g[2] * 1000 + 0.5) / 10)), BackgroundTransparency = 0, BackgroundColor3 = g[3], TextColor3 = FONDO }); redondo(t, 8)
+				local t = texto(cuerpo, { Size = UDim2.new(0, 148, 0, 34), Position = UDim2.new(0, PX + (i - 1) * 158, 0, y + 34), Text = string.format("%s: %s%%", g[1], tostring(math.floor(g[2] * 1000 + 0.5) / 10)), BackgroundTransparency = 0, BackgroundColor3 = g[3], TextColor3 = BLANCO }); redondo(t, 8)
 			end
 		end
 	end
@@ -491,7 +492,7 @@ function Album.iniciar(gui, Remotos, pintarPerfil, mostrarPaquete)
 		cartaUI(70, 60, 270, g.clave, { nota = g.nota, pie = "$" .. fmt(g.valor) })
 		local x = 400
 		texto(cuerpo, { Size = UDim2.new(0, 480, 0, 40), Position = UDim2.new(0, x, 0, 60), Text = inf.nombre, TextXAlignment = Enum.TextXAlignment.Left })
-		texto(cuerpo, { Size = UDim2.new(0, 480, 0, 26), Position = UDim2.new(0, x, 0, 104), Text = string.format("%s · %d/10 %s", inf.rarezaNombre, g.nota, estado.etiquetas[g.nota] or ""), TextColor3 = colorNota(g.nota), TextXAlignment = Enum.TextXAlignment.Left })
+		texto(cuerpo, { Size = UDim2.new(0, 480, 0, 26), Position = UDim2.new(0, x, 0, 104), Text = string.format("%s · %d/10 %s", inf.rarezaNombre, g.nota, estado.etiquetas[g.nota] or ""), TextColor3 = Grados.claro(g.nota), TextXAlignment = Enum.TextXAlignment.Left })
 		texto(cuerpo, { Size = UDim2.new(0, 480, 0, 26), Position = UDim2.new(0, x, 0, 136), Text = string.format("Sin gradear valía $%s · ahora vale $%s", fmt(inf.valor), fmt(g.valor)), TextXAlignment = Enum.TextXAlignment.Left })
 		local cara = g.valor > (estado.topeCliente or 500)
 		if cara then texto(cuerpo, { Size = UDim2.new(0, 480, 0, 24), Position = UDim2.new(0, x, 0, 168), Text = "💎 Ningún cliente la paga: úsala de premio en un torneo o presúmela", TextColor3 = ORO, TextXAlignment = Enum.TextXAlignment.Left }) end

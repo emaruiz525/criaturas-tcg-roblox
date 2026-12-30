@@ -4,7 +4,7 @@
 local R = require("../roblox")
 local rs = R.servicio("ReplicatedStorage")
 local comp = R.Instance.new("Folder"); comp.Name = "Compartido"; comp.Parent = rs
-for _, n in ipairs({ "Sobres", "Reloj", "ArteSobres", "Duelo", "Productos" }) do local m = R.Instance.new("ModuleScript"); m.Name = n; m.Parent = comp end
+for _, n in ipairs({ "Sobres", "Reloj", "ArteSobres", "Duelo", "Productos", "Grados" }) do local m = R.Instance.new("ModuleScript"); m.Name = n; m.Parent = comp end
 local datos = R.Instance.new("Folder"); datos.Name = "Datos"; datos.Parent = comp
 for _, n in ipairs({ "ArteCartas", "CardShows", "Cartas", "Colecciones", "Rarezas", "Sobres" }) do local m = R.Instance.new("ModuleScript"); m.Name = n; m.Parent = datos end
 
@@ -1030,6 +1030,99 @@ paso("8 · probabilidades visibles de cada sobre: suman 100 % y coinciden con la
 			assert(math.abs(real - f.prob) < 0.02, string.format("%s: tabla %.3f, real %.3f", f.rareza, f.prob, real))
 		end
 	end
+end)
+
+-- ===== 30 dic · nada tapa lo que se presume, cápsulas de color y avisos que se leen completos =====
+paso("decoración · ningún adorno (de compra o de temporada) tapa colección, vitrina, estantes, mesa ni pósters", function()
+	local P = require("./Progreso")
+	local deco = {}
+	for _, d in ipairs(P.DECOR) do table.insert(deco, d.id) end
+	local p = { dinero = 5000, xp = 0, nivel = 9, coleccion = {}, sobresAbiertos = 9, creado = os.time(), decor = deco, muebles = { coleccion = true }, coleccionPersonal = {}, vitrina = {} }
+	for i, n in ipairs({ 10, 9, 8, 7, 5, 10 }) do table.insert(p.coleccionPersonal, { id = 600 + i, clave = tostring(i * 7), nota = n, valor = 50 }) end
+	local t = Tienda.construir(jugador(81, "Decorada"), p, function() end)
+	t.emitir = function() end
+	t:pintarDecor(); t:pintarColeccion()
+	local Ciudad = require("./Ciudad")
+	if not t.modelo:FindFirstChild("Navidad") then Ciudad.navidad(t.modelo, t.o) end -- aunque hoy no sea diciembre
+	local o = t.o
+	-- caja que ocupa una pieza, relativa al local. Las capas del árbol van giradas: ocupan su diámetro a los lados.
+	local function caja(q, nombre)
+		local c, s = q.Position - o, q.Size
+		if nombre == "Rama" then s = R.Vector3.new(s.Y, s.X, s.Y) end
+		local l = q.CFrame.LookVector
+		if l and math.abs(l.X) > 0.7 then s = R.Vector3.new(s.Z, s.Y, s.X) end
+		return { c.X - s.X / 2, c.Y - s.Y / 2, c.Z - s.Z / 2, c.X + s.X / 2, c.Y + s.Y / 2, c.Z + s.Z / 2 }
+	end
+	local function chocan(a, b) for k = 1, 3 do if a[k] >= b[k + 3] - 0.01 or b[k] >= a[k + 3] - 0.01 then return false end end return true end
+	local adornos = {}
+	for _, nom in ipairs({ "Decoracion", "Navidad" }) do
+		local f = t.modelo:FindFirstChild(nom); assert(f, "no se pintó " .. nom)
+		for _, q in ipairs(f:GetDescendants()) do if q.ClassName == "Part" then table.insert(adornos, { q.Name, caja(q, q.Name) }) end end
+	end
+	assert(#adornos > 60, "faltan adornos: " .. #adornos)
+	local S = Ciudad.SITIO_TEMPORADA
+	table.insert(adornos, { "(adorno grande de cualquier temporada)", { S.X - 2.5, 1, S.Z - 2.5, S.X + 2.5, 11, S.Z + 2.5 } })
+	-- frente que debe quedar libre: { nombre, x1, y1, z1, x2, y2, z2 }
+	local libres = {
+		{ "Mi colección", -22.8, 1.1, 1.4, -15.5, 10.3, 8.6 }, { "Vitrina", 15.5, 1.1, -12, 23, 9.5, -2 },
+		{ "Estante 1", -21, 1.1, -21.3, -11, 8.6, -15 }, { "Estante 2", -9, 1.1, -21.3, 1, 8.6, -15 }, { "Estante 3", 3, 1.1, -21.3, 13, 8.6, -15 },
+		{ "Estante 4", -23.4, 1.1, -11, -18, 8.6, -1 }, { "Mesa de sueltas", -16.5, 1.1, -5, -7.5, 6.3, 2.5 },
+		{ "Mostrador", 12.2, 2, -0.2, 18.5, 8, 10.2 }, { "Mesa del escenario", -17, 2, 9.5, -13, 6.5, 14 },
+	}
+	for _, l in ipairs(libres) do
+		local zona = { l[2], l[3], l[4], l[5], l[6], l[7] }
+		for _, a in ipairs(adornos) do assert(not chocan(zona, a[2]), a[1] .. " tapa «" .. l[1] .. "»") end
+	end
+	-- desde la entrada y desde la caja se ve cada carta de la colección (línea recta, sin nada opaco en medio)
+	local opacas = {}
+	for _, q in ipairs(t.modelo:GetDescendants()) do
+		if q.ClassName == "Part" and (q.Transparency or 0) < 0.5 and q.Name ~= "CartaColeccion" and q.Name ~= "Toldo" then table.insert(opacas, { q.Name, caja(q, q.Name) }) end
+	end
+	local cartas = {}
+	for _, q in ipairs(t.modelo:FindFirstChild("ColeccionPersonal"):GetChildren()) do if q.Name == "CartaColeccion" then table.insert(cartas, caja(q, q.Name)) end end
+	assert(#cartas == 6, "no están las 6 cartas")
+	for i = 1, 6 do for j = i + 1, 6 do assert(not chocan(cartas[i], cartas[j]), "se enciman las cartas " .. i .. " y " .. j) end end
+	for _, ojo in ipairs({ { "la entrada", R.Vector3.new(0, 6.5, 13) }, { "la caja", R.Vector3.new(17, 6.5, 5) }, { "el centro", R.Vector3.new(-4, 6.5, 5) } }) do
+		for i, c in ipairs(cartas) do
+			local fin = R.Vector3.new(c[4] + 0.05, (c[2] + c[5]) / 2, (c[3] + c[6]) / 2)
+			for k = 0, 200 do
+				local x = ojo[2] + (fin - ojo[2]) * (k / 200)
+				for _, q in ipairs(opacas) do local b = q[2]
+					assert(not (x.X > b[1] and x.X < b[4] and x.Y > b[2] and x.Y < b[5] and x.Z > b[3] and x.Z < b[6]), q[1] .. " tapa la carta " .. i .. " vista desde " .. ojo[1])
+				end
+			end
+		end
+	end
+	-- cápsulas: el color sale de la calificación y todos los 10 son iguales
+	local G = require("../shared/Grados")
+	local rojos = 0
+	for _, q in ipairs(t.modelo:FindFirstChild("ColeccionPersonal"):GetChildren()) do
+		if q.Name == "CartaColeccion" then
+			local cap = q:FindFirstChild("Capsula"); assert(cap and cap:FindFirstChild("Marco"):FindFirstChild("Carta"), "la gradeada no trae cápsula")
+			local n = tonumber(string.match(cap.Marco.Nota.Text, "(%d+) / 10")); assert(n, "la cápsula no dice su calificación")
+			assert(cap.Marco.BackgroundColor3 == G.color(n) or cap.Marco.BackgroundColor3.R == G.color(n).R, "color equivocado en un " .. n)
+			if n == 10 then rojos += 1; assert(cap.Marco:FindFirstChild("Filo"), "el 10 no trae filo dorado") end
+			assert(not q:FindFirstChildOfClass("BillboardGui"), "volvió el letrerito flotante")
+			if R.foto then
+				local hoja = R.Instance.new("ScreenGui"); local f = R.Instance.new("Frame"); f.Size = R.UDim2.new(0, 246, 0, 424); f.Position = R.UDim2.new(0.5, -123, 0.5, -212); f.BackgroundTransparency = 1; f.Parent = hoja
+				local copia = cap.Marco; copia.Parent = f; R.foto(hoja, "capsula_" .. n)
+			end
+		end
+	end
+	assert(rojos == 2, "no salieron los dos 10")
+	if R.plano then R.plano(t.modelo, o) end
+	t:destruir()
+end)
+paso("cliente · los avisos «¡Algo nuevo!» se leen completos (la letra se ajusta y ninguno es larguísimo)", function()
+	local gui = R.Instance.new("ScreenGui")
+	local remotos = R.Instance.new("Folder")
+	local ev = R.Instance.new("RemoteEvent"); ev.Name = "TorneoTienda"; ev.Parent = remotos
+	local api = require("../client/Paneles").iniciar(gui, remotos, { aviso = function() end }, function() end, function() end)
+	local largo = "Jaguar Ancestral del Quinto Sol vale $4,000 y tus clientes traen máximo $1,250: en la vitrina no se va a vender.\n\n🏆 Ponla de premio en un torneo personalizado.\n⭐ O presúmela en «Mi colección»: a veces llega un VIP con muchísimo dinero."
+	api.explicar("💎", "¡Tienes una carta carísima!", largo)
+	local tx; for _, d in ipairs(gui:GetDescendants()) do if d.Name == "TextoExplicar" then tx = d end end
+	assert(tx and tx.Text == largo and tx.TextScaled and tx.TextWrapped, "el texto del aviso no se ajusta solo")
+	if R.foto then R.foto(gui, "aviso_carta_cara") end
 end)
 
 if fallas == 0 then print("TODO BIEN") else print(fallas .. " paso(s) con error") end

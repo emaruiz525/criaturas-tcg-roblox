@@ -5,6 +5,7 @@ local CardShow = {}
 
 local Musica = require(script.Parent:WaitForChild("Musica"))
 local ArteSobres = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("ArteSobres"))
+local Grados = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Grados"))
 local function redondo(v) if v >= 9.75 then return math.floor(v + 0.5) end return math.max(0.5, math.floor(v * 2 + 0.5) / 2) end
 local function paso(v) return v < 10 and 0.5 or v < 50 and 1 or v < 200 and 5 or 10 end
 local function subir(v) local s = paso(v); return redondo((math.floor(v / s + 1e-6) + 1) * s) end
@@ -232,6 +233,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		for k, it in ipairs(pu.items) do
 			local f = Instance.new("TextButton"); f.Text = ""; f.Size = UDim2.new(1, -8, 0, 92); f.BackgroundColor3 = k == sel and C.filaVerde or C.fila; f.LayoutOrder = k; f.ZIndex = 22; f.Parent = puLista; E.redondo(f, E.R.fila)
 			local img = carta(f, it.clave, 56, 78, 23); img.Position = UDim2.new(0, 8, 0.5, -39)
+			if it.nota > 0 then E.borde(img, Grados.color(it.nota), 4) end
 			E.texto(f, { Size = UDim2.new(1, -80, 0, 22), Position = UDim2.new(0, 72, 0, 10), Text = it.nombre .. (it.nota > 0 and ("  🏅" .. it.nota .. "/10") or ""), TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			E.texto(f, { Size = UDim2.new(1, -80, 0, 16), Position = UDim2.new(0, 72, 0, 38), Text = it.vendido and "✓ Ya es tuya" or ("Pide $" .. fmt(it.pide)), TextColor3 = it.vendido and C.verdeSombra or C.tinta, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 			E.texto(f, { Size = UDim2.new(1, -80, 0, 16), Position = UDim2.new(0, 72, 0, 60), Text = it.tengo > 0 and ("LA TIENES (" .. it.tengo .. ")") or "⭐ TE FALTA", TextColor3 = it.tengo > 0 and C.tinta2 or C.naranja, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
@@ -304,7 +306,7 @@ function CardShow.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		local tarj = Instance.new("Frame"); tarj.Size = UDim2.new(1, -px, 0, 360); tarj.Position = UDim2.new(0, px, 0, 0); tarj.BackgroundColor3 = C.fila; tarj.ZIndex = 22; tarj.Parent = toCuerpo; E.redondo(tarj, 14)
 		E.texto(tarj, { Size = UDim2.new(1, -16, 0, 24), Position = UDim2.new(0, 8, 0, 8), Text = "🎁 Premio del campeón", ZIndex = 23 }, "titulo")
 		local img = carta(tarj, pr.clave, 96, 134, 24); img.Position = UDim2.new(0, 10, 0, 40)
-		local et = Instance.new("TextLabel"); et.Size = UDim2.new(0, 96, 0, 22); et.Position = UDim2.new(0, 10, 0, 176); et.BackgroundColor3 = Color3.fromRGB(176, 108, 255); et.TextColor3 = Color3.new(1, 1, 1)
+		local et = Instance.new("TextLabel"); et.Size = UDim2.new(0, 96, 0, 22); et.Position = UDim2.new(0, 10, 0, 176); et.BackgroundColor3 = Grados.color(pr.nota); et.TextColor3 = Color3.new(1, 1, 1)
 		et.Font = Enum.Font.FredokaOne; et.TextScaled = true; et.Text = "🏅 " .. pr.nota .. "/10"; et.ZIndex = 25; et.Parent = tarj; E.redondo(et, 6)
 		E.texto(tarj, { Size = UDim2.new(1, -124, 0, 150), Position = UDim2.new(0, 116, 0, 40), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 23, TextColor3 = C.tinta2,
 			Text = string.format("%s gradeada %d/10 (vale ~$%s)\n+ $%d en efectivo\n\n🥈 Subcampeón: $%d + sobre Origen\n\nTotal del premio: ~$%s", pr.nombre, pr.nota, fmt(pr.valor), pr.dinero, pr.segundo, fmt(pr.total)) }, "cuerpo")

@@ -12,6 +12,7 @@ local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.
 
 function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 	local E = require(script.Parent:WaitForChild("Estilo"))
+	local Grados = require(game:GetService("ReplicatedStorage"):WaitForChild("Compartido"):WaitForChild("Grados"))
 	local C = E.C
 	local api = {}
 	local ocupado = false
@@ -449,7 +450,7 @@ function Calle.iniciar(gui, Remotos, ui, pintarPerfil, imagenCarta, Sobres)
 		for _, c in ipairs(v.vitrina) do
 			n += 1
 			local f = E.fila(lVis, 92, 22); f.LayoutOrder = n
-			local img = carta(f, c.clave, 56, 78, 23); img.Position = UDim2.new(0, 10, 0.5, -39)
+			local img = carta(f, c.clave, 56, 78, 23); img.Position = UDim2.new(0, 10, 0.5, -39); E.borde(img, Grados.color(c.nota), 4)
 			E.texto(f, { Size = UDim2.new(1, -100, 0, 24), Position = UDim2.new(0, 78, 0, 18), Text = c.nombre .. "  " .. c.nota .. "/10", TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "titulo")
 			E.texto(f, { Size = UDim2.new(1, -100, 0, 18), Position = UDim2.new(0, 78, 0, 48), Text = "Vale $" .. fmt(c.valor), TextColor3 = C.tinta2, TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 23 }, "cuerpo")
 		end

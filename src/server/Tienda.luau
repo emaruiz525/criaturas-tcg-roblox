@@ -14,6 +14,7 @@ local Personas = require(script.Parent:WaitForChild("Personas"))
 local Progreso = require(script.Parent:WaitForChild("Progreso"))
 local Ciudad = require(script.Parent:WaitForChild("Ciudad"))
 local ArteSobres = require(Compartido:WaitForChild("ArteSobres"))
+local Grados = require(Compartido:WaitForChild("Grados"))
 
 local Tienda = {}
 Tienda.__index = Tienda
@@ -795,6 +796,27 @@ end
 
 Tienda.cartaEnPieza = cartaEnPieza
 
+-- Gradeada en su cápsula: marco del color de su calificación (10 = rojo con filo dorado), etiqueta arriba y la carta abajo.
+-- Va dibujada sobre la pieza (antes la nota flotaba en un letrerito aparte y se encimaba con las de al lado).
+local function capsulaEnPieza(pieza, clave, nota, cara)
+	local info = Sobres.info(clave)
+	local a = Arte.cartas[info.n]
+	pieza.Color = Grados.color(nota)
+	local g = Instance.new("SurfaceGui"); g.Name = "Capsula"; g.Face = cara; g.PixelsPerStud = 100; g.LightInfluence = 0; g.Parent = pieza
+	local marco = Instance.new("Frame"); marco.Name = "Marco"; marco.Size = UDim2.fromScale(1, 1); marco.BackgroundColor3 = Grados.color(nota); marco.BorderSizePixel = 0; marco.Parent = g
+	if nota >= 10 then
+		local filo = Instance.new("Frame"); filo.Name = "Filo"; filo.Size = UDim2.fromScale(0.94, 0.965); filo.Position = UDim2.fromScale(0.03, 0.0175); filo.BackgroundColor3 = Grados.ORO; filo.BorderSizePixel = 0; filo.Parent = marco
+		local dentro = Instance.new("Frame"); dentro.Name = "Dentro"; dentro.Size = UDim2.new(1, -6, 1, -6); dentro.Position = UDim2.new(0, 3, 0, 3); dentro.BackgroundColor3 = Grados.color(nota); dentro.BorderSizePixel = 0; dentro.Parent = filo
+	end
+	local t = Instance.new("TextLabel"); t.Name = "Nota"; t.Size = UDim2.fromScale(0.86, 0.17); t.Position = UDim2.fromScale(0.07, 0.03); t.BackgroundTransparency = 1; t.ZIndex = 3
+	t.TextColor3 = Color3.new(1, 1, 1); t.TextScaled = true; t.Font = Enum.Font.FredokaOne; t.Text = (nota >= 10 and "★ " or "") .. nota .. " / 10"; t.Parent = marco
+	local img = Instance.new("ImageLabel"); img.Name = "Carta"; img.Size = UDim2.fromScale(0.86, 0.76); img.Position = UDim2.fromScale(0.07, 0.205); img.BackgroundTransparency = 1; img.ZIndex = 3
+	if a then img.Image = Arte.hojas[a[1]]; img.ImageRectOffset = Vector2.new(a[2], a[3]); img.ImageRectSize = Vector2.new(Arte.ancho, Arte.alto) end
+	img.Parent = marco
+	return g
+end
+Tienda.capsulaEnPieza = capsulaEnPieza
+
 -- Paquete de gradeo: una caja envuelta junto a la plataforma de entregas mientras haya cartas sin ver
 function Tienda:pintarPaquete()
 	local p = self.perfil
@@ -833,15 +855,16 @@ function Tienda:pintarExhibicion()
 	self.cartasVitrina:ClearAllChildren()
 	for i, g in ipairs(p.vitrina) do
 		if type(g) == "table" then
-			local c = parte({ Name = "Gradeada", Size = Vector3.new(0.12, 2.2, 1.45), Position = self.vitrinaPos + Vector3.new(-0.3, 5.3, -4 + (i - 1) * 1.6), CanCollide = false, Color = Color3.fromRGB(230, 240, 255) }, self.cartasVitrina)
-			cartaEnPieza(c, g.clave, Enum.NormalId.Left)
-			local et = Instance.new("BillboardGui"); et.Size = UDim2.new(0, 46, 0, 22); et.StudsOffset = Vector3.new(0, 1.6, 0); et.MaxDistance = 25; et.Parent = c
-			local tl = Instance.new("TextLabel"); tl.Size = UDim2.fromScale(1, 1); tl.BackgroundColor3 = Color3.fromRGB(176, 108, 255); tl.TextColor3 = Color3.new(1, 1, 1); tl.TextScaled = true; tl.Font = Enum.Font.FredokaOne; tl.Text = g.nota .. "/10"; tl.Parent = et
+			local c = parte({ Name = "Gradeada", Size = Vector3.new(0.16, 2.5, 1.45), Position = self.vitrinaPos + Vector3.new(-0.3, 5.35, -4 + (i - 1) * 1.6), CanCollide = false }, self.cartasVitrina)
+			capsulaEnPieza(c, g.clave, g.nota, Enum.NormalId.Left)
 		end
 	end
 end
 
 -- ===== Decoración (web: DECOR) =====
+-- REGLA (30 dic): ningún adorno, ni de compra ni de temporada, va enfrente de algo que se presume (colección, vitrina,
+-- estantes, mesa de sueltas, pósters). El simulador lo revisa con todos los adornos puestos. Lo de temporada (árbol,
+-- San Valentín…) va siempre en Ciudad.SITIO_TEMPORADA.
 local SITIOS = { -- dónde va cada adorno en el local (relativo al origen del lote)
 	tapete = function(o, m) parte({ Name = "Tapete", Size = Vector3.new(9, 0.1, 4), Position = o + Vector3.new(0, 1.05, 14.5), Color = Color3.fromRGB(200, 50, 60), Material = Enum.Material.Fabric, CanCollide = false }, m) end,
 	plantas = function(o, m)
@@ -852,7 +875,7 @@ local SITIOS = { -- dónde va cada adorno en el local (relativo al origen del lo
 		end
 	end,
 	bocina = function(o, m)
-		local b = parte({ Name = "Bocina", Size = Vector3.new(1.6, 2.6, 1.4), Position = o + Vector3.new(22.5, 6, 12), Color = Color3.fromRGB(40, 40, 50) }, m)
+		local b = parte({ Name = "Bocina", Size = Vector3.new(1.6, 2.6, 1.4), Position = o + Vector3.new(22.6, 10.6, 14), Color = Color3.fromRGB(40, 40, 50) }, m)
 		cartel(b, "🔊", Enum.NormalId.Left)
 	end,
 	banca = function(o, m)
@@ -878,11 +901,11 @@ local SITIOS = { -- dónde va cada adorno en el local (relativo al origen del lo
 		cartel(pant, "🕹️").TextColor3 = Color3.new(1, 1, 1)
 	end,
 	poster_set = function(o, m)
-		local p0 = o + Vector3.new(23.3, 7, 13); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(-1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
+		local p0 = o + Vector3.new(23.3, 7, 10); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(-1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
 		cartaEnPieza(q, "1", Enum.NormalId.Front)
 	end,
 	poster_despertar = function(o, m)
-		local p0 = o + Vector3.new(-23.3, 7, 4); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
+		local p0 = o + Vector3.new(23.3, 7, 4.5); local q = parte({ Name = "Poster", Size = Vector3.new(4, 5.6, 0.15), CFrame = CFrame.lookAt(p0, p0 + Vector3.new(-1, 0, 0)), Color = Color3.new(1, 1, 1) }, m)
 		cartaEnPieza(q, "180", Enum.NormalId.Front)
 	end,
 	poster_premium = function(o, m)
@@ -1716,7 +1739,7 @@ function Tienda:destruir()
 end
 
 -- Ayudantes para TiendaExtra (torneos, construir libre, zona de coleccionistas, mercancía, regulares…)
-Tienda._h = { parte = parte, cartel = cartel, globo = globo, frase = frase, r2 = r2, defSobre = defSobre, cartaEnPieza = cartaEnPieza, construirEstante = construirEstante,
+Tienda._h = { parte = parte, cartel = cartel, globo = globo, frase = frase, r2 = r2, defSobre = defSobre, cartaEnPieza = cartaEnPieza, capsulaEnPieza = capsulaEnPieza, construirEstante = construirEstante,
 	CAJA_SOBRES = CAJA_SOBRES, CAP_ESTANTE = CAP_ESTANTE, SALA_Z0 = SALA_Z0, SALA_Z1 = SALA_Z1, PUERTA_SALA_X = PUERTA_SALA_X, POS_MESAS = POS_MESAS,
 	POS_ESTANTES_SALA = POS_ESTANTES_SALA, temporadaHoy = temporadaHoy, disponible = disponible }
 require(script.Parent:WaitForChild("TiendaExtra"))(Tienda)

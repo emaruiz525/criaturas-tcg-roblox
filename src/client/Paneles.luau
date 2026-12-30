@@ -614,7 +614,7 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 	end
 
 	-- «Doodle» que explica algo nuevo la primera vez que aparece (clientes regulares, mercancía, empleados…)
-	local vExp = E.ventana(gui, "¡Algo nuevo!", "nivel", 500, 360, C.naranja)
+	local vExp = E.ventana(gui, "¡Algo nuevo!", "nivel", 660, 460, C.naranja)
 	local colaExp, mostrandoExp = {}, false
 	local function siguienteExp()
 		local d = table.remove(colaExp, 1)
@@ -623,10 +623,13 @@ function Paneles.iniciar(gui, Remotos, ui, pintarPerfil, abrirAlbum)
 		vaciar(vExp.cuerpo)
 		vExp.titulo.Text = d.titulo
 		-- nota "dibujada": papel amarillo ladeado con contorno grueso y un dibujito grande
-		local nota = Instance.new("Frame"); nota.Size = UDim2.new(1, -40, 0, 210); nota.Position = UDim2.new(0, 20, 0, 40); nota.Rotation = -1.5
+		local nota = Instance.new("Frame"); nota.Size = UDim2.new(1, -40, 0, 300); nota.Position = UDim2.new(0, 20, 0, 40); nota.Rotation = -1.5
 		nota.BackgroundColor3 = Color3.fromRGB(255, 246, 200); nota.ZIndex = 22; nota.Parent = vExp.cuerpo; E.redondo(nota, 14); E.borde(nota, C.tinta, 3)
 		local cara = E.texto(nota, { Size = UDim2.new(0, 96, 0, 96), Position = UDim2.new(0, 14, 0, 14), Text = d.emoji, Rotation = 6, ZIndex = 24 }, "titulo")
-		E.texto(nota, { Size = UDim2.new(1, -134, 1, -28), Position = UDim2.new(0, 120, 0, 14), Text = d.texto, TextWrapped = true, TextScaled = false, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 24 }, "cuerpo")
+		-- la letra se achica sola si el texto es largo: siempre se lee completo (30 dic: antes se cortaba y no se podía deslizar)
+		local tx = E.texto(nota, { Name = "TextoExplicar", Size = UDim2.new(1, -140, 1, -32), Position = UDim2.new(0, 122, 0, 16), Text = d.texto, TextWrapped = true, TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 24 }, "cuerpo")
+		for _, h in ipairs(tx:GetChildren()) do if h:IsA("UITextSizeConstraint") then h:Destroy() end end
+		local lim = Instance.new("UITextSizeConstraint"); lim.MaxTextSize = 24; lim.MinTextSize = 12; lim.Parent = tx
 		TweenService:Create(cara, TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Rotation = -6 }):Play()
 		local b = E.boton(vExp.cuerpo, "¡Entendido!", C.verde, UDim2.new(0, 220, 0, 58), UDim2.new(0.5, -110, 1, -74), 24)
 		b.Activated:Connect(vExp.cerrar)

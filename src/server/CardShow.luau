@@ -384,12 +384,8 @@ function CardShow.iniciar(deps)
 		for i, g in ipairs(st.gradeadas) do
 			if i > 7 then break end
 			local x = -4.6 + (i - 1) * 1.5
-			local mica = parte({ Name = "Gradeada", Size = Vector3.new(1.3, 1.9, 0.14), CFrame = CFrame.new(B + Vector3.new(x, y + 1.05, -9.05)) * CFrame.Angles(math.rad(-12), 0, 0),
-				Color = Color3.fromRGB(225, 236, 255), Material = Enum.Material.Glass, Transparency = 0.15, CanCollide = false, CastShadow = false }, f)
-			Tienda.cartaEnPieza(mica, g.clave, Enum.NormalId.Back)
-			local tag = parte({ Name = "Nota", Size = Vector3.new(1.3, 0.38, 0.16), CFrame = mica.CFrame * CFrame.new(0, 1.12, 0), Color = Color3.fromRGB(176, 108, 255), CanCollide = false }, f)
-			local gg = Instance.new("SurfaceGui"); gg.Face = Enum.NormalId.Back; gg.PixelsPerStud = 60; gg.Parent = tag
-			local l = Instance.new("TextLabel"); l.Size = UDim2.fromScale(1, 1); l.BackgroundTransparency = 1; l.TextScaled = true; l.Font = Enum.Font.FredokaOne; l.TextColor3 = Color3.new(1, 1, 1); l.Text = "🏅 " .. g.nota .. "/10"; l.Parent = gg
+			local mica = parte({ Name = "Gradeada", Size = Vector3.new(1.32, 2.28, 0.14), CFrame = CFrame.new(B + Vector3.new(x, y + 1.22, -9.05)) * CFrame.Angles(math.rad(-12), 0, 0), CanCollide = false, CastShadow = false }, f)
+			Tienda.capsulaEnPieza(mica, g.clave, g.nota, Enum.NormalId.Back)
 		end
 		-- Sueltas: acostadas al frente, mirando a los visitantes
 		for i, k in ipairs(st.sueltas) do

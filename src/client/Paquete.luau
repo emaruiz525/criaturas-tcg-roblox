@@ -10,13 +10,8 @@ local Arte = require(Compartido:WaitForChild("Datos"):WaitForChild("ArteCartas")
 local Paquete = {}
 
 local function fmt(v) v = math.floor(v * 100 + 0.5) / 100; if math.abs(v - math.floor(v)) < 0.001 then return tostring(math.floor(v)) end return string.format("%.2f", v) end
-local function colorNota(n)
-	if n >= 10 then return Color3.fromRGB(255, 196, 46) end
-	if n >= 9 then return Color3.fromRGB(176, 108, 255) end
-	if n >= 7 then return Color3.fromRGB(46, 196, 110) end
-	if n >= 5 then return Color3.fromRGB(59, 155, 255) end
-	return Color3.fromRGB(150, 150, 170)
-end
+local Grados = require(Compartido:WaitForChild("Grados"))
+local colorNota = Grados.color
 
 function Paquete.iniciar(gui, E, Musica, irAGradeo)
 	local C = E.C
@@ -38,7 +33,7 @@ function Paquete.iniciar(gui, E, Musica, irAGradeo)
 	-- la carta dentro de su mica, con la calificación arriba
 	local function mica(padre, it, w, z)
 		local h = math.floor(w * 1.4)
-		local m = Instance.new("Frame"); m.Size = UDim2.new(0, w + 16, 0, h + 54); m.BackgroundColor3 = Color3.fromRGB(225, 236, 255); m.BackgroundTransparency = 0.1; m.ZIndex = z; m.Parent = padre; E.redondo(m, 12)
+		local m = Instance.new("Frame"); m.Size = UDim2.new(0, w + 16, 0, h + 54); m.BackgroundColor3 = colorNota(it.nota); if it.nota >= 10 then E.borde(m, Grados.ORO, 3) end; m.ZIndex = z; m.Parent = padre; E.redondo(m, 12)
 		local et = Instance.new("Frame"); et.Size = UDim2.new(1, -12, 0, 36); et.Position = UDim2.new(0, 6, 0, 6); et.BackgroundColor3 = colorNota(it.nota); et.ZIndex = z + 1; et.Parent = m; E.redondo(et, 8)
 		E.texto(et, { Size = UDim2.new(1, -8, 1, -4), Position = UDim2.new(0, 4, 0, 2), Text = string.format("🏅 %d / 10", it.nota), TextColor3 = Color3.new(1, 1, 1), ZIndex = z + 2 }, "hud")
 		local img = carta(m, it.clave, w, h, z + 1); img.Position = UDim2.new(0, 8, 0, 46)

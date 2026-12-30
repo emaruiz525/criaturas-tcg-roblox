@@ -15,7 +15,7 @@ local Portada = {}
 -- Lo nuevo del juego (se cambia en cada entrega)
 local NOVEDADES = {
 	{ "🏅", "Nuevo menú de gradeo: envíos, gradeadas, vitrina y colección" },
-	{ "⭐", "Tu colección personal y clientes VIP que ofrecen fortunas" },
+	{ "⭐", "Tu colección en cápsulas de color: los 10/10 siempre son rojos" },
 	{ "💠", "Gemas, pases y probabilidades a la vista en cada sobre" },
 	{ "🏆", "Arma tu torneo: tú pones la inscripción y el premio" },
 	{ "🤝", "Juega con amigos: ayudante, cambios, ventas y duelos" },

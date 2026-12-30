@@ -238,6 +238,9 @@ end
 Ciudad.vehiculo = vehiculo
 
 -- Adornos de temporada Navidad (como buildNavidad en la web): series de luces, árbol en la tienda y coronas
+-- Lugar fijo para el adorno grande de cada temporada (árbol, San Valentín…): la esquina entre el escenario y la pared.
+-- Hasta 4.8 de ancho. Aquí no tapa la colección, las vitrinas, los estantes ni la mesa (lo revisa el simulador).
+Ciudad.SITIO_TEMPORADA = Vector3.new(-21, 1, 11.6)
 function Ciudad.navidad(padre: Instance, o: Vector3)
 	local f = Instance.new("Folder"); f.Name = "Navidad"; f.Parent = padre
 	local COLORES = { rgb(230, 50, 50), rgb(60, 200, 90), rgb(255, 210, 61), rgb(80, 160, 255) }
@@ -247,7 +250,7 @@ function Ciudad.navidad(padre: Instance, o: Vector3)
 		foco.Shape = Enum.PartType.Ball
 	end
 	-- Árbol de Navidad adentro, junto a la entrada
-	local base = o + Vector3.new(-20.6, 1, 6.5) -- esquina izquierda, entre el estante de la pared y el escenario
+	local base = o + Ciudad.SITIO_TEMPORADA
 	parte({ Name = "Maceta", Size = Vector3.new(2.2, 1.4, 2.2), Position = base + Vector3.new(0, 0.7, 0), Color = rgb(180, 40, 40) }, f)
 	for k, d in ipairs({ { 5, 2.8 }, { 4, 4.8 }, { 2.9, 6.6 }, { 1.7, 8.2 } }) do
 		local capa = parte({ Name = "Rama", Size = Vector3.new(2.4, d[1], d[1]), CFrame = CFrame.new(base + Vector3.new(0, d[2], 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = rgb(40, 130, 70), Material = Enum.Material.Grass, CanCollide = k == 1 }, f)
@@ -259,7 +262,7 @@ function Ciudad.navidad(padre: Instance, o: Vector3)
 		end
 	end
 	parte({ Name = "Estrella", Size = Vector3.new(1.2, 1.2, 0.3), CFrame = CFrame.new(base + Vector3.new(0, 9.6, 0)) * CFrame.Angles(0, 0, math.rad(45)), Color = rgb(255, 210, 61), Material = Enum.Material.Neon, CanCollide = false }, f)
-	for i, d in ipairs({ { 1.9, 1.2 }, { 2.2, -1 }, { 0.4, 2.2 } }) do -- regalos
+	for i, d in ipairs({ { 1.7, 1.2 }, { 1.8, -1 }, { 0.2, 2 } }) do -- regalos
 		local r = parte({ Name = "Regalo", Size = Vector3.new(1.3, 1.1, 1.3), Position = base + Vector3.new(d[1], 0.55, d[2]), Color = COLORES[i], CanCollide = false }, f)
 		parte({ Name = "Mono", Size = Vector3.new(1.32, 1.12, 0.25), Position = r.Position, Color = rgb(255, 255, 255), CanCollide = false }, f)
 	end
